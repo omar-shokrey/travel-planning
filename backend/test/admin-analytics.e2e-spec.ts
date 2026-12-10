@@ -37,6 +37,8 @@ import { deleteSessionsOf } from './support/delete-sessions';
 
 const ROUTE = '/api/admin/analytics/providers';
 const PASSWORD = 'Passw0rdOK';
+/** The clean-up deletes every record one by one; see afterAll. */
+const CLEAN_UP_TIMEOUT_MS = 120_000;
 
 /**
  * The bookings are made on four days of August 2001, a window no other suite
@@ -656,45 +658,92 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
   });
 
   afterAll(async () => {
-    for (const id of refundIds) {
-      await refunds.findByIdAndDelete(id);
+    // Every record is deleted by id, one by one. A failed delete (a network
+    // reset against Atlas) is collected, not thrown at once, so the others
+    // still run and the app is always closed: an open app keeps its cron
+    // jobs running and Jest never exits. The bookings go first: a booking
+    // left behind would be counted by the next run, while a payment, refund,
+    // change, flight, provider or user left behind without its booking
+    // never is.
+    const failed: string[] = [];
+    type Deletable = {
+      findByIdAndDelete(id: Types.ObjectId | string): {
+        exec(): Promise<unknown>;
+      };
+    };
+    const remove = async (
+      label: string,
+      model: Deletable,
+      id: Types.ObjectId | string,
+    ) => {
+      // One retry: deleting by id twice is safe, and local runs against
+      // Atlas have seen `read ECONNRESET` here.
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          await model.findByIdAndDelete(id).exec();
+          return;
+        } catch (error) {
+          if (attempt === 2) {
+            failed.push(
+              `${label} ${id.toString()} (${error instanceof Error ? error.message : 'unknown error'})`,
+            );
+          }
+        }
+      }
+    };
+    try {
+      for (const id of [
+        ids.flightBefore,
+        ids.flightRoundTrip,
+        ids.flightPending,
+        ids.flightExpired,
+        ids.flightCancelled,
+        ids.flightAfter,
+      ]) {
+        await remove('flight booking', flightBookings, id);
+      }
+      for (const id of [
+        ids.hotelCompleted,
+        ids.hotelCancelledFailed,
+        ids.hotelCancelledPending,
+      ]) {
+        await remove('hotel booking', hotelBookings, id);
+      }
+      for (const id of Object.values(changeIds)) {
+        await remove('flight change', changes, id);
+      }
+      for (const id of refundIds) {
+        await remove('refund', refunds, id);
+      }
+      for (const id of paymentIds) {
+        await remove('payment', payments, id);
+      }
+      for (const { _id } of [flightA, flightB, flightC]) {
+        await remove('flight', flights, _id);
+      }
+      for (const id of [airlineA, airlineB, airlineC]) {
+        await remove('airline', airlines, id);
+      }
+      await remove('hotel', hotels, hotelId);
+      for (const id of createdUserIds) {
+        try {
+          await deleteSessionsOf(app, id);
+        } catch {
+          failed.push(`sessions of user ${id}`);
+        }
+        await remove('user', users, id);
+      }
+    } finally {
+      await app.close();
     }
-    for (const id of paymentIds) {
-      await payments.findByIdAndDelete(id);
+    if (failed.length > 0) {
+      throw new Error(
+        `BON-01 e2e clean-up could not delete: ${failed.join(', ')}`,
+      );
     }
-    for (const id of Object.values(changeIds)) {
-      await changes.findByIdAndDelete(id);
-    }
-    for (const id of [
-      ids.flightBefore,
-      ids.flightRoundTrip,
-      ids.flightPending,
-      ids.flightExpired,
-      ids.flightCancelled,
-      ids.flightAfter,
-    ]) {
-      await flightBookings.findByIdAndDelete(id);
-    }
-    for (const id of [
-      ids.hotelCompleted,
-      ids.hotelCancelledFailed,
-      ids.hotelCancelledPending,
-    ]) {
-      await hotelBookings.findByIdAndDelete(id);
-    }
-    for (const { _id } of [flightA, flightB, flightC]) {
-      await flights.findByIdAndDelete(_id);
-    }
-    for (const id of [airlineA, airlineB, airlineC]) {
-      await airlines.findByIdAndDelete(id);
-    }
-    await hotels.findByIdAndDelete(hotelId);
-    for (const id of createdUserIds) {
-      await deleteSessionsOf(app, id);
-      await users.findByIdAndDelete(id);
-    }
-    await app.close();
-  });
+    // About 30 single deletes against Atlas take longer than the default
+    // 30 s; a hook cut short would leave records and the app open.
+  }, CLEAN_UP_TIMEOUT_MS);
 
   describe('access', () => {
     it('needs a login', async () => {
