@@ -6,9 +6,11 @@ import { Role } from '../common/enums/role.enum';
 import type { UserResponseDto } from '../users/dto/user-response.dto';
 import { PROVIDER_TYPE_MESSAGE } from './admin.constants';
 import { AdminController, PROVIDER_TYPE_PIPE } from './admin.controller';
+import type { AdminAnalyticsService } from './admin-analytics.service';
 import type { AdminBookingsService } from './admin-bookings.service';
 import type { AdminService } from './admin.service';
 import { ListAdminBookingsQueryDto } from './dto/list-admin-bookings-query.dto';
+import { ProviderAnalyticsQueryDto } from './dto/provider-analytics-query.dto';
 import { ListAccountsQueryDto } from './dto/list-accounts-query.dto';
 import { ListAuditLogsQueryDto } from './dto/list-audit-logs-query.dto';
 
@@ -18,6 +20,23 @@ describe('AdminController', () => {
   const page = {
     items: [account],
     meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+  };
+
+  const analytics = {
+    from: '2026-11-01',
+    to: '2026-11-30',
+    currency: 'USD',
+    totals: {
+      bookings: 0,
+      cancelled: 0,
+      grossRevenue: 0,
+      refunded: 0,
+      netRevenue: 0,
+    },
+    providers: {
+      items: [],
+      meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+    },
   };
 
   function setup() {
@@ -33,11 +52,21 @@ describe('AdminController', () => {
     };
     // ACC-17: the list of all bookings.
     const adminBookingsService = { list: jest.fn().mockResolvedValue(page) };
+    // BON-01: the provider analytics.
+    const adminAnalyticsService = {
+      providers: jest.fn().mockResolvedValue(analytics),
+    };
     const controller = new AdminController(
       adminService as unknown as AdminService,
       adminBookingsService as unknown as AdminBookingsService,
+      adminAnalyticsService as unknown as AdminAnalyticsService,
     );
-    return { adminService, adminBookingsService, controller };
+    return {
+      adminService,
+      adminBookingsService,
+      adminAnalyticsService,
+      controller,
+    };
   }
 
   it('is open to administrators only', () => {
@@ -79,6 +108,20 @@ describe('AdminController', () => {
 
       expect(await controller.listBookings(query)).toBe(page);
       expect(adminBookingsService.list).toHaveBeenCalledWith(query);
+    });
+  });
+
+  describe('providerAnalytics (BON-01)', () => {
+    it('gives the analytics service the query and returns its answer', async () => {
+      const { adminAnalyticsService, controller } = setup();
+      const query = Object.assign(new ProviderAnalyticsQueryDto(), {
+        from: '2026-11-01',
+        to: '2026-11-30',
+        type: 'hotel',
+      });
+
+      expect(await controller.providerAnalytics(query)).toBe(analytics);
+      expect(adminAnalyticsService.providers).toHaveBeenCalledWith(query);
     });
   });
 

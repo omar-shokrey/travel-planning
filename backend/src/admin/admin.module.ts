@@ -5,6 +5,10 @@ import { AuthModule } from '../auth/auth.module';
 import { BlogModule } from '../blog/blog.module';
 import { FlightBookingsModule } from '../flight-bookings/flight-bookings.module';
 import {
+  FlightBookingChange,
+  FlightBookingChangeSchema,
+} from '../flight-bookings/models/flight-booking-change.schema';
+import {
   FlightBooking,
   FlightBookingSchema,
 } from '../flight-bookings/models/flight-booking.schema';
@@ -20,11 +24,14 @@ import { HotelsModule } from '../hotels/hotels.module';
 import { Hotel, HotelSchema } from '../hotels/models/hotel.schema';
 import { ItinerariesModule } from '../itineraries/itineraries.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { Payment, PaymentSchema } from '../payments/models/payment.schema';
+import { Refund, RefundSchema } from '../payments/refunds/models/refund.schema';
 import { ReportsModule } from '../reports/reports.module';
 import { UploadsModule } from '../uploads/uploads.module';
 import { UsersModule } from '../users/users.module';
 import { AdminModerationController } from './admin-moderation.controller';
 import { AdminModerationService } from './admin-moderation.service';
+import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminBookingsService } from './admin-bookings.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
@@ -45,12 +52,18 @@ import { AdminService } from './admin.service';
     // (AdminBookingsService). The booking modules own the writes and have no
     // merged list; FlightBookingsModule registers the Flight schema the same
     // way. The User model comes from UsersModule.
+    // BON-01: the provider analytics also read, read only, the flight changes
+    // (FLT-27), payments and refunds in the same aggregations
+    // (AdminAnalyticsService). RefundsModule registers Payment the same way.
     MongooseModule.forFeature([
       { name: FlightBooking.name, schema: FlightBookingSchema },
       { name: HotelBooking.name, schema: HotelBookingSchema },
       { name: Flight.name, schema: FlightSchema },
       { name: Airline.name, schema: AirlineSchema },
       { name: Hotel.name, schema: HotelSchema },
+      { name: FlightBookingChange.name, schema: FlightBookingChangeSchema },
+      { name: Payment.name, schema: PaymentSchema },
+      { name: Refund.name, schema: RefundSchema },
     ]),
     AuditModule,
     AuthModule,
@@ -71,6 +84,11 @@ import { AdminService } from './admin.service';
     UsersModule,
   ],
   controllers: [AdminController, AdminModerationController],
-  providers: [AdminService, AdminModerationService, AdminBookingsService],
+  providers: [
+    AdminService,
+    AdminModerationService,
+    AdminBookingsService,
+    AdminAnalyticsService,
+  ],
 })
 export class AdminModule {}

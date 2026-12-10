@@ -33,10 +33,13 @@ import { ProviderType } from '../common/enums/provider-type.enum';
 import { Role } from '../common/enums/role.enum';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { UserResponseDto } from '../users/dto/user-response.dto';
+import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminBookingsService } from './admin-bookings.service';
 import { AdminService } from './admin.service';
 import { AdminBookingResponseDto } from './dto/admin-booking-response.dto';
 import { ListAdminBookingsQueryDto } from './dto/list-admin-bookings-query.dto';
+import { ProviderAnalyticsQueryDto } from './dto/provider-analytics-query.dto';
+import { ProviderAnalyticsResponseDto } from './dto/provider-analytics-response.dto';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { ListAccountsQueryDto } from './dto/list-accounts-query.dto';
 import { ListAuditLogsQueryDto } from './dto/list-audit-logs-query.dto';
@@ -61,6 +64,7 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly adminBookingsService: AdminBookingsService,
+    private readonly adminAnalyticsService: AdminAnalyticsService,
   ) {}
 
   @Get('accounts')
@@ -101,6 +105,30 @@ export class AdminController {
     @Query() query: ListAdminBookingsQueryDto,
   ): Promise<PaginatedResponse<AdminBookingResponseDto>> {
     return this.adminBookingsService.list(query);
+  }
+
+  @Get('analytics/providers')
+  @ApiOperation({
+    summary:
+      'Bookings and revenue per airline and hotel over a period (BON-01)',
+    description:
+      'Admin only, read only. The analytics dashboard: for the period `from` to `to` (both required, YYYY-MM-DD, both days included, UTC), how many bookings each airline and hotel had and the money they brought. **Period:** a booking belongs to the period by the day it was made (`createdAt`), as in GET /api/admin/bookings, not by its travel dates. **Counted bookings:** `confirmed`, `completed` and `cancelled` (they were paid); `pending_payment` and `expired` are not counted. `bookings` includes the cancelled ones and `cancelled` says how many. **Money** (whole minor units of the platform currency, PAY-04): `grossRevenue` is the succeeded payments of the counted bookings plus the succeeded fare-difference payments of their flight changes (FLT-27); `refunded` is the completed (`refunded`) refunds of the same bookings and changes, pending and failed refunds are not subtracted; `netRevenue` is `grossRevenue - refunded`. **Providers:** a hotel reservation counts for its hotel. A flight booking counts once for each distinct airline of its flights, and its payment and refund are split by the share of each airline in `fare x seatsReserved`, in whole minor units, the rounding remainder to the airline of the first flight, so the shares add up to the amount of the booking. The money of a flight change goes to the airline of the flight it moved to. The flights are the current flights of the booking (after any change). **Totals** cover the whole period and count each booking once. `type` (`flight` or `hotel`) limits both the providers and the totals to airlines or hotels. **Providers listed:** those with a counted booking or money in the period, by `netRevenue` (highest first), then `name`, then `providerId`, 10 per page by default (GEN-05); an empty period gives totals of 0 and `items: []`. No user, passenger, payment or Stripe data is returned.',
+  })
+  @ApiOkResponse({
+    description: 'The totals and one page of providers',
+    type: ProviderAnalyticsResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description:
+      '`from` or `to` is missing or not a real YYYY-MM-DD date, `from` is after `to`, `type`, `page` or `limit` is invalid, or the query has a parameter that is not allowed',
+  })
+  @ApiForbiddenResponse({
+    description: 'The caller is not an administrator, or is suspended',
+  })
+  providerAnalytics(
+    @Query() query: ProviderAnalyticsQueryDto,
+  ): Promise<ProviderAnalyticsResponseDto> {
+    return this.adminAnalyticsService.providers(query);
   }
 
   @Get('audit-logs')
