@@ -13,7 +13,7 @@ import {
   hotelSearchHref,
   readHotelSearch,
 } from '@/lib/hotel-search';
-import { HotelCard } from './_components/hotel-card';
+import { HotelCard } from '@/components/hotel-card';
 import { HotelFilters } from './_components/hotel-filters';
 
 export const metadata: Metadata = { title: 'Hotels' };
