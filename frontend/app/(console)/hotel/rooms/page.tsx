@@ -173,9 +173,10 @@ export default async function HotelRoomsPage({
                                 : segment.status
                             }
                           />
-                          {segment.bookingId && (
+                          {/* A reservation waiting for payment has no reference yet. */}
+                          {segment.reference && (
                             <span className="text-small break-all text-text-2">
-                              Reservation {segment.bookingId}
+                              Reservation {segment.reference}
                             </span>
                           )}
                         </li>
