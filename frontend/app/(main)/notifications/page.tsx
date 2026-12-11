@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -10,6 +11,7 @@ import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireUser } from '@/lib/auth/server';
 import { cn } from '@/lib/cn';
 import { notificationLink } from '@/lib/notification-link';
+import { pageBeforeEmpty } from '@/lib/page-before-empty';
 import { MarkAllReadButton, MarkReadButton } from './_components/mark-read';
 
 export const metadata: Metadata = { title: 'Notifications' };
@@ -53,6 +55,13 @@ export default async function NotificationsPage({
   const base = unreadOnly ? '/notifications?show=unread' : '/notifications';
   const hrefFor = (target: number) =>
     target === 1 ? base : `${base}${unreadOnly ? '&' : '?'}page=${target}`;
+
+  // Marking the last item of a later page read empties it (with Unread on):
+  // the earlier pages still have items, so show the page before.
+  if (list.items.length === 0 && page) {
+    const target = pageBeforeEmpty(page, list.meta.totalPages);
+    if (target) redirect(hrefFor(target));
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-gutter py-8">
