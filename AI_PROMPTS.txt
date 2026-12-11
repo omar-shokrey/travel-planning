@@ -2279,3 +2279,16 @@ Claude added the favourites module (schema, enum, DTOs, response DTOs with uniqu
 Accepted, changed, or rejected:
 Accepted: the design. Changed after the reviewer agent: a repeat of the same new target at the moment it became the 200th answers 200 instead of 409 (it is read again before the 409); an id written in upper case is the same target instead of a 404; the save is one findOneAndUpdate that tells whether the favourite existed, instead of an upsert and a second read; the e2e fixtures are made with one insertMany per collection and deleted at the end by their ids, so the suite does not hit the hook timeout on Atlas; the e2e covers a hidden itinerary, an itinerary made private after it was saved and an upper-case id; the empty card maps are typed. Not done: the module lists in AGENTS.md and the module table of specs/travel-platform.md do not name favourites yet, because both are shared layer and need their own pull request. Rejected: nothing.
 ================================================
+================================================
+Date: 2026-12-11
+Student: Ali Ahmed
+Tool: Claude Code (Claude Opus 5.5), with Playwright
+Branch / Issue: fix/FE-foundation-review / no issue (found in the review of #282)
+Related Requirement: GEN-03 (dialogs), HTL-11 (hotel search), ACC-08 (change password), ACC-06 and GEN-16 (session and error states)
+Prompt:
+I asked Claude to review #282, the frontend foundation, after it was merged, and then to fix the four bugs of the review that #283 had not fixed: a dialog that closed when text was selected and the mouse let go on the backdrop, a hotel search that sent the typed city name as cityId, a password change that was shown as failed when reading the user again failed after it, and API calls without a timeout.
+How the output was used:
+Claude made the dialog close only when the press and the release are both on the backdrop, added SearchSelect to search-pill.tsx (a list that sends the city id and needs a choice) and used it on the home page and in the UI kit, made the reload after a password change an extra (also in the form example of frontend/README.md), and gave both API clients a 15-second timeout (API_TIMEOUT_MS) with a note in the README on uploads. It added a unit test that every request has the timeout, refresh and /auth/me included. Each bug was first reproduced in Chrome with Playwright against a small local fake API (no shared database), and the same 10 checks passed after the fix. In frontend/ format, lint (0 warnings), typecheck, build and npm test (26 tests) passed.
+Accepted, changed, or rejected:
+Accepted: the four fixes. Changed: the timeout check of the browser is not a committed test, because frontend/ has no browser tests yet. Rejected: nothing. The nits of the review (field errors without a field, cn without conflict handling, the font of global-error, the next path of a console layout) are left for later.
+================================================
