@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/ui/error-state';
 export default function MainError({ retry }: { retry: () => void }) {
   return (
     <ErrorState
+      titleAs="h1"
       title="This page could not be loaded"
       onRetry={retry}
       className="px-gutter"

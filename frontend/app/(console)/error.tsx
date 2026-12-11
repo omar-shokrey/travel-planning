@@ -6,7 +6,11 @@ import { ErrorState } from '@/components/ui/error-state';
 export default function ConsoleError({ retry }: { retry: () => void }) {
   return (
     <main className="flex min-h-dvh items-center justify-center">
-      <ErrorState title="This page could not be loaded" onRetry={retry} />
+      <ErrorState
+        titleAs="h1"
+        title="This page could not be loaded"
+        onRetry={retry}
+      />
     </main>
   );
 }

@@ -9,7 +9,10 @@ type Answer = [status: number, body?: unknown];
 const USER = { id: '1', name: 'Sara', mustChangePassword: false };
 
 /** An API whose answers come from `routes`. Keeps the calls and the events. */
-function setup(routes: Record<string, (call: number) => Answer>) {
+function setup(
+  routes: Record<string, (call: number) => Answer>,
+  bodies: unknown[] = [],
+) {
   const calls: string[] = [];
   const events: SessionEvent[] = [];
   const api = createApi({
@@ -17,6 +20,7 @@ function setup(routes: Record<string, (call: number) => Answer>) {
       await new Promise((resolve) => setTimeout(resolve, 1));
       const route = `${config.method} ${config.url}`;
       calls.push(route);
+      bodies.push(config.data);
       const count = calls.filter((call) => call === route).length;
       const [status, data] = routes[route]?.(count) ?? [204];
       const response = { status, data, statusText: '', headers: {}, config };
@@ -51,6 +55,25 @@ test('requests that fail together share one refresh, then retry once', async () 
   );
   assert.equal(calls.filter((c) => c === 'post /auth/refresh').length, 1);
   assert.deepEqual(events, []);
+});
+
+test('a retried form keeps its data', async () => {
+  const bodies: unknown[] = [];
+  const { http } = setup(
+    {
+      'post /posts': (call) => (call === 1 ? [401] : [201]),
+      'post /auth/refresh': () => [200, USER],
+    },
+    bodies,
+  );
+
+  await http.post('/posts', { title: 'Cairo' });
+
+  assert.deepEqual(bodies, [
+    '{"title":"Cairo"}',
+    undefined,
+    '{"title":"Cairo"}',
+  ]);
 });
 
 test('a retry that gets 401 again ends the session and is not repeated', async () => {

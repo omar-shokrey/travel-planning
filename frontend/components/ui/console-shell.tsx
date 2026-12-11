@@ -14,7 +14,7 @@ interface ConsoleShellProps {
 
 /**
  * The frame of the moderator and administrator pages: a top bar and a sidebar.
- * On narrow screens the sidebar is stacked above the content.
+ * On narrow screens the links are above the content.
  */
 export function ConsoleShell({
   title,
@@ -37,7 +37,7 @@ export function ConsoleShell({
           <p className="mb-2 px-3 text-caption font-bold text-text-2">
             {title}
           </p>
-          <NavLinks items={links} layout="stack" />
+          <NavLinks items={links} layout="sidebar" />
         </nav>
         <main id="content" className="min-w-0 flex-1 px-gutter py-8">
           {children}

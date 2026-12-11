@@ -18,7 +18,14 @@ const LAYOUTS = {
     active: 'border-b-ink text-text',
     idle: 'text-text-2 hover:text-text',
   },
-  /** A column in a sidebar or a menu. */
+  /** The sidebar of a console. On a narrow screen: rows that wrap. */
+  sidebar: {
+    list: 'flex flex-wrap gap-1 lg:flex-col',
+    link: 'flex min-h-11 items-center rounded-field px-3 font-semibold',
+    active: 'bg-surface-hover text-text',
+    idle: 'text-text-2 hover:bg-surface-hover hover:text-text',
+  },
+  /** A column in a menu. */
   stack: {
     list: 'flex flex-col gap-1',
     link: 'flex min-h-11 items-center rounded-field px-3 font-semibold',

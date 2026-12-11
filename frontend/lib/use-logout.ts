@@ -1,5 +1,3 @@
-'use client';
-
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/context/auth-provider';

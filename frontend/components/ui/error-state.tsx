@@ -9,6 +9,8 @@ interface ErrorStateProps {
   description?: string;
   /** Runs the failed action again. Without it there is no button. */
   onRetry?: () => void;
+  /** `h1` when the error is the whole page. */
+  titleAs?: 'p' | 'h1';
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export function ErrorState({
   title = 'This could not be loaded',
   description = 'Check your connection, then try again.',
   onRetry,
+  titleAs: Title = 'p',
   className,
 }: ErrorStateProps) {
   return (
@@ -28,7 +31,7 @@ export function ErrorState({
       )}
     >
       <CircleAlert className="size-6 text-danger" aria-hidden />
-      <p className="text-section">{title}</p>
+      <Title className="text-section">{title}</Title>
       <p className="max-w-prose text-text-2">{description}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-4" onClick={onRetry}>

@@ -14,6 +14,7 @@ export default function GlobalError({ retry }: { retry: () => void }) {
         <title>Something went wrong · Travel Planning</title>
         <main className="flex min-h-dvh items-center justify-center">
           <ErrorState
+            titleAs="h1"
             title="Something went wrong"
             description="Try again. If it keeps happening, come back in a few minutes."
             onRetry={retry}
