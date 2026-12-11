@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/link-button';
+import { LocalMoment } from '@/components/ui/local-moment';
 import { Pagination } from '@/components/ui/pagination';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
@@ -25,18 +26,6 @@ const TYPE_LABELS: Record<NotificationType, string> = {
   account_suspended: 'Account suspended',
   provider_deactivated: 'Provider deactivated',
 };
-
-/** A moment of the API in UTC, said to be UTC: the server has no other zone. */
-const SENT_AT = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'UTC',
-  timeZoneName: 'short',
-});
 
 function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -146,9 +135,7 @@ export default async function NotificationsPage({
                     </div>
                     <p className="break-words">{notification.message}</p>
                     <p className="text-small text-text-2">
-                      <time dateTime={notification.createdAt}>
-                        {SENT_AT.format(new Date(notification.createdAt))}
-                      </time>
+                      <LocalMoment value={notification.createdAt} />
                     </p>
                     {link && (
                       <LinkButton
