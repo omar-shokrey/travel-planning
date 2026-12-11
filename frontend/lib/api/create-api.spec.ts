@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { API_TIMEOUT_MS } from '../api-url.ts';
 import { ApiError } from './api-error.ts';
 import { createApi, type SessionEvent } from './create-api.ts';
 
@@ -216,4 +217,35 @@ test('errors: field messages, and no server details', async () => {
     },
   });
   await assert.rejects(http.post('/b'), { message: /^Something went wrong/ });
+});
+
+test('no request waits for ever, the login and refresh routes included', async () => {
+  const timeouts: Record<string, number | undefined> = {};
+  const { http, auth } = createApi({
+    adapter: async (config: InternalAxiosRequestConfig) => {
+      await Promise.resolve();
+      timeouts[config.url ?? ''] = config.timeout;
+      const status = config.url === '/trips' ? 401 : 200;
+      const response = {
+        status,
+        data: USER,
+        statusText: '',
+        headers: {},
+        config,
+      };
+      if (status === 401) {
+        throw new AxiosError('failed', undefined, config, null, response);
+      }
+      return response;
+    },
+  });
+
+  await assert.rejects(http.get('/trips'), rejectsWith(401));
+  await auth.load();
+
+  assert.deepEqual(timeouts, {
+    '/trips': API_TIMEOUT_MS,
+    '/auth/refresh': API_TIMEOUT_MS,
+    '/auth/me': API_TIMEOUT_MS,
+  });
 });

@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
 import { cookies } from 'next/headers';
-import { API_URL } from '@/lib/api-url';
+import { API_TIMEOUT_MS, API_URL } from '@/lib/api-url';
 import { toApiError } from './api-error';
 
 /**
@@ -12,6 +12,7 @@ import { toApiError } from './api-error';
 export async function apiServer(): Promise<AxiosInstance> {
   const api = axios.create({
     baseURL: API_URL,
+    timeout: API_TIMEOUT_MS,
     headers: { Cookie: (await cookies()).toString() },
   });
   api.interceptors.response.use(undefined, (error: unknown) =>

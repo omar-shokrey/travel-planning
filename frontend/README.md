@@ -149,7 +149,8 @@ export function NameForm({ name }: { name: string }) {
   const toast = useToast();
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async (data) => {
     await api.patch('/users/me', { name: textOf(data, 'name') });
-    await refresh();
+    // The change is saved: a failed reload must not show it as failed.
+    await refresh().catch(() => undefined);
     toast('Name changed');
   });
 
@@ -173,6 +174,7 @@ Good to know:
 - **Empty filters.** A search form also sends the fields that were left empty (`returnDate=`), and the API refuses an empty value. Remove them before the call: `Object.fromEntries(Object.entries(filters).filter(([, value]) => value))`.
 - **The flight search** of the home page sends `from` and `to`. The API calls them `departureAirport` and `arrivalAirport`.
 - **Errors.** Every failed call throws an `ApiError` with `status`, `message` and `fieldErrors`. In a Server Component, turn a 404 into `notFound()`. Let the other errors go: `error.tsx` shows them.
+- **Slow calls.** A call stops after 15 seconds (`API_TIMEOUT_MS`) with the "did not answer" error. An upload may take longer: give it its own limit, `api.post(url, form, { timeout: 120_000 })`.
 - **Session.** An expired login, a suspended account and a temporary password are handled in one place, `lib/api/create-api.ts`. A page does nothing for them. Only a request that the visitor did not ask for, such as the unread count in the header, needs `{ background: true }`: it never sends anyone to the login page.
 - **Money** is whole cents plus a currency. Always show it with `Price`.
 - **Photos.** The API returns a path. `ListingCard` and `imageUrl()` add the host.

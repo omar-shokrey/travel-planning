@@ -24,7 +24,9 @@ export function ChangePasswordForm({ temporary }: { temporary: boolean }) {
       newPassword: textOf(data, 'newPassword'),
     };
     const { data: user } = await api.patch<User>('/auth/change-password', body);
-    await refresh();
+    // The password is changed now. If the user cannot be read again, the page
+    // that comes next reads it: a failure here must not say the change failed.
+    await refresh().catch(() => undefined);
     toast('Password changed');
     router.replace(pathAfterLogin(user));
     router.refresh();

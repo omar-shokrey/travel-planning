@@ -1,4 +1,8 @@
-import { SearchField, SearchPill } from '@/components/ui/search-pill';
+import {
+  SearchField,
+  SearchPill,
+  SearchSelect,
+} from '@/components/ui/search-pill';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { CITIES } from '@/lib/api/mocks/cities';
 import { AirportFields } from './airport-fields';
@@ -51,12 +55,11 @@ function FlightSearch() {
 function HotelSearch() {
   return (
     <SearchPill action="/hotels" label="Search hotels">
-      <SearchField
+      <SearchSelect
         label="Where"
         name="cityId"
         placeholder="Choose a city"
         options={CITY_OPTIONS}
-        autoComplete="off"
         required
       />
       <SearchField label="Check in" name="checkIn" type="date" required />
