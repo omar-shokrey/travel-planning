@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { LinkButton } from '@/components/ui/link-button';
 import { Notice } from '@/components/ui/notice';
 import { Price } from '@/components/ui/price';
 import { toApiError } from '@/lib/api/api-error';
@@ -62,10 +63,20 @@ export default async function EditItineraryPage({
           </time>{' '}
           · {itinerary.dayCount} {itinerary.dayCount === 1 ? 'day' : 'days'}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge tone={itinerary.visibility === 'public' ? 'info' : 'neutral'}>
             {itinerary.visibility === 'public' ? 'Public' : 'Private'}
           </Badge>
+          {itinerary.visibility === 'public' &&
+            itinerary.moderation === 'visible' && (
+              <LinkButton
+                href={`/itineraries/${itinerary.id}`}
+                variant="ghost"
+                size="sm"
+              >
+                See the public page
+              </LinkButton>
+            )}
         </div>
         {itinerary.moderation === 'hidden' && (
           <Notice tone="danger">
