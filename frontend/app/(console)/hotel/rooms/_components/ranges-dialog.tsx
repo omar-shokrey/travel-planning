@@ -78,12 +78,15 @@ export function RangesDialog({
   ranges: Range[];
 }) {
   const text = TEXT[list];
+  // While a save runs the dialog stays open: Esc and the backdrop do nothing.
+  const [saving, setSaving] = useState(false);
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={`${text.title} ${roomNumber}`}
       description={text.description}
+      dismissible={!saving}
     >
       {/* Mounted only while open, so every opening starts from the saved list. */}
       {open && (
@@ -93,6 +96,7 @@ export function RangesDialog({
           path={path}
           roomNumber={roomNumber}
           ranges={ranges}
+          onSaving={setSaving}
         />
       )}
     </Dialog>
@@ -105,12 +109,15 @@ function RangesForm({
   path,
   roomNumber,
   ranges,
+  onSaving,
 }: {
   list: RangeList;
   onClose: () => void;
   path: string;
   roomNumber: string;
   ranges: Range[];
+  /** Told when a save starts and ends, so the dialog cannot be closed meanwhile. */
+  onSaving: (saving: boolean) => void;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -127,7 +134,12 @@ function RangesForm({
     const body: Schemas['SetRoomAvailabilityDto'] = {
       [list]: rows.map(({ from, to }) => ({ from, to })),
     };
-    await api.patch(`${path}/availability`, body);
+    onSaving(true);
+    try {
+      await api.patch(`${path}/availability`, body);
+    } finally {
+      onSaving(false);
+    }
     onClose();
     toast(`Room ${roomNumber}: ${text.done}`);
     router.refresh();
