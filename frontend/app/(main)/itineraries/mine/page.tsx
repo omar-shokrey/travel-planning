@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { LinkButton } from '@/components/ui/link-button';
 import { Pagination } from '@/components/ui/pagination';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { countryName } from '@/lib/api/mocks/countries';
@@ -80,7 +81,16 @@ export default async function MyItinerariesPage({
                     )}
                   </div>
                 </div>
-                <DeleteItinerary id={itinerary.id} title={itinerary.title} />
+                <div className="flex flex-wrap gap-1 md:flex-col md:items-end">
+                  <LinkButton
+                    href={`/itineraries/${itinerary.id}/edit`}
+                    variant="secondary"
+                    size="sm"
+                  >
+                    Edit<span className="sr-only"> {itinerary.title}</span>
+                  </LinkButton>
+                  <DeleteItinerary id={itinerary.id} title={itinerary.title} />
+                </div>
               </Card>
             </li>
           ))}
