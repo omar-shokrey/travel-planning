@@ -232,6 +232,11 @@
     }
   }
 
+  /* The sticky header never covers the place a link or the Tab key goes to. */
+  html {
+    scroll-padding-top: calc(var(--spacing-header) + 1rem);
+  }
+
   body {
     @apply bg-bg font-sans text-body text-text antialiased;
   }
