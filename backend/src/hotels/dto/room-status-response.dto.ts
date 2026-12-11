@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { RoomStatus } from '../room-status';
+import { RoomAvailabilityResponseDto } from './room-availability-response.dto';
 
 /** Consecutive nights of a room with the same status (HTL-08). */
 export class RoomStatusSegmentResponseDto {
@@ -51,6 +52,22 @@ export class RoomStatusResponseDto {
     example: true,
   })
   active: boolean;
+
+  @ApiProperty({
+    type: [RoomAvailabilityResponseDto],
+    description:
+      'HTL-05. Every date range in which the room is bookable, first night first, whatever range was asked for. Send it back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.',
+    example: [{ from: '2026-12-01', to: '2026-12-31' }],
+  })
+  availability: RoomAvailabilityResponseDto[];
+
+  @ApiProperty({
+    type: [RoomAvailabilityResponseDto],
+    description:
+      'HTL-06. Every date range in which the moderator blocked the room, first night first, whatever range was asked for. `to` is the day after the last blocked night.',
+    example: [{ from: '2026-12-10', to: '2026-12-12' }],
+  })
+  blocked: RoomAvailabilityResponseDto[];
 
   @ApiProperty({
     type: [RoomStatusSegmentResponseDto],

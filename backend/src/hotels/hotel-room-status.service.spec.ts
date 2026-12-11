@@ -45,6 +45,7 @@ const setup = (
     rooms?: object[];
     total?: number;
     nights?: object[];
+    blocks?: object[];
     hotelError?: Error;
   } = {},
 ) => {
@@ -66,13 +67,19 @@ const setup = (
   ];
   const roomsFind = query(storedRooms);
   const nightsFind = query(options.nights ?? []);
+  const blocksFind = query(options.blocks ?? []);
   const rooms = {
     find: jest.fn().mockReturnValue(roomsFind),
     countDocuments: jest.fn().mockReturnValue({
       exec: jest.fn().mockResolvedValue(options.total ?? storedRooms.length),
     }),
   };
-  const roomNights = { find: jest.fn().mockReturnValue(nightsFind) };
+  // The nights of the range, or (with a `state` filter) every blocked night.
+  const roomNights = {
+    find: jest.fn((filter: object) =>
+      'state' in filter ? blocksFind : nightsFind,
+    ),
+  };
   const hotelsService = {
     findManagedEntityOrThrow: options.hotelError
       ? jest.fn().mockRejectedValue(options.hotelError)
@@ -127,6 +134,8 @@ describe('HotelRoomStatusService (HTL-08)', () => {
           number: '101',
           type: 'Double',
           active: true,
+          availability: [{ from: '2026-12-01', to: '2026-12-31' }],
+          blocked: [],
           segments: [
             { from: '2026-12-01', to: '2026-12-02', status: 'available' },
             {
@@ -145,6 +154,8 @@ describe('HotelRoomStatusService (HTL-08)', () => {
           number: '102',
           type: 'Single',
           active: false,
+          availability: [],
+          blocked: [],
           segments: [
             { from: '2026-12-01', to: '2026-12-05', status: 'unavailable' },
           ],
@@ -152,6 +163,42 @@ describe('HotelRoomStatusService (HTL-08)', () => {
       ],
       meta: { page: 1, limit: 10, total: 2, totalPages: 1 },
     });
+  });
+
+  it('returns every blocked range of each room, also outside the range', async () => {
+    const { service, roomNights } = setup({
+      blocks: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2027-03-02',
+        },
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2027-03-01',
+        },
+        {
+          roomId: new Types.ObjectId(OTHER_ROOM_ID),
+          date: '2026-12-20',
+        },
+      ],
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-02'),
+      USER_ID,
+    );
+
+    expect(roomNights.find).toHaveBeenCalledWith({
+      roomId: {
+        $in: [new Types.ObjectId(ROOM_ID), new Types.ObjectId(OTHER_ROOM_ID)],
+      },
+      state: RoomNightState.Blocked,
+    });
+    expect(result.items.map((room) => room.blocked)).toEqual([
+      [{ from: '2027-03-01', to: '2027-03-03' }],
+      [{ from: '2026-12-20', to: '2026-12-21' }],
+    ]);
   });
 
   it('sorts the room numbers with their digits compared as numbers', async () => {

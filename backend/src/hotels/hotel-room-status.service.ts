@@ -13,6 +13,7 @@ import { toRoomStatusResponse } from './mappers/room-status.mapper';
 import { RoomNight } from './models/room-night.schema';
 import { Room } from './models/room.schema';
 import { nightCount } from './room-dates';
+import { RoomNightState } from './models/room-night-state.enum';
 import { roomStatusSegments, type StoredNight } from './room-status';
 
 /** HTL-08: the moderator's view of the status of every room of the hotel. */
@@ -63,17 +64,33 @@ export class HotelRoomStatusService {
       this.rooms.countDocuments(filter).exec(),
     ]);
 
-    const nights =
+    const roomIds = rooms.map((room) => room._id);
+    const [nights, blocks] =
       rooms.length === 0
-        ? []
-        : await this.roomNights
-            .find({
-              roomId: { $in: rooms.map((room) => room._id) },
-              date: { $gte: range.from, $lt: range.to },
-            })
-            .select('roomId date state bookingId holdExpiresAt')
-            .lean()
-            .exec();
+        ? [[], []]
+        : await Promise.all([
+            this.roomNights
+              .find({
+                roomId: { $in: roomIds },
+                date: { $gte: range.from, $lt: range.to },
+              })
+              .select('roomId date state bookingId holdExpiresAt')
+              .lean()
+              .exec(),
+            // Every blocked night, also outside the range: the moderator
+            // edits the whole list (HTL-06).
+            this.roomNights
+              .find({ roomId: { $in: roomIds }, state: RoomNightState.Blocked })
+              .select('roomId date')
+              .lean()
+              .exec(),
+          ]);
+
+    const blockedByRoom = new Map<string, string[]>();
+    for (const night of blocks) {
+      const key = night.roomId.toString();
+      blockedByRoom.set(key, [...(blockedByRoom.get(key) ?? []), night.date]);
+    }
 
     const nightsByRoom = new Map<string, StoredNight[]>();
     for (const night of nights) {
@@ -98,6 +115,7 @@ export class HotelRoomStatusService {
           nightsByRoom.get(room._id.toString()) ?? [],
           now,
         ),
+        blockedByRoom.get(room._id.toString()) ?? [],
       ),
     );
 
