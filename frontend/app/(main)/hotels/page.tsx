@@ -5,7 +5,8 @@ import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
 import { SearchField, SearchPill } from '@/components/ui/search-pill';
 import { type ApiError, toApiError } from '@/lib/api/api-error';
-import { CITIES, COUNTRIES } from '@/lib/api/mocks/cities';
+import { CITIES } from '@/lib/api/mocks/cities';
+import { COUNTRIES } from '@/lib/api/mocks/countries';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import {
