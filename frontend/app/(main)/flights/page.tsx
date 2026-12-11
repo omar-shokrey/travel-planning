@@ -33,6 +33,9 @@ const SEARCH_BAR_FIELDS: Record<string, string> = {
   passengers: 'Passengers',
 };
 
+/** The fields of the filter form, which shows their errors itself. */
+const FILTER_FIELDS = ['cabin', 'minPrice', 'maxPrice', 'sortBy', 'sortOrder'];
+
 /** FLT-11 (search), FLT-12 (round trip, cabin), FLT-15 (price and sort). */
 export default async function FlightsPage({
   searchParams,
@@ -57,9 +60,15 @@ export default async function FlightsPage({
   }
 
   const apiErrors = failure?.fieldErrors ?? {};
-  const searchBarErrors = Object.entries(apiErrors).filter(
-    ([field]) => field in SEARCH_BAR_FIELDS,
-  );
+  // Every message the filter form does not show, such as a page that is too
+  // high, is named here: otherwise the page would say nothing at all.
+  const pageErrors = Object.entries(apiErrors)
+    .filter(([field]) => !FILTER_FIELDS.includes(field))
+    .map(([field, message]) =>
+      field in SEARCH_BAR_FIELDS
+        ? `${SEARCH_BAR_FIELDS[field]}: ${message}`
+        : message,
+    );
   const filterErrors = { ...apiErrors, ...search.errors };
   const hasFilters = Boolean(
     form.cabin || form.minPrice || form.maxPrice || form.sortBy,
@@ -89,11 +98,11 @@ export default async function FlightsPage({
       {failure && Object.keys(apiErrors).length === 0 && (
         <Notice tone="danger">{failure.message}</Notice>
       )}
-      {searchBarErrors.length > 0 && (
+      {pageErrors.length > 0 && (
         <Notice tone="danger">
-          {searchBarErrors.map(([field, message]) => (
-            <span key={field} className="block">
-              {SEARCH_BAR_FIELDS[field]}: {message}
+          {pageErrors.map((message) => (
+            <span key={message} className="block">
+              {message}
             </span>
           ))}
         </Notice>
