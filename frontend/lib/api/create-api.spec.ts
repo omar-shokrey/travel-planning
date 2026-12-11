@@ -179,14 +179,22 @@ test('errors: field messages, and no server details', async () => {
       400,
       {
         message: 'Validation failed',
-        errors: [{ field: 'email', messages: ['Not an email', 'Too long'] }],
+        errors: [
+          { field: 'email', messages: ['Not an email', 'Too long'] },
+          { field: 'passengers.0.fullName', messages: ['fullName is empty'] },
+          { field: 'newPassword', messages: ['newPassword must have a digit'] },
+        ],
       },
     ],
     'post /b': () => [500, { message: 'E11000 duplicate key' }],
   });
 
   await assert.rejects(http.post('/a'), {
-    fieldErrors: { email: 'Not an email' },
+    fieldErrors: {
+      email: 'Not an email',
+      'passengers.0.fullName': 'Full name is empty',
+      newPassword: 'New password must have a digit',
+    },
   });
   await assert.rejects(http.post('/b'), { message: /^Something went wrong/ });
 });

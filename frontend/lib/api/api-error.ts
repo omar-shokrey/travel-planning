@@ -42,7 +42,23 @@ export function toApiError(error: unknown): ApiError {
     status,
     data?.message ?? SERVER_FAILED,
     Object.fromEntries(
-      (data?.errors ?? []).map(({ field, messages }) => [field, messages[0]]),
+      (data?.errors ?? []).map(({ field, messages }) => [
+        field,
+        readable(field, messages[0]),
+      ]),
     ),
   );
+}
+
+/**
+ * Many messages of the API start with the name of the field in the code:
+ * "newPassword must be ..." becomes "New password must be ...". A field in a
+ * list has a path, such as "passengers.0.fullName": only its end is shown.
+ */
+function readable(field: string, message: string): string {
+  const name = field.slice(field.lastIndexOf('.') + 1);
+  const start = [field, name].find((text) => message.startsWith(`${text} `));
+  if (!start) return message;
+  const words = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+  return words[0].toUpperCase() + words.slice(1) + message.slice(start.length);
 }
