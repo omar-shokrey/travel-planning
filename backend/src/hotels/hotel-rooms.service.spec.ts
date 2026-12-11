@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { DateTime } from 'luxon';
 import { Types } from 'mongoose';
 import { HotelRoomsService } from './hotel-rooms.service';
 import type { HotelBookingLookup } from './hotel-booking-lookup.service';
@@ -625,6 +626,56 @@ describe('HotelRoomsService', () => {
       );
 
       expect(hotelsService.findManagedEntityOrThrow).not.toHaveBeenCalled();
+    });
+
+    it('counts only nights from today on against the 366-night cap', async () => {
+      const day = (offset: number) =>
+        DateTime.utc().plus({ days: offset }).toISODate() as string;
+      const { service, roomNights } = setup();
+
+      // 30 past nights and 366 from today on: 396 in all, but only 366 count.
+      await expect(
+        service.setAvailability(
+          HOTEL_ID,
+          ROOM_ID,
+          { blocked: [range(day(-30), day(0)), range(day(0), day(366))] },
+          USER_ID,
+        ),
+      ).resolves.toBeDefined();
+      const inserted = roomNights.insertMany.mock
+        .calls[0][0] as InsertedNight[];
+      expect(inserted).toHaveLength(396);
+
+      // One more night from today on is refused.
+      await expect(
+        service.setAvailability(
+          HOTEL_ID,
+          ROOM_ID,
+          { blocked: [range(day(0), day(367))] },
+          USER_ID,
+        ),
+      ).rejects.toThrow(
+        new BadRequestException('A request can block at most 366 nights'),
+      );
+    });
+
+    it('also removes a past block that the new list leaves out', async () => {
+      const yesterday = DateTime.utc().minus({ days: 1 }).toISODate() as string;
+      const past = blockedNight(yesterday);
+      const { service, roomNights } = setup({ blockedNights: [past] });
+
+      await service.setAvailability(
+        HOTEL_ID,
+        ROOM_ID,
+        { blocked: [] },
+        USER_ID,
+      );
+
+      // The room status no longer lists it, and it cannot be booked anyway.
+      expect(roomNights.deleteMany).toHaveBeenLastCalledWith({
+        _id: { $in: [past._id] },
+        state: RoomNightState.Blocked,
+      });
     });
 
     it('checks the availability before writing any block when both lists are sent', async () => {

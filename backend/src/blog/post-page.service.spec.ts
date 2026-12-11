@@ -3,6 +3,7 @@ import { Types, type Model } from 'mongoose';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { DELETED_USER_NAME } from './blog.constants';
 import type { CommentsService } from './comments.service';
+import type { LikesService } from './likes.service';
 import { PostPageQueryDto } from './dto/post-page-query.dto';
 import type { PostPageSource } from './mappers/post-page.mapper';
 import type { BlogPost } from './models/blog-post.schema';
@@ -57,6 +58,7 @@ interface Options {
   total?: number;
   names?: Map<string, string>;
   itinerary?: PublicItinerarySummary | null;
+  liked?: boolean;
 }
 
 function setup(options: Options = {}) {
@@ -87,19 +89,52 @@ function setup(options: Options = {}) {
   const publicItineraries = {
     findPublicSummary: jest.fn().mockResolvedValue(options.itinerary ?? null),
   };
+  const likes = {
+    isLikedBy: jest.fn().mockResolvedValue(options.liked ?? false),
+  };
   const service = new PostPageService(
     posts as unknown as Model<BlogPost>,
     comments as unknown as CommentsService,
     publishedPosts as unknown as PublishedPostsService,
     publicItineraries as unknown as PublicItinerariesService,
+    likes as unknown as LikesService,
   );
-  return { service, posts, chain, comments, publishedPosts, publicItineraries };
+  return {
+    service,
+    posts,
+    chain,
+    comments,
+    publishedPosts,
+    publicItineraries,
+    likes,
+  };
 }
 
 const queryOf = (overrides: Partial<PostPageQueryDto> = {}): PostPageQueryDto =>
   Object.assign(new PostPageQueryDto(), overrides);
 
 describe('PostPageService (BLG-02)', () => {
+  it('tells a logged-in reader whether they liked the post (BLG-06)', async () => {
+    const { service, posts, likes } = setup({ liked: true });
+    const READER = '6740a1b2c3d4e5f60123456f';
+
+    const page = await service.findPage(POST_ID, queryOf(), READER);
+
+    expect(page.likedByMe).toBe(true);
+    expect(likes.isLikedBy).toHaveBeenCalledWith(POST_ID, READER);
+    // The reader does not change which post can be seen.
+    expect(posts.findOne).toHaveBeenCalledWith(visiblePublishedPost(POST_ID));
+  });
+
+  it('says false to a guest without reading any like (BLG-06)', async () => {
+    const { service, likes } = setup({ liked: true });
+
+    const page = await service.findPage(POST_ID, queryOf());
+
+    expect(page.likedByMe).toBe(false);
+    expect(likes.isLikedBy).not.toHaveBeenCalled();
+  });
+
   it('looks the post up as the public sees it: published, not hidden, with no viewer', async () => {
     const { service, posts, chain } = setup();
 

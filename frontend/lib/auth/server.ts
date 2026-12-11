@@ -1,11 +1,11 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { toApiError } from '@/lib/api/api-error';
 import { apiServer } from '@/lib/api/server';
 import type { Role, User } from '@/lib/api/types';
-import { ACCESS_COOKIE } from './access-cookie';
-import { loginPath } from './next-path';
+import { ACCESS_COOKIE, REQUEST_PATH_HEADER } from './access-cookie';
+import { loginPath, safeNextPath } from './next-path';
 import { can } from './roles';
 
 /** The logged-in user or `null`. A layout and its page share one API call. */
@@ -39,4 +39,14 @@ export async function requireRole(role: Role, path: string): Promise<User> {
   const user = await requireUser(path);
   if (!can(user, role)) redirect('/unauthorized');
   return user;
+}
+
+/**
+ * The page that was asked for, for a layout that sends to the login page: after
+ * the login the person comes back to it, filters included. `fallback` when the
+ * proxy did not run for this page.
+ */
+export async function requestPath(fallback: string): Promise<string> {
+  const path = (await headers()).get(REQUEST_PATH_HEADER);
+  return safeNextPath(path) ?? fallback;
 }

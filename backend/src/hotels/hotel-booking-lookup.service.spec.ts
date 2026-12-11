@@ -166,3 +166,47 @@ describe('HotelBookingLookup.listForHotel (HTL-22)', () => {
     }
   });
 });
+
+describe('HotelBookingLookup.referencesOf (HTL-08)', () => {
+  const build = (found: unknown[]) => {
+    const cursor = { toArray: jest.fn().mockResolvedValue(found) };
+    const collection = {
+      find: jest.fn().mockReturnValue(cursor),
+      updateOne: jest.fn(),
+      deleteOne: jest.fn(),
+    };
+    const connection = { collection: jest.fn().mockReturnValue(collection) };
+    return {
+      lookup: new HotelBookingLookup(connection as never),
+      collection,
+      connection,
+    };
+  };
+
+  it('maps each reservation id to its reference, reading only the reference', async () => {
+    const withReference = new Types.ObjectId('6740f1c2a4b5c6d7e8f90130');
+    const pending = new Types.ObjectId('6740f1c2a4b5c6d7e8f90131');
+    const { lookup, collection, connection } = build([
+      { _id: withReference, reference: 'HB-7KQ2MX' },
+      { _id: pending },
+    ]);
+
+    const references = await lookup.referencesOf([withReference, pending]);
+
+    expect(connection.collection).toHaveBeenCalledWith('hotel_bookings');
+    expect(collection.find).toHaveBeenCalledWith(
+      { _id: { $in: [withReference, pending] } },
+      { projection: { reference: 1 } },
+    );
+    expect([...references]).toEqual([[withReference.toString(), 'HB-7KQ2MX']]);
+    expect(collection.updateOne).not.toHaveBeenCalled();
+    expect(collection.deleteOne).not.toHaveBeenCalled();
+  });
+
+  it('reads nothing when there is no reservation', async () => {
+    const { lookup, collection } = build([]);
+
+    expect((await lookup.referencesOf([])).size).toBe(0);
+    expect(collection.find).not.toHaveBeenCalled();
+  });
+});

@@ -1,5 +1,9 @@
 import { LinkButton } from '@/components/ui/link-button';
-import { SearchField, SearchPill } from '@/components/ui/search-pill';
+import {
+  SearchField,
+  SearchPill,
+  SearchSelect,
+} from '@/components/ui/search-pill';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { DemoGuest } from './demo-account';
 
@@ -7,6 +11,11 @@ const AIRPORTS = [
   { value: 'CAI', label: 'Cairo' },
   { value: 'DXB', label: 'Dubai' },
   { value: 'JFK', label: 'New York' },
+];
+
+const CITIES = [
+  { value: 'cairo', label: 'Cairo, Egypt' },
+  { value: 'paris', label: 'Paris, France' },
 ];
 
 export function LayoutSection() {
@@ -54,7 +63,12 @@ export function LayoutSection() {
             label: 'Hotels',
             content: (
               <SearchPill action="/ui-kit" label="Search hotels">
-                <SearchField label="Where" name="city" placeholder="City" />
+                <SearchSelect
+                  label="Where"
+                  name="city"
+                  placeholder="Choose a city"
+                  options={CITIES}
+                />
                 <SearchField label="Check in" name="checkIn" type="date" />
                 <SearchField label="Check out" name="checkOut" type="date" />
                 <SearchField

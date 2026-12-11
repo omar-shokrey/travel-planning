@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { PublicItinerariesService } from '../itineraries/public-itineraries.service';
 import { CommentsService } from './comments.service';
+import { LikesService } from './likes.service';
 import type { PostPageQueryDto } from './dto/post-page-query.dto';
 import type { PostPageResponseDto } from './dto/post-page-response.dto';
 import { toPostPage, type PostPageSource } from './mappers/post-page.mapper';
@@ -23,6 +24,8 @@ export class PostPageService {
     private readonly publishedPosts: PublishedPostsService,
     // BLG-13: the summary of the itinerary attached to the post.
     private readonly publicItineraries: PublicItinerariesService,
+    // BLG-06: whether the reader already liked the post.
+    private readonly likes: LikesService,
   ) {}
 
   /**
@@ -42,10 +45,14 @@ export class PostPageService {
    * as the public sees it now. It is `null` when none is attached, or when it
    * is no longer public, hidden by an admin, deleted or its owner is
    * deactivated (ACC-12): the post itself stays readable.
+   *
+   * BLG-06: `viewerId` is the logged-in reader, if any. The post is still
+   * looked up as the public sees it; the reader only decides `likedByMe`.
    */
   async findPage(
     id: string,
     query: PostPageQueryDto,
+    viewerId?: string,
   ): Promise<PostPageResponseDto> {
     const pagination = query.commentsPagination();
     const [post, comments] = await Promise.all([
@@ -60,7 +67,7 @@ export class PostPageService {
       throw new NotFoundException('Post not found');
     }
 
-    const [authorNames, itinerary] = await Promise.all([
+    const [authorNames, itinerary, likedByMe] = await Promise.all([
       this.publishedPosts.authorNamesOf([
         post.authorId,
         ...comments.comments.map((comment) => comment.authorId),
@@ -68,6 +75,8 @@ export class PostPageService {
       post.itineraryId
         ? this.publicItineraries.findPublicSummary(post.itineraryId.toString())
         : Promise.resolve(null),
+      // BLG-06: a guest has liked nothing.
+      viewerId ? this.likes.isLikedBy(id, viewerId) : Promise.resolve(false),
     ]);
     return toPostPage(
       post,
@@ -76,6 +85,7 @@ export class PostPageService {
       pagination,
       authorNames,
       itinerary,
+      likedByMe,
     );
   }
 }

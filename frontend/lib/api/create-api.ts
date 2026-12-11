@@ -1,5 +1,5 @@
 import axios, { isAxiosError, type AxiosRequestConfig } from 'axios';
-import { API_URL } from '../api-url.ts';
+import { API_TIMEOUT_MS, API_URL } from '../api-url.ts';
 import { toApiError } from './api-error.ts';
 import type { Schemas, User } from './types.ts';
 
@@ -28,7 +28,12 @@ export type SessionEvent =
  * them and no code here can read them (ACC-19).
  */
 export function createApi(options: Pick<AxiosRequestConfig, 'adapter'> = {}) {
-  const config = { ...options, baseURL: API_URL, withCredentials: true };
+  const config = {
+    ...options,
+    baseURL: API_URL,
+    withCredentials: true,
+    timeout: API_TIMEOUT_MS,
+  };
 
   /** For the login routes and for the one retry. It never retries anything. */
   const plain = axios.create(config);

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { ACCESS_COOKIE } from '@/lib/auth/access-cookie';
+import { ACCESS_COOKIE, REQUEST_PATH_HEADER } from '@/lib/auth/access-cookie';
 import { loginPath } from '@/lib/auth/next-path';
 
 /**
@@ -7,8 +7,13 @@ import { loginPath } from '@/lib/auth/next-path';
  * surely no login. It does not check the token; the server does that next.
  */
 export function proxy(request: NextRequest) {
-  if (request.cookies.has(ACCESS_COOKIE)) return NextResponse.next();
   const { pathname, search } = request.nextUrl;
+  if (request.cookies.has(ACCESS_COOKIE)) {
+    // Set here, so a header that the browser sent is replaced.
+    const headers = new Headers(request.headers);
+    headers.set(REQUEST_PATH_HEADER, pathname + search);
+    return NextResponse.next({ request: { headers } });
+  }
   return NextResponse.redirect(
     new URL(loginPath(pathname + search), request.url),
   );
