@@ -24,6 +24,7 @@ const setup = (options: { postIsPublished?: boolean } = {}) => {
   const likes = {
     create: jest.fn().mockResolvedValue({}),
     deleteOne: jest.fn(),
+    exists: jest.fn(),
   };
   const service = new LikesService(likes as never, posts as never);
 
@@ -160,6 +161,26 @@ describe('LikesService', () => {
       );
 
       expect(likes.deleteOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('isLikedBy (BLG-06)', () => {
+    it('is true when the user has a like on the post', async () => {
+      const { service, likes } = setup();
+      likes.exists.mockReturnValue(query({ _id: new Types.ObjectId() }));
+
+      await expect(service.isLikedBy(POST_ID, USER_ID)).resolves.toBe(true);
+      expect(likes.exists).toHaveBeenCalledWith({
+        postId: new Types.ObjectId(POST_ID),
+        userId: new Types.ObjectId(USER_ID),
+      });
+    });
+
+    it('is false when the user has none', async () => {
+      const { service, likes } = setup();
+      likes.exists.mockReturnValue(query(null));
+
+      await expect(service.isLikedBy(POST_ID, USER_ID)).resolves.toBe(false);
     });
   });
 });
