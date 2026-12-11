@@ -43,6 +43,7 @@
   --danger-bg: #fdecec;
   --danger: #9f1c1c;
   --danger-fill: #b91c1c;
+  --danger-fill-hover: #9f1c1c;
   --on-danger-fill: #ffffff;
   --info-bg: #e8eef9;
   --info: #1d4ed8;
@@ -150,6 +151,7 @@
   --color-danger-bg: var(--danger-bg);
   --color-danger: var(--danger);
   --color-danger-fill: var(--danger-fill);
+  --color-danger-fill-hover: var(--danger-fill-hover);
   --color-on-danger-fill: var(--on-danger-fill);
   --color-info-bg: var(--info-bg);
   --color-info: var(--info);
@@ -208,6 +210,15 @@
 
   --default-transition-duration: 200ms;
   --default-transition-timing-function: ease-out;
+}
+
+/* Hover only where there is a pointer, and never on a disabled control. */
+@custom-variant enabled-hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @slot;
+    }
+  }
 }
 
 @layer base {

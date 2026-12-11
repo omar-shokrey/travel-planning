@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { FormsSection } from './_components/forms-section';
 import { TokensSection } from './_components/tokens-section';
 
 export const metadata: Metadata = { title: 'UI kit' };
@@ -14,6 +15,7 @@ export default function UiKitPage() {
     <main className="flex flex-col gap-12 px-gutter py-8">
       <h1 className="text-page-title">UI kit</h1>
       <TokensSection />
+      <FormsSection />
     </main>
   );
 }
