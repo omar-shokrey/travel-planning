@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Card } from '@/components/ui/card';
+import { LinkButton } from '@/components/ui/link-button';
 import { Pagination } from '@/components/ui/pagination';
 import { Tag } from '@/components/ui/tag';
 import { toApiError } from '@/lib/api/api-error';
@@ -97,13 +98,19 @@ export default async function BlogPostPage({
           path={path}
           signedIn={user !== null}
         />
-        <ReportButton
-          targetType="post"
-          targetId={post.id}
-          label="Report post"
-          path={path}
-          signedIn={user !== null}
-        />
+        {user?.id === post.author.id ? (
+          <LinkButton href={`${path}/edit`} variant="secondary">
+            Edit post
+          </LinkButton>
+        ) : (
+          <ReportButton
+            targetType="post"
+            targetId={post.id}
+            label="Report post"
+            path={path}
+            signedIn={user !== null}
+          />
+        )}
       </div>
 
       <section aria-labelledby="comments" className="flex flex-col gap-4">

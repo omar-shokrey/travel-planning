@@ -59,14 +59,18 @@ export default async function BlogPage({ searchParams }: PageProps<'/blog'>) {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-gutter py-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-page-title">
-          {tag ? `Posts tagged “${tag}”` : 'Travel blog'}
-        </h1>
-        <p className="text-text-2">
-          Stories and tips from other travellers, most liked and discussed
-          first.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-page-title">
+            {tag ? `Posts tagged “${tag}”` : 'Travel blog'}
+          </h1>
+          <p className="text-text-2">
+            Stories and tips from other travellers, most liked and discussed
+            first.
+          </p>
+        </div>
+        {/* A guest is sent to the login page and back (proxy.ts). */}
+        <LinkButton href="/blog/new">Write a post</LinkButton>
       </div>
 
       <Form
