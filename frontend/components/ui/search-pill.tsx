@@ -106,12 +106,14 @@ export function SearchSelect({
         <span className="text-caption font-bold">{label}</span>
         <span className="relative">
           <select
-            defaultValue=""
+            // Starts on the placeholder, unless the caller controls the value.
+            {...(props.value === undefined && { defaultValue: '' })}
             {...props}
             className="min-h-7 w-full min-w-0 cursor-pointer appearance-none bg-transparent pr-6 text-body text-text outline-none has-[option[value='']:checked]:text-text-2"
           >
-            {/* Empty and first: a `required` list then needs a choice. */}
-            <option value="" disabled>
+            {/* Empty and first: a `required` list then needs a choice. An
+                optional list can go back to it, to send nothing. */}
+            <option value="" disabled={Boolean(props.required)}>
               {placeholder}
             </option>
             {options.map(({ value, label: text }) => (
