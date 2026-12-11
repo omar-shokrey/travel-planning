@@ -122,12 +122,7 @@ export default async function NotificationsPage({
         <ul className="flex flex-col gap-3">
           {list.items.map((notification) => (
             <li key={notification.id}>
-              <Card
-                className={cn(
-                  'flex flex-col gap-3 md:flex-row md:items-center md:justify-between',
-                  notification.read && 'shadow-1',
-                )}
-              >
+              <Card className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
