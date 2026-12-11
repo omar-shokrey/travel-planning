@@ -1,0 +1,77 @@
+import { Star } from 'lucide-react';
+import Image from 'next/image';
+import { Card } from '@/components/ui/card';
+import { Price } from '@/components/ui/price';
+import type { Schemas } from '@/lib/api/types';
+import { imageUrl } from '@/lib/api-url';
+
+type Hotel = Schemas['HotelSearchResultResponseDto'];
+
+const AMENITIES_SHOWN = 4;
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/**
+ * One hotel of a search (HTL-11). The details page does not exist yet, so the
+ * card opens nothing; the price is the cheapest free room per night.
+ */
+export function HotelCard({ hotel }: { hotel: Hotel }) {
+  const photo = hotel.photos[0];
+
+  return (
+    <Card className="flex h-full flex-col gap-4">
+      {/* Out to the card's edges: the card keeps its own padding. */}
+      <div className="relative -mx-6 -mt-6 aspect-[4/3] overflow-hidden rounded-t-card bg-photo-3">
+        {photo && (
+          <Image
+            src={imageUrl(photo.url)}
+            // The name under it says what the photo shows.
+            alt=""
+            fill
+            sizes="(width < 46.5rem) 100vw, (width < 64rem) 50vw, 33vw"
+            className="object-cover"
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-card-title">{hotel.name}</h3>
+          <p className="text-small text-text-2">
+            {hotel.starClass}-star hotel · {hotel.addressLine}
+          </p>
+        </div>
+        <p className="flex items-center gap-1 text-small">
+          <Star className="size-4 fill-champagne text-champagne" aria-hidden />
+          {hotel.ratingCount > 0 ? (
+            <span>
+              <span className="font-semibold">
+                {hotel.averageRating.toFixed(1)}
+              </span>{' '}
+              out of 5 ({plural(hotel.ratingCount, 'review', 'reviews')})
+            </span>
+          ) : (
+            <span className="text-text-2">No reviews yet</span>
+          )}
+        </p>
+        {hotel.amenities.length > 0 && (
+          <p className="text-small text-text-2">
+            {hotel.amenities.slice(0, AMENITIES_SHOWN).join(' · ')}
+          </p>
+        )}
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-border-soft pt-3">
+          <span className="text-small text-text-2">
+            {plural(hotel.freeRooms, 'room', 'rooms')} free
+          </span>
+          <Price
+            amount={hotel.lowestPricePerNight}
+            currency={hotel.currency}
+            per="per night"
+            className="text-card-title"
+          />
+        </div>
+      </div>
+    </Card>
+  );
+}
