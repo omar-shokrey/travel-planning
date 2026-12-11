@@ -21,8 +21,9 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
   const photo = hotel.photos[0];
 
   return (
-    <Card className="flex h-full flex-col gap-4 p-0">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-card bg-photo-3">
+    <Card className="flex h-full flex-col gap-4">
+      {/* Out to the card's edges: the card keeps its own padding. */}
+      <div className="relative -mx-6 -mt-6 aspect-[4/3] overflow-hidden rounded-t-card bg-photo-3">
         {photo && (
           <Image
             src={imageUrl(photo.url)}
@@ -34,7 +35,7 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
           />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 px-6 pb-6">
+      <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h3 className="text-card-title">{hotel.name}</h3>
           <p className="text-small text-text-2">

@@ -39,6 +39,15 @@ const SEARCH_BAR_FIELDS: Record<string, string> = {
   rooms: 'Rooms',
 };
 
+/** The fields of the filter form, which shows their errors itself. */
+const FILTER_FIELDS = [
+  'minPrice',
+  'maxPrice',
+  'minRating',
+  'sortBy',
+  'sortOrder',
+];
+
 /** HTL-11 (search) and HTL-12 (price, rating and sort). Works for guests. */
 export default async function HotelsPage({
   searchParams,
@@ -63,9 +72,15 @@ export default async function HotelsPage({
   }
 
   const apiErrors = failure?.fieldErrors ?? {};
-  const searchBarErrors = Object.entries(apiErrors).filter(
-    ([field]) => field in SEARCH_BAR_FIELDS,
-  );
+  // Every message the filter form does not show, such as a page that is too
+  // high, is named here: otherwise the page would say nothing at all.
+  const pageErrors = Object.entries(apiErrors)
+    .filter(([field]) => !FILTER_FIELDS.includes(field))
+    .map(([field, message]) =>
+      field in SEARCH_BAR_FIELDS
+        ? `${SEARCH_BAR_FIELDS[field]}: ${message}`
+        : message,
+    );
   const filterErrors = { ...apiErrors, ...search.errors };
   const where = form.cityId || form.countryCode;
   const hasFilters = Boolean(
@@ -84,11 +99,11 @@ export default async function HotelsPage({
       {failure && Object.keys(apiErrors).length === 0 && (
         <Notice tone="danger">{failure.message}</Notice>
       )}
-      {searchBarErrors.length > 0 && (
+      {pageErrors.length > 0 && (
         <Notice tone="danger">
-          {searchBarErrors.map(([field, message]) => (
-            <span key={field} className="block">
-              {SEARCH_BAR_FIELDS[field]}: {message}
+          {pageErrors.map((message) => (
+            <span key={message} className="block">
+              {message}
             </span>
           ))}
         </Notice>
