@@ -15,6 +15,7 @@ import {
   BookingType,
 } from '../payments/enums/booking-type.enum';
 import { User } from '../users/models/user.schema';
+import { createdAtRange } from './created-at-range';
 import type { AdminBookingResponseDto } from './dto/admin-booking-response.dto';
 import type { ListAdminBookingsQueryDto } from './dto/list-admin-bookings-query.dto';
 import {
@@ -43,8 +44,6 @@ export const ADMIN_FLIGHT_BOOKING_FIELDS =
   'reference userId status currency total createdAt segments.flightId segments.airlineId';
 export const ADMIN_HOTEL_BOOKING_FIELDS =
   'reference userId hotelId checkIn checkOut status currency total createdAt';
-
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 type StoredFlightBooking = Omit<AdminFlightBookingSource, 'type'>;
 type StoredHotelBooking = Omit<AdminHotelBookingSource, 'type'>;
@@ -87,16 +86,8 @@ export class AdminBookingsService {
     if (query.status !== undefined) {
       match.status = query.status;
     }
-    const createdAt: Record<string, Date> = {};
-    if (query.from !== undefined) {
-      createdAt.$gte = new Date(`${query.from}T00:00:00.000Z`);
-    }
-    if (query.to !== undefined) {
-      createdAt.$lt = new Date(
-        new Date(`${query.to}T00:00:00.000Z`).getTime() + ONE_DAY_MS,
-      );
-    }
-    if (Object.keys(createdAt).length > 0) {
+    const createdAt = createdAtRange(query.from, query.to);
+    if (createdAt !== undefined) {
       match.createdAt = createdAt;
     }
     return match;
