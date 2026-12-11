@@ -3,11 +3,7 @@
 import { useEffect, useState } from 'react';
 import { SearchField } from '@/components/ui/search-pill';
 import { api } from '@/lib/api/client';
-import type { Schemas } from '@/lib/api/types';
-
-interface AirportPage {
-  items: Schemas['AirportResponseDto'][];
-}
+import type { Paginated, Schemas } from '@/lib/api/types';
 
 /** The largest page the API gives (GEN-05). */
 const PAGE_LIMIT = 50;
@@ -33,7 +29,9 @@ export function AirportFields() {
   useEffect(() => {
     let current = true;
     api
-      .get<AirportPage>('/airports', { params: { limit: PAGE_LIMIT } })
+      .get<Paginated<Schemas['AirportResponseDto']>>('/airports', {
+        params: { limit: PAGE_LIMIT },
+      })
       .then(({ data }) => {
         if (!current) return;
         setOptions(
