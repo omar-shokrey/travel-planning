@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SwitchAccountButton } from '@/components/switch-account-button';
 import { LinkButton } from '@/components/ui/link-button';
 import { StatusPage } from '@/components/ui/status-page';
 
@@ -9,12 +10,10 @@ export default function UnauthorizedPage() {
   return (
     <StatusPage
       title="You do not have access to this page"
-      description="Your account does not have the role this page needs. You can log in with another account."
+      description="Your account does not have the role this page needs."
       actions={
         <>
-          <LinkButton href="/login" variant="secondary">
-            Log in
-          </LinkButton>
+          <SwitchAccountButton />
           <LinkButton href="/">Go to the home page</LinkButton>
         </>
       }

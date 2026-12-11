@@ -1,6 +1,7 @@
 import { SearchField, SearchPill } from '@/components/ui/search-pill';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { CITIES } from '@/lib/api/mocks/cities';
+import { AirportFields } from './airport-fields';
 
 // The same limits as the API (FLT-11, HTL-11).
 const MAX_PASSENGERS = 9;
@@ -10,16 +11,6 @@ const CITY_OPTIONS = CITIES.map(({ id, name, countryName }) => ({
   value: id,
   label: `${name}, ${countryName}`,
 }));
-
-const AIRPORT_CODE = {
-  placeholder: 'Code, such as CAI',
-  pattern: '[A-Za-z]{3}',
-  title: 'The 3 letters of an airport, such as CAI',
-  maxLength: 3,
-  autoCapitalize: 'characters',
-  autoComplete: 'off',
-  required: true,
-};
 
 export function HomeSearch() {
   return (
@@ -36,8 +27,7 @@ export function HomeSearch() {
 function FlightSearch() {
   return (
     <SearchPill action="/flights" label="Search flights">
-      <SearchField label="From" name="from" {...AIRPORT_CODE} />
-      <SearchField label="To" name="to" {...AIRPORT_CODE} />
+      <AirportFields />
       <SearchField
         label="Departure"
         name="departureDate"

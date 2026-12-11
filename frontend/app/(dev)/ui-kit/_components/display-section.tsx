@@ -5,6 +5,7 @@ import { LinkButton } from '@/components/ui/link-button';
 import { Pagination } from '@/components/ui/pagination';
 import { Price } from '@/components/ui/price';
 import { Skeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableShell } from '@/components/ui/table-shell';
 import { Tag } from '@/components/ui/tag';
 import { ChipsDemo, ErrorDemo, ListingsDemo } from './display-demos';
@@ -31,6 +32,13 @@ export function DisplaySection() {
           <Badge tone="warning">Test mode</Badge>
           <Badge tone="danger">Sold out</Badge>
           <Badge tone="info">Updated</Badge>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge status="confirmed" />
+          <StatusBadge status="pending_payment" />
+          <StatusBadge status="cancelled" />
+          <StatusBadge status="refunded" />
+          <StatusBadge status="completed" />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-7 py-3">
           <Tag href="/">#food</Tag>
