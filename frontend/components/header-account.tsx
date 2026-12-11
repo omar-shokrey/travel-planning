@@ -64,7 +64,9 @@ function useUnreadCount(userId: string | null): number {
     if (!userId) return;
     let current = true;
     api
-      .get<Schemas['UnreadCountResponseDto']>('/notifications/unread-count')
+      .get<Schemas['UnreadCountResponseDto']>('/notifications/unread-count', {
+        background: true,
+      })
       .then(({ data }) => {
         if (current) setUnread({ userId, count: data.count });
       })

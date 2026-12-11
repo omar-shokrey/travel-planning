@@ -100,6 +100,25 @@ test('a refused refresh ends the session without a retry', async () => {
   assert.deepEqual(events, ['expired']);
 });
 
+test('a background request never asks for a login, only a click does', async () => {
+  for (const refresh of [[401], [200, USER]] satisfies Answer[]) {
+    const { http, events } = setup({
+      'get /unread': () => [401],
+      'get /trips': () => [401],
+      'post /auth/refresh': () => refresh,
+    });
+
+    await assert.rejects(
+      http.get('/unread', { background: true }),
+      rejectsWith(401),
+    );
+    assert.deepEqual(events, ['guest']);
+
+    await assert.rejects(http.get('/trips'), rejectsWith(401));
+    assert.deepEqual(events, ['guest', 'expired']);
+  }
+});
+
 test('a wrong password does not start a refresh', async () => {
   const { auth, calls, events } = setup({
     'post /auth/login': () => [401, { message: 'Invalid email or password' }],

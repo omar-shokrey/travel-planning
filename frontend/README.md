@@ -173,7 +173,7 @@ Good to know:
 - **Empty filters.** A search form also sends the fields that were left empty (`returnDate=`), and the API refuses an empty value. Remove them before the call: `Object.fromEntries(Object.entries(filters).filter(([, value]) => value))`.
 - **The flight search** of the home page sends `from` and `to`. The API calls them `departureAirport` and `arrivalAirport`.
 - **Errors.** Every failed call throws an `ApiError` with `status`, `message` and `fieldErrors`. In a Server Component, turn a 404 into `notFound()`. Let the other errors go: `error.tsx` shows them.
-- **Session.** An expired login, a suspended account and a temporary password are handled in one place, `lib/api/create-api.ts`. A page does nothing for them.
+- **Session.** An expired login, a suspended account and a temporary password are handled in one place, `lib/api/create-api.ts`. A page does nothing for them. Only a request that the visitor did not ask for, such as the unread count in the header, needs `{ background: true }`: it never sends anyone to the login page.
 - **Money** is whole cents plus a currency. Always show it with `Price`.
 - **Photos.** The API returns a path. `ListingCard` and `imageUrl()` add the host.
 - **Delete, cancel, suspend** always ask first, with `ConfirmDialog`. The button names the action.
@@ -182,7 +182,7 @@ Good to know:
 ### 5. Finish every state
 
 - [ ] Loading: a `loading.tsx` with `Skeleton`, and `loading` on the button
-- [ ] Error: the nearest `error.tsx` fits, or the page has its own
+- [ ] Error: the nearest `error.tsx` fits, or the page has its own (with `useRetry()`)
 - [ ] Empty: an `EmptyState` with what to do next
 - [ ] One `h1`, and one or two prominent buttons per screen
 - [ ] Everything works with the keyboard alone, and the focus is always visible
