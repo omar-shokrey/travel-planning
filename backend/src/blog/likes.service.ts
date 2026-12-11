@@ -89,6 +89,20 @@ export class LikesService {
   }
 
   /**
+   * BLG-06: whether the user already liked the post, for the post page. It
+   * reads the user's like only; the post is checked by the caller.
+   */
+  async isLikedBy(postId: string, userId: string): Promise<boolean> {
+    const like = await this.likes
+      .exists({
+        postId: new Types.ObjectId(postId),
+        userId: new Types.ObjectId(userId),
+      })
+      .exec();
+    return like !== null;
+  }
+
+  /**
    * 404 unless the post is published and not hidden by an admin (GEN-10);
    * its author still reaches their own hidden post. A guest (no `viewerId`)
    * never does, so a hidden post answers exactly like a missing one.

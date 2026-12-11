@@ -19,7 +19,6 @@ import { Room, type RoomDocument } from './models/room.schema';
 import {
   coversNight,
   findOverlap,
-  nightCount,
   nightsOf,
   sortRanges,
   todayUtc,
@@ -125,13 +124,16 @@ export class HotelRoomsService {
     let wantedBlocks: string[] | undefined;
     if (blocked) {
       assertNoOverlap('Blocked', blocked);
-      const total = blocked.reduce((sum, range) => sum + nightCount(range), 0);
-      if (total > ROOM_BLOCK_MAX_NIGHTS) {
+      wantedBlocks = blocked.flatMap(nightsOf);
+      // Only nights from today on count: a past night can no longer be
+      // booked, and the room status no longer lists it (HTL-06).
+      const today = todayUtc();
+      const upcoming = wantedBlocks.filter((date) => date >= today).length;
+      if (upcoming > ROOM_BLOCK_MAX_NIGHTS) {
         throw new BadRequestException(
           `A request can block at most ${ROOM_BLOCK_MAX_NIGHTS} nights`,
         );
       }
-      wantedBlocks = blocked.flatMap(nightsOf);
     }
 
     const room = await this.findManagedRoomOrThrow(hotelId, roomId, userId);

@@ -97,7 +97,9 @@ export function readHotelSearch(query: SearchQuery): HotelSearch {
 
   const all: Record<string, string | number | undefined> = {
     cityId: form.cityId,
-    countryCode: form.countryCode,
+    // The API takes a city or a country, not both. A city is the narrower
+    // choice: the country of the search bar only narrows the list of cities.
+    countryCode: form.cityId ? undefined : form.countryCode,
     checkIn: form.checkIn,
     checkOut: form.checkOut,
     guests: toNumber(form.guests),

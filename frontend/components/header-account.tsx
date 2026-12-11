@@ -6,6 +6,7 @@ import { useAuth } from '@/context/auth-provider';
 import { api } from '@/lib/api/client';
 import type { Role, Schemas } from '@/lib/api/types';
 import { ROLE_HOME } from '@/lib/auth/roles';
+import { UNREAD_CHANGED } from '@/lib/unread-changed';
 import { useLogout } from '@/lib/use-logout';
 import { AccountActions } from './ui/account-actions';
 import type { NavItem } from './ui/nav-links';
@@ -53,12 +54,20 @@ export function HeaderAccount() {
 }
 
 /**
- * The unread notifications (GEN-01), read again on each page. There is no
- * timer on purpose: it would keep an abandoned session alive (ACC-06).
+ * The unread notifications (GEN-01), read again on each page and right after
+ * a notification is marked as read. There is no timer on purpose: it would
+ * keep an abandoned session alive (ACC-06).
  */
 function useUnreadCount(userId: string | null): number {
   const pathname = usePathname();
   const [unread, setUnread] = useState({ userId, count: 0 });
+  const [marks, setMarks] = useState(0);
+
+  useEffect(() => {
+    const onChange = () => setMarks((count) => count + 1);
+    window.addEventListener(UNREAD_CHANGED, onChange);
+    return () => window.removeEventListener(UNREAD_CHANGED, onChange);
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
@@ -75,7 +84,7 @@ function useUnreadCount(userId: string | null): number {
     return () => {
       current = false;
     };
-  }, [userId, pathname]);
+  }, [userId, pathname, marks]);
 
   return unread.userId === userId ? unread.count : 0;
 }

@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/link-button';
+import { LocalMoment } from '@/components/ui/local-moment';
 import { Pagination } from '@/components/ui/pagination';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireUser } from '@/lib/auth/server';
 import { cn } from '@/lib/cn';
+import { notificationLink } from '@/lib/notification-link';
+import { pageBeforeEmpty } from '@/lib/page-before-empty';
 import { MarkAllReadButton, MarkReadButton } from './_components/mark-read';
 
 export const metadata: Metadata = { title: 'Notifications' };
@@ -24,18 +28,6 @@ const TYPE_LABELS: Record<NotificationType, string> = {
   account_suspended: 'Account suspended',
   provider_deactivated: 'Provider deactivated',
 };
-
-/** A moment of the API in UTC, said to be UTC: the server has no other zone. */
-const SENT_AT = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'UTC',
-  timeZoneName: 'short',
-});
 
 function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -63,6 +55,13 @@ export default async function NotificationsPage({
   const base = unreadOnly ? '/notifications?show=unread' : '/notifications';
   const hrefFor = (target: number) =>
     target === 1 ? base : `${base}${unreadOnly ? '&' : '?'}page=${target}`;
+
+  // Marking the last item of a later page read empties it (with Unread on):
+  // the earlier pages still have items, so show the page before.
+  if (list.items.length === 0 && page) {
+    const target = pageBeforeEmpty(page, list.meta.totalPages);
+    if (target) redirect(hrefFor(target));
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-gutter py-8">
@@ -120,33 +119,51 @@ export default async function NotificationsPage({
         )
       ) : (
         <ul className="flex flex-col gap-3">
-          {list.items.map((notification) => (
-            <li key={notification.id}>
-              <Card className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2
-                      className={cn(
-                        'text-card-title',
-                        notification.read && 'font-normal',
+          {list.items.map((notification) => {
+            const link = notificationLink(
+              notification.linkType,
+              notification.linkId,
+            );
+            return (
+              <li key={notification.id}>
+                <Card className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2
+                        className={cn(
+                          'text-card-title',
+                          notification.read && 'font-normal',
+                        )}
+                      >
+                        {TYPE_LABELS[notification.type] ??
+                          notification.type.replaceAll('_', ' ')}
+                      </h2>
+                      {!notification.read && (
+                        <Badge tone="champagne">New</Badge>
                       )}
-                    >
-                      {TYPE_LABELS[notification.type] ??
-                        notification.type.replaceAll('_', ' ')}
-                    </h2>
-                    {!notification.read && <Badge tone="champagne">New</Badge>}
+                    </div>
+                    <p className="break-words">{notification.message}</p>
+                    <p className="text-small text-text-2">
+                      <LocalMoment value={notification.createdAt} />
+                    </p>
+                    {link && (
+                      <LinkButton
+                        href={link.href}
+                        variant="ghost"
+                        size="sm"
+                        className="self-start"
+                      >
+                        {link.label}
+                      </LinkButton>
+                    )}
                   </div>
-                  <p className="break-words">{notification.message}</p>
-                  <p className="text-small text-text-2">
-                    <time dateTime={notification.createdAt}>
-                      {SENT_AT.format(new Date(notification.createdAt))}
-                    </time>
-                  </p>
-                </div>
-                {!notification.read && <MarkReadButton id={notification.id} />}
-              </Card>
-            </li>
-          ))}
+                  {!notification.read && (
+                    <MarkReadButton id={notification.id} />
+                  )}
+                </Card>
+              </li>
+            );
+          })}
         </ul>
       )}
 

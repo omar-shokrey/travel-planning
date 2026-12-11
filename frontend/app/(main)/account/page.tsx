@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
 import { LinkButton } from '@/components/ui/link-button';
-import { apiServer } from '@/lib/api/server';
-import type { User } from '@/lib/api/types';
 import { requireUser } from '@/lib/auth/server';
 import { DeactivateAccount } from './_components/deactivate-account';
 import { ProfileForm } from './_components/profile-form';
@@ -12,10 +10,8 @@ export const metadata: Metadata = { title: 'Account settings' };
 
 /** ACC-09 (profile and currency), ACC-12 (deactivate), ACC-08 (password). */
 export default async function AccountPage() {
-  const { role } = await requireUser('/account');
-
-  const api = await apiServer();
-  const { data: user } = await api.get<User>('/users/me');
+  // GET /auth/me returns the same account as GET /users/me (UserResponseDto).
+  const user = await requireUser('/account');
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-gutter py-8">
@@ -37,7 +33,7 @@ export default async function AccountPage() {
       </Section>
 
       {/* The API lets only registered users close their own account. */}
-      {role === 'user' && (
+      {user.role === 'user' && (
         <Section id="deactivate" title="Deactivate account">
           <DeactivateAccount />
         </Section>

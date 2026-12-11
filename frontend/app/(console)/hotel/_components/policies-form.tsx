@@ -7,8 +7,10 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { useToast } from '@/components/ui/toast';
+import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
+import { tierErrors } from '@/lib/cancellation-tiers';
 import { textOf, useApiForm } from '@/lib/use-api-form';
 
 type Policy = Schemas['HotelPolicyResponseDto'];
@@ -46,6 +48,11 @@ export function PoliciesForm({
   const [nextKey, setNextKey] = useState(tiers.length);
 
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async (data) => {
+    // Both fields of a tier are required: an empty one is never sent as 0.
+    const missing = tierErrors(tiers);
+    if (Object.keys(missing).length > 0) {
+      throw new ApiError(400, 'Fill in both fields of every tier.', missing);
+    }
     const body: Schemas['SetHotelPoliciesDto'] = {
       checkInTime: textOf(data, 'checkInTime'),
       checkOutTime: textOf(data, 'checkOutTime'),
@@ -133,6 +140,8 @@ export function PoliciesForm({
               {(control) => (
                 <Input
                   {...control}
+                  required
+                  name={`cancellationTiers.${index}.daysBefore`}
                   type="number"
                   min={0}
                   step={1}
@@ -151,6 +160,8 @@ export function PoliciesForm({
               {(control) => (
                 <Input
                   {...control}
+                  required
+                  name={`cancellationTiers.${index}.refundPercent`}
                   type="number"
                   min={0}
                   max={100}

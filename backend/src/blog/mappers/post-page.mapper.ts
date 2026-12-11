@@ -80,7 +80,8 @@ export function toPostItinerary(
  * author id outside `author`, the post ids on the comments) can reach the
  * answer, even if the source carries it. `authorNames` maps author ids to the
  * names that may be shown (post author and comment authors); an author not in
- * it is shown as "Deleted user".
+ * it is shown as "Deleted user". `likedByMe` is whether the reader liked the
+ * post (BLG-06), false for a guest.
  */
 export function toPostPage(
   post: PostPageSource,
@@ -89,6 +90,7 @@ export function toPostPage(
   pagination: { page: number; limit: number },
   authorNames: ReadonlyMap<string, string>,
   itinerary: PublicItinerarySummary | null = null,
+  likedByMe = false,
 ): PostPageResponseDto {
   return {
     id: post._id.toString(),
@@ -99,6 +101,7 @@ export function toPostPage(
     tags: [...(post.tags ?? [])],
     images: [...(post.images ?? [])],
     likeCount: post.likeCount ?? 0,
+    likedByMe,
     commentCount: post.commentCount ?? 0,
     itinerary: itinerary ? toPostItinerary(itinerary) : null,
     comments: paginate(

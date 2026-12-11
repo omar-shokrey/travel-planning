@@ -11,25 +11,28 @@ import type { Schemas } from '@/lib/api/types';
 import { loginPath } from '@/lib/auth/next-path';
 
 /**
- * BLG-06: one like per user. The post page does not say whether the reader
- * already liked it, so a 409 on "Like" means they did, and the button turns
- * into "Remove like".
+ * BLG-06: one like per user. The button starts from `likedByMe` of the post
+ * page. If that is out of date (the reader liked or unliked in another tab),
+ * the API answers 409 and the button turns into the other action.
  */
 export function LikeButton({
   postId,
   initialCount,
+  initialLiked,
   path,
   signedIn,
 }: {
   postId: string;
   initialCount: number;
+  /** `likedByMe` of the post page: false for a guest. */
+  initialLiked: boolean;
   path: string;
   signedIn: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [count, setCount] = useState(initialCount);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(initialLiked);
   const [pending, setPending] = useState(false);
   const url = `/posts/${encodeURIComponent(postId)}/like`;
 
