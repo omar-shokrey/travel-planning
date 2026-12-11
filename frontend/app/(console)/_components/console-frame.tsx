@@ -4,7 +4,7 @@ import { ConsoleShell } from '@/components/ui/console-shell';
 import type { NavItem } from '@/components/ui/nav-links';
 import type { Role } from '@/lib/api/types';
 import { ROLE_HOME } from '@/lib/auth/roles';
-import { requireRole } from '@/lib/auth/server';
+import { requestPath, requireRole } from '@/lib/auth/server';
 
 type ConsoleRole = Exclude<Role, 'user'>;
 
@@ -47,7 +47,7 @@ export async function ConsoleFrame({
   role: ConsoleRole;
   children: ReactNode;
 }) {
-  await requireRole(role, ROLE_HOME[role]);
+  await requireRole(role, await requestPath(ROLE_HOME[role]));
 
   return (
     <ConsoleShell {...CONSOLES[role]} actions={<HeaderAccount />}>
