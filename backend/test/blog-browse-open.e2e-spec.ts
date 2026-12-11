@@ -523,6 +523,8 @@ describe('Browse posts by tag and open a post (e2e, BLG-02)', () => {
         tags: [`page${RUN}`, 'egypt'],
         images: [`first-${RUN}.jpg`, `second-${RUN}.png`],
         likeCount: 1,
+        // A guest has liked nothing (BLG-06).
+        likedByMe: false,
         commentCount: 2,
         itinerary: null,
         comments: {
@@ -559,6 +561,7 @@ describe('Browse posts by tag and open a post (e2e, BLG-02)', () => {
         'images',
         'itinerary',
         'likeCount',
+        'likedByMe',
         'publishedAt',
         'tags',
         'title',
@@ -654,12 +657,26 @@ describe('Browse posts by tag and open a post (e2e, BLG-02)', () => {
       });
     });
 
-    it('gives a logged-in user the same page as a guest: nothing about the viewer', async () => {
+    it('gives a logged-in user the page of a guest, with likedByMe their own (BLG-06)', async () => {
       const guest = await openPost(richPost);
-      const loggedIn = await openPost(richPost).set('Cookie', readerCookie);
+      const liker = await openPost(richPost).set('Cookie', readerCookie);
+      const other = await openPost(richPost).set('Cookie', commenterCookie);
 
-      expect(loggedIn.status).toBe(200);
-      expect(loggedIn.body).toEqual(guest.body);
+      expect(liker.status).toBe(200);
+      expect(liker.body).toEqual({ ...guest.body, likedByMe: true });
+      expect(other.status).toBe(200);
+      expect(other.body).toEqual(guest.body);
+    });
+
+    it('reads a cookie that is not a valid login as a guest, never an error (BLG-06)', async () => {
+      const guest = await openPost(richPost);
+      const broken = await openPost(richPost).set(
+        'Cookie',
+        'access_token=not-a-token',
+      );
+
+      expect(broken.status).toBe(200);
+      expect(broken.body).toEqual(guest.body);
     });
 
     it('shows an empty list of comments, not an error, for a post without any', async () => {
@@ -967,6 +984,7 @@ describe('Browse posts by tag and open a post (e2e, BLG-02)', () => {
         'images',
         'itinerary',
         'likeCount',
+        'likedByMe',
         'publishedAt',
         'tags',
         'title',

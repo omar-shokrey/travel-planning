@@ -26,7 +26,15 @@ export function HotelProfileForm({ hotel }: { hotel: Hotel }) {
   // The city list is a sample until the API lists cities; keep the hotel's own.
   const cities = CITIES.some(({ id }) => id === hotel.cityId)
     ? CITIES
-    : [{ id: hotel.cityId, name: hotel.cityId, countryName: '' }, ...CITIES];
+    : [
+        {
+          id: hotel.cityId,
+          name: hotel.cityId,
+          countryCode: '',
+          countryName: '',
+        },
+        ...CITIES,
+      ];
 
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async (data) => {
     const body: Schemas['UpdateHotelDto'] = {

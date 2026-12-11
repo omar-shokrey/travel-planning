@@ -21,9 +21,13 @@ const AIRPORT_CODE = {
 /**
  * The two airports of a flight search (FLT-11), with the airports of the API as
  * suggestions. Without an answer the fields still take a code, so the home page
- * stays static and works when the API is slow.
+ * stays static and works when the API is slow. `from` and `to` fill in the
+ * codes of the current search, as on the results page.
  */
-export function AirportFields() {
+export function AirportFields({
+  from,
+  to,
+}: { from?: string; to?: string } = {}) {
   const [options, setOptions] = useState<{ value: string; label: string }[]>();
 
   useEffect(() => {
@@ -49,10 +53,17 @@ export function AirportFields() {
       <SearchField
         label="From"
         name="from"
+        defaultValue={from}
         options={options}
         {...AIRPORT_CODE}
       />
-      <SearchField label="To" name="to" options={options} {...AIRPORT_CODE} />
+      <SearchField
+        label="To"
+        name="to"
+        defaultValue={to}
+        options={options}
+        {...AIRPORT_CODE}
+      />
     </>
   );
 }

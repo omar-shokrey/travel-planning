@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import Form from 'next/form';
 import { type ComponentProps, type ReactNode, useId } from 'react';
 
@@ -73,6 +73,61 @@ export function SearchField({ label, options, ...props }: SearchFieldProps) {
           ))}
         </datalist>
       )}
+    </div>
+  );
+}
+
+interface SearchSelectProps extends Omit<
+  ComponentProps<'select'>,
+  'id' | 'className' | 'children'
+> {
+  label: string;
+  /** The name of the filter in the address. */
+  name: string;
+  /** Shown before a choice is made. It is never sent. */
+  placeholder: string;
+  /** `value` is what is sent, such as "new_york". */
+  options: { value: string; label: string }[];
+}
+
+/**
+ * A `SearchField` with a fixed list, for a filter that takes an id. Typed text
+ * could be any name, and the API would find nothing for it.
+ */
+export function SearchSelect({
+  label,
+  placeholder,
+  options,
+  ...props
+}: SearchSelectProps) {
+  return (
+    <div className="min-w-0">
+      <label className="flex cursor-pointer flex-col px-4 py-2 focus-within:rounded-field focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-solid lg:px-5 lg:focus-within:rounded-pill">
+        <span className="text-caption font-bold">{label}</span>
+        <span className="relative">
+          <select
+            // Starts on the placeholder, unless the caller controls the value.
+            {...(props.value === undefined && { defaultValue: '' })}
+            {...props}
+            className="min-h-7 w-full min-w-0 cursor-pointer appearance-none bg-transparent pr-6 text-body text-text outline-none has-[option[value='']:checked]:text-text-2"
+          >
+            {/* Empty and first: a `required` list then needs a choice. An
+                optional list can go back to it, to send nothing. */}
+            <option value="" disabled={Boolean(props.required)}>
+              {placeholder}
+            </option>
+            {options.map(({ value, label: text }) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute inset-y-0 right-0 my-auto size-4"
+            aria-hidden
+          />
+        </span>
+      </label>
     </div>
   );
 }

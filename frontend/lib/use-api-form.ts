@@ -1,5 +1,6 @@
 import { type SubmitEvent, useRef, useState } from 'react';
 import { type ApiError, toApiError } from './api/api-error';
+import { formMessage } from './form-message';
 
 /** The text of a field, or "" when the form has no such field. */
 export function textOf(data: FormData, name: string): string {
@@ -16,6 +17,7 @@ export function textOf(data: FormData, name: string): string {
 export function useApiForm(send: (data: FormData) => Promise<void>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError>();
+  const [message, setMessage] = useState<string>();
   const sending = useRef(false);
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -25,10 +27,15 @@ export function useApiForm(send: (data: FormData) => Promise<void>) {
     sending.current = true;
     setPending(true);
     setError(undefined);
+    setMessage(undefined);
     try {
       await send(new FormData(form));
     } catch (failure) {
-      setError(toApiError(failure));
+      const apiError = toApiError(failure);
+      setError(apiError);
+      setMessage(
+        formMessage(apiError, (name) => form.elements.namedItem(name) !== null),
+      );
       // After the errors are on the page: go to the first wrong field.
       requestAnimationFrame(() =>
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
@@ -45,6 +52,6 @@ export function useApiForm(send: (data: FormData) => Promise<void>) {
     pending,
     fieldErrors,
     /** The message for the whole form. Empty when the fields say it all. */
-    error: Object.keys(fieldErrors).length > 0 ? undefined : error?.message,
+    error: message,
   };
 }

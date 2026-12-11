@@ -23,6 +23,7 @@ import {
 import { AuthTokensService, type TokenClaims } from '../auth-tokens.service';
 import { SessionsService } from '../sessions.service';
 import { ALLOW_TEMPORARY_PASSWORD_KEY } from '../decorators/allow-temporary-password.decorator';
+import { OPTIONAL_LOGIN_KEY } from '../decorators/optional-login.decorator';
 import { REQUIRE_VERIFIED_EMAIL_KEY } from '../decorators/require-verified-email.decorator';
 
 /** The route flags the guard reads with the account. */
@@ -57,6 +58,10 @@ interface RouteFlags {
  * `emailVerified: false`. An account without the field (made before ACC-02)
  * is verified. It is checked last, after the suspension and the temporary
  * password.
+ *
+ * A `@Public()` route reads no token, unless it is also marked
+ * @OptionalLogin(): then a valid login is put on the request, and any other
+ * caller goes through as a guest.
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -68,14 +73,6 @@ export class JwtAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(
-      IS_PUBLIC_KEY,
-      [context.getHandler(), context.getClass()],
-    );
-    if (isPublic) {
-      return true;
-    }
-
     const flag = (key: string): boolean =>
       this.reflector.getAllAndOverride<boolean | undefined>(key, [
         context.getHandler(),
@@ -83,6 +80,19 @@ export class JwtAuthGuard implements CanActivate {
       ]) === true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (flag(IS_PUBLIC_KEY)) {
+      // @OptionalLogin(): a logged-in caller is identified; anyone else, or
+      // any cookie that would be refused elsewhere, is a guest. Never an error.
+      const token = this.readToken(request);
+      if (flag(OPTIONAL_LOGIN_KEY) && token) {
+        request.user = await this.authenticate(token, {
+          allowTemporaryPassword: false,
+          requireVerifiedEmail: false,
+        }).catch(() => undefined);
+      }
+      return true;
+    }
+
     request.user = await this.authenticate(this.readToken(request), {
       allowTemporaryPassword: flag(ALLOW_TEMPORARY_PASSWORD_KEY),
       requireVerifiedEmail: flag(REQUIRE_VERIFIED_EMAIL_KEY),

@@ -77,6 +77,13 @@ export class PostPageResponseDto {
 
   @ApiProperty({
     description:
+      'BLG-06: true when the logged-in reader already liked the post, so the like button starts in the right state. Always false for a guest.',
+    example: false,
+  })
+  likedByMe: boolean;
+
+  @ApiProperty({
+    description:
       'The number of visible comments, kept by the server. `comments.meta.total` is counted when the page is read: the two can differ for an instant while someone comments.',
     example: 2,
   })

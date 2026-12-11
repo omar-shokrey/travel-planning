@@ -42,3 +42,23 @@ export function formatLocalTime(local: string): string {
 export function formatLocalDateTime(local: string): string {
   return `${formatDate(local)}, ${formatLocalTime(local)}`;
 }
+
+/**
+ * A moment of the API (an ISO string in UTC, such as a notification's
+ * `createdAt`) in `timeZone`, with the zone named: "Nov 5, 2026, 13:00 GMT+2".
+ * Without `timeZone` it is the zone of the browser that runs it.
+ */
+export function formatMoment(iso: string, timeZone?: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+    timeZoneName: 'short',
+  }).format(date);
+}

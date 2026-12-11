@@ -1,9 +1,11 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import type { RoomStatusQueryDto } from './dto/room-status-query.dto';
+import type { HotelBookingLookup } from './hotel-booking-lookup.service';
 import { HotelRoomStatusService } from './hotel-room-status.service';
 import type { HotelsService } from './hotels.service';
 import { RoomNightState } from './models/room-night-state.enum';
+import { todayUtc } from './room-dates';
 
 const HOTEL_ID = '6740f1c2a4b5c6d7e8f90123';
 const ROOM_ID = '6740f1c2a4b5c6d7e8f90124';
@@ -45,6 +47,8 @@ const setup = (
     rooms?: object[];
     total?: number;
     nights?: object[];
+    blocks?: object[];
+    references?: Map<string, string>;
     hotelError?: Error;
   } = {},
 ) => {
@@ -66,24 +70,41 @@ const setup = (
   ];
   const roomsFind = query(storedRooms);
   const nightsFind = query(options.nights ?? []);
+  const blocksFind = query(options.blocks ?? []);
   const rooms = {
     find: jest.fn().mockReturnValue(roomsFind),
     countDocuments: jest.fn().mockReturnValue({
       exec: jest.fn().mockResolvedValue(options.total ?? storedRooms.length),
     }),
   };
-  const roomNights = { find: jest.fn().mockReturnValue(nightsFind) };
+  // The nights of the range, or (with a `state` filter) every blocked night.
+  const roomNights = {
+    find: jest.fn((filter: object) =>
+      'state' in filter ? blocksFind : nightsFind,
+    ),
+  };
   const hotelsService = {
     findManagedEntityOrThrow: options.hotelError
       ? jest.fn().mockRejectedValue(options.hotelError)
       : jest.fn().mockResolvedValue({ _id: new Types.ObjectId(HOTEL_ID) }),
   };
+  const bookingLookup = {
+    referencesOf: jest.fn().mockResolvedValue(options.references ?? new Map()),
+  };
   const service = new HotelRoomStatusService(
     rooms as never,
     roomNights as never,
     hotelsService as unknown as HotelsService,
+    bookingLookup as unknown as HotelBookingLookup,
   );
-  return { service, rooms, roomsFind, roomNights, hotelsService };
+  return {
+    service,
+    rooms,
+    roomsFind,
+    roomNights,
+    hotelsService,
+    bookingLookup,
+  };
 };
 
 describe('HotelRoomStatusService (HTL-08)', () => {
@@ -127,6 +148,8 @@ describe('HotelRoomStatusService (HTL-08)', () => {
           number: '101',
           type: 'Double',
           active: true,
+          availability: [{ from: '2026-12-01', to: '2026-12-31' }],
+          blocked: [],
           segments: [
             { from: '2026-12-01', to: '2026-12-02', status: 'available' },
             {
@@ -145,6 +168,8 @@ describe('HotelRoomStatusService (HTL-08)', () => {
           number: '102',
           type: 'Single',
           active: false,
+          availability: [],
+          blocked: [],
           segments: [
             { from: '2026-12-01', to: '2026-12-05', status: 'unavailable' },
           ],
@@ -152,6 +177,108 @@ describe('HotelRoomStatusService (HTL-08)', () => {
       ],
       meta: { page: 1, limit: 10, total: 2, totalPages: 1 },
     });
+  });
+
+  it('shows a booked segment with the reference of its reservation', async () => {
+    const { service, bookingLookup } = setup({
+      nights: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2026-12-01',
+          state: RoomNightState.Booked,
+          bookingId: new Types.ObjectId(BOOKING_ID),
+        },
+      ],
+      references: new Map([[BOOKING_ID, 'HB-7KQ2MX']]),
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-02'),
+      USER_ID,
+    );
+
+    expect(bookingLookup.referencesOf).toHaveBeenCalledWith([
+      new Types.ObjectId(BOOKING_ID),
+    ]);
+    expect(result.items[0].segments).toEqual([
+      {
+        from: '2026-12-01',
+        to: '2026-12-02',
+        status: 'booked',
+        bookingId: BOOKING_ID,
+        reference: 'HB-7KQ2MX',
+        pendingPayment: false,
+      },
+    ]);
+  });
+
+  it('returns every blocked range of each room, also outside the range', async () => {
+    const { service, roomNights } = setup({
+      blocks: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2027-03-02',
+        },
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2027-03-01',
+        },
+        {
+          roomId: new Types.ObjectId(OTHER_ROOM_ID),
+          date: '2026-12-20',
+        },
+      ],
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-02'),
+      USER_ID,
+    );
+
+    expect(roomNights.find).toHaveBeenCalledWith({
+      roomId: {
+        $in: [new Types.ObjectId(ROOM_ID), new Types.ObjectId(OTHER_ROOM_ID)],
+      },
+      state: RoomNightState.Blocked,
+      date: { $gte: todayUtc() },
+    });
+    expect(result.items.map((room) => room.blocked)).toEqual([
+      [{ from: '2027-03-01', to: '2027-03-03' }],
+      [{ from: '2026-12-20', to: '2026-12-21' }],
+    ]);
+  });
+
+  it('leaves a past blocked night out of `blocked` but still shows it in the segments', async () => {
+    // The query for `blocked` asks only for nights from today on, so the past
+    // block is not in its answer; the nights of the range still include it.
+    const { service, roomNights } = setup({
+      nights: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2026-12-02',
+          state: RoomNightState.Blocked,
+        },
+      ],
+      blocks: [],
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-04'),
+      USER_ID,
+    );
+
+    expect(roomNights.find).toHaveBeenCalledWith(
+      expect.objectContaining({ date: { $gte: todayUtc() } }),
+    );
+    expect(result.items[0].blocked).toEqual([]);
+    expect(result.items[0].segments).toEqual([
+      { from: '2026-12-01', to: '2026-12-02', status: 'available' },
+      { from: '2026-12-02', to: '2026-12-03', status: 'blocked' },
+      { from: '2026-12-03', to: '2026-12-04', status: 'available' },
+    ]);
   });
 
   it('sorts the room numbers with their digits compared as numbers', async () => {

@@ -5,7 +5,7 @@ import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
 import { SearchField, SearchPill } from '@/components/ui/search-pill';
 import { type ApiError, toApiError } from '@/lib/api/api-error';
-import { CITIES } from '@/lib/api/mocks/cities';
+import { CITIES, COUNTRIES } from '@/lib/api/mocks/cities';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@/lib/hotel-search';
 import { HotelCard } from '@/components/hotel-card';
 import { HotelFilters } from './_components/hotel-filters';
+import { WhereFields } from './_components/where-fields';
 
 export const metadata: Metadata = { title: 'Hotels' };
 
@@ -23,11 +24,6 @@ type Hotel = Schemas['HotelSearchResultResponseDto'];
 // The same limits as the API (HTL-11).
 const MAX_GUESTS = 100;
 const MAX_ROOMS = 20;
-
-const CITY_OPTIONS = CITIES.map(({ id, name, countryName }) => ({
-  value: id,
-  label: `${name}, ${countryName}`,
-}));
 
 /** The fields of the search bar, by the name the API gives them in an error. */
 const SEARCH_BAR_FIELDS: Record<string, string> = {
@@ -55,6 +51,7 @@ export default async function HotelsPage({
   const search = readHotelSearch(await searchParams);
   const { form, params } = search;
   const city = CITIES.find(({ id }) => id === form.cityId);
+  const country = COUNTRIES.find(({ code }) => code === form.countryCode);
 
   let results: Paginated<Hotel> | null = null;
   let failure: ApiError | null = null;
@@ -90,7 +87,11 @@ export default async function HotelsPage({
   return (
     <div className="flex flex-col gap-8 px-gutter py-8">
       <h1 className="text-page-title">
-        {city ? `Hotels in ${city.name}` : 'Hotels'}
+        {city
+          ? `Hotels in ${city.name}`
+          : country
+            ? `Hotels in ${country.name}`
+            : 'Hotels'}
       </h1>
 
       <SearchBar form={form} />
@@ -119,7 +120,7 @@ export default async function HotelsPage({
           description={
             where
               ? 'Add the check-in and check-out dates above to see the hotels with free rooms.'
-              : 'Choose a city, the dates and the guests above, then search.'
+              : 'Choose a country or a city, the dates and the guests above, then search.'
           }
         />
       ) : (
@@ -181,15 +182,7 @@ export default async function HotelsPage({
 function SearchBar({ form }: { form: HotelSearchForm }) {
   return (
     <SearchPill action="/hotels" label="Search hotels">
-      <SearchField
-        label="Where"
-        name="cityId"
-        placeholder="Choose a city"
-        options={CITY_OPTIONS}
-        defaultValue={form.cityId}
-        autoComplete="off"
-        required={!form.countryCode}
-      />
+      <WhereFields cityId={form.cityId} countryCode={form.countryCode} />
       <SearchField
         label="Check in"
         name="checkIn"

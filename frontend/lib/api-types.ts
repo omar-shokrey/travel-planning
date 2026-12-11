@@ -592,7 +592,7 @@ export interface paths {
         };
         /**
          * Open a published post (BLG-02)
-         * @description Open to guests. The title, author, publication date, full body, tags, images, like count and comment count, with the first page of the comments, oldest first. `commentsPage` and `commentsLimit` choose another page (10 per page by default, at most 50: GEN-05); more pages also come from `GET /api/posts/{id}/comments`. A comment an admin hid is left out. Liking, commenting and reporting need a login (ACC-10). A draft, a post an admin hid and a post that does not exist all answer 404, for everyone, the author included.
+         * @description Open to guests. The title, author, publication date, full body, tags, images, like count and comment count, with the first page of the comments, oldest first. `commentsPage` and `commentsLimit` choose another page (10 per page by default, at most 50: GEN-05); more pages also come from `GET /api/posts/{id}/comments`. A comment an admin hid is left out. Liking, commenting and reporting need a login (ACC-10). `likedByMe` tells a logged-in reader whether they already liked the post; it is false for a guest, and a login that is not valid is read as a guest. A draft, a post an admin hid and a post that does not exist all answer 404, for everyone, the author included.
          */
         get: operations["PostPageController_findPage"];
         put?: never;
@@ -1294,7 +1294,7 @@ export interface paths {
         head?: never;
         /**
          * Edit the availability and the blocked dates of a room (HTL-05, HTL-06)
-         * @description HTL-05 and HTL-06. The moderator assigned to this hotel sends `availability` (the date ranges in which the room is bookable), `blocked` (the date ranges in which it is blocked), or both. Each list that is sent replaces the old one; a list that is left out stays as it is. `from` is the first night and `to` the checkout boundary, which is not included. The ranges of one list must not overlap. A night that a reservation has booked, or holds while it waits for payment, must stay bookable and cannot be blocked.
+         * @description HTL-05 and HTL-06. The moderator assigned to this hotel sends `availability` (the date ranges in which the room is bookable), `blocked` (the date ranges in which it is blocked), or both. Each list that is sent replaces the old one; a list that is left out stays as it is. `from` is the first night and `to` the checkout boundary, which is not included. The ranges of one list must not overlap. A night that a reservation has booked, or holds while it waits for payment, must stay bookable and cannot be blocked. `blocked` replaces every blocked night of the room, past ones included; the room status lists only the blocked nights from today (UTC) on, so a list sent back from it drops the past ones, which no longer affect booking. At most 366 nights from today on can be blocked in one request.
          */
         patch: operations["HotelRoomsController_setAvailability"];
         trace?: never;
@@ -3571,6 +3571,11 @@ export interface components {
             /** @example 4 */
             likeCount: number;
             /**
+             * @description BLG-06: true when the logged-in reader already liked the post, so the like button starts in the right state. Always false for a guest.
+             * @example false
+             */
+            likedByMe: boolean;
+            /**
              * @description The number of visible comments, kept by the server. `comments.meta.total` is counted when the page is read: the two can differ for an instant while someone comments.
              * @example 2
              */
@@ -4646,7 +4651,7 @@ export interface components {
              */
             availability?: components["schemas"]["CreateRoomAvailabilityDto"][];
             /**
-             * @description HTL-06. Every date range in which the room is blocked, for example for repairs. Same `from` and `to` rules as `availability`. An empty list removes every block. A night that a reservation has booked, or holds while it waits for payment, cannot be blocked.
+             * @description HTL-06. Every date range in which the room is blocked, for example for repairs. Same `from` and `to` rules as `availability`. An empty list removes every block, past ones included. At most 366 nights from today (UTC) on; past nights do not count. A night that a reservation has booked, or holds while it waits for payment, cannot be blocked.
              * @example [
              *       {
              *         "from": "2026-12-10",
@@ -4679,6 +4684,11 @@ export interface components {
              */
             bookingId?: string;
             /**
+             * @description Only when booked by a Confirmed reservation: its booking reference. A reservation waiting for payment has none yet.
+             * @example HB-7KQ2MX
+             */
+            reference?: string;
+            /**
              * @description Only when booked: true while the reservation is Pending Payment and its hold has not expired, false when it is Confirmed.
              * @example false
              */
@@ -4696,6 +4706,26 @@ export interface components {
              * @example true
              */
             active: boolean;
+            /**
+             * @description HTL-05. Every date range in which the room is bookable, first night first, whatever range was asked for. Send it back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.
+             * @example [
+             *       {
+             *         "from": "2026-12-01",
+             *         "to": "2026-12-31"
+             *       }
+             *     ]
+             */
+            availability: components["schemas"]["RoomAvailabilityResponseDto"][];
+            /**
+             * @description HTL-06. The date ranges in which the moderator blocked the room, from today (UTC) on, first night first, whatever range was asked for. A range that started before today starts today here; earlier blocked nights are left out, but `segments` still shows them. `to` is the day after the last blocked night. Send the list back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.
+             * @example [
+             *       {
+             *         "from": "2026-12-10",
+             *         "to": "2026-12-12"
+             *       }
+             *     ]
+             */
+            blocked: components["schemas"]["RoomAvailabilityResponseDto"][];
             /** @description The whole range, in order, with no gap: consecutive nights of the same status and the same reservation are joined. */
             segments: components["schemas"]["RoomStatusSegmentResponseDto"][];
         };

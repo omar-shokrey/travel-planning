@@ -7,6 +7,7 @@ import { toApiError } from '@/lib/api/api-error';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireRole } from '@/lib/auth/server';
+import { formatDate } from '@/lib/format-date';
 import { ReplyForm } from './_components/reply-form';
 
 export const metadata: Metadata = { title: 'Reviews' };
@@ -110,7 +111,7 @@ export default async function HotelReviewsPage({
                   </h2>
                   <p className="text-small text-text-2">
                     <time dateTime={review.createdAt}>
-                      {review.createdAt.slice(0, 10)}
+                      {formatDate(review.createdAt)}
                     </time>
                   </p>
                 </div>
@@ -126,7 +127,7 @@ export default async function HotelReviewsPage({
                     <p className="text-caption font-bold">
                       Your reply ·{' '}
                       <time dateTime={review.reply.repliedAt}>
-                        {review.reply.repliedAt.slice(0, 10)}
+                        {formatDate(review.reply.repliedAt)}
                       </time>
                     </p>
                     <p className="break-words whitespace-pre-line">

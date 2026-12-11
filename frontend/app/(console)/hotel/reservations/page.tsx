@@ -7,6 +7,7 @@ import { TableShell } from '@/components/ui/table-shell';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireRole } from '@/lib/auth/server';
+import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Reservations' };
 
@@ -129,10 +130,14 @@ export default async function HotelReservationsPage({
                 </td>
                 <td>{reservation.guest.name ?? 'Deleted user'}</td>
                 <td className="whitespace-nowrap tabular-nums">
-                  {reservation.checkIn}
+                  <time dateTime={reservation.checkIn}>
+                    {formatDate(reservation.checkIn)}
+                  </time>
                 </td>
                 <td className="whitespace-nowrap tabular-nums">
-                  {reservation.checkOut}
+                  <time dateTime={reservation.checkOut}>
+                    {formatDate(reservation.checkOut)}
+                  </time>
                   <span className="block text-small text-text-2">
                     {plural(reservation.nights, 'night', 'nights')}
                   </span>
