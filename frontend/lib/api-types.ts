@@ -592,7 +592,7 @@ export interface paths {
         };
         /**
          * Open a published post (BLG-02)
-         * @description Open to guests. The title, author, publication date, full body, tags, images, like count and comment count, with the first page of the comments, oldest first. `commentsPage` and `commentsLimit` choose another page (10 per page by default, at most 50: GEN-05); more pages also come from `GET /api/posts/{id}/comments`. A comment an admin hid is left out. Liking, commenting and reporting need a login (ACC-10). A draft, a post an admin hid and a post that does not exist all answer 404, for everyone, the author included.
+         * @description Open to guests. The title, author, publication date, full body, tags, images, like count and comment count, with the first page of the comments, oldest first. `commentsPage` and `commentsLimit` choose another page (10 per page by default, at most 50: GEN-05); more pages also come from `GET /api/posts/{id}/comments`. A comment an admin hid is left out. Liking, commenting and reporting need a login (ACC-10). `likedByMe` tells a logged-in reader whether they already liked the post; it is false for a guest, and a login that is not valid is read as a guest. A draft, a post an admin hid and a post that does not exist all answer 404, for everyone, the author included.
          */
         get: operations["PostPageController_findPage"];
         put?: never;
@@ -3570,6 +3570,11 @@ export interface components {
             images: string[];
             /** @example 4 */
             likeCount: number;
+            /**
+             * @description BLG-06: true when the logged-in reader already liked the post, so the like button starts in the right state. Always false for a guest.
+             * @example false
+             */
+            likedByMe: boolean;
             /**
              * @description The number of visible comments, kept by the server. `comments.meta.total` is counted when the page is read: the two can differ for an instant while someone comments.
              * @example 2
