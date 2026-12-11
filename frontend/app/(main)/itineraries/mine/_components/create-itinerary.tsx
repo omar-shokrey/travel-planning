@@ -30,10 +30,13 @@ export function CreateItinerary({
       countries: data.getAll('countries').map(String),
       startDate: textOf(data, 'startDate'),
     };
-    await api.post('/itineraries', body);
-    setOpen(false);
+    const { data: created } = await api.post<Schemas['ItineraryResponseDto']>(
+      '/itineraries',
+      body,
+    );
     toast('Itinerary created');
-    router.refresh();
+    // Straight to its editor, to add the days.
+    router.push(`/itineraries/${created.id}/edit`);
   });
 
   const countriesError =
