@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
+import { announceUnreadChanged } from '@/lib/unread-changed';
 
-/** Sends one request at a time, then reads the page again. */
+/** Sends one request at a time, then reads the page and the bell again. */
 function useMarkRead(path: string, done?: string) {
   const router = useRouter();
   const toast = useToast();
@@ -18,6 +19,7 @@ function useMarkRead(path: string, done?: string) {
     setPending(true);
     try {
       await api.patch(path);
+      announceUnreadChanged();
       if (done) toast(done);
       router.refresh();
     } catch (error) {
