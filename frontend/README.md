@@ -17,6 +17,7 @@ Use `localhost`, not `127.0.0.1`: the API accepts requests with cookies from `ht
 | `npm run dev`       | Development server on port 3000                                 |
 | `npm run lint`      | ESLint, must report 0 warnings                                  |
 | `npm run typecheck` | Generates the route types, then runs `tsc --noEmit`             |
+| `npm test`          | Unit tests of `lib/`, with the test runner of Node              |
 | `npm run build`     | Production build                                                |
 | `npm run api:types` | Writes `lib/api-types.ts` from Swagger. The API must be running |
 

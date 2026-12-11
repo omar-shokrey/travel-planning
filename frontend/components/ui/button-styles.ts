@@ -14,8 +14,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 const SIZES: Record<ButtonSize, string> = {
   md: 'min-h-11 px-6',
-  // 36px to look at, 44px to hit: ::after adds 4px above and below.
-  sm: 'relative min-h-9 px-4 after:absolute after:inset-x-0 after:-inset-y-1',
+  // 36px to look at, at least 44px to hit: ::after adds 5px above and below,
+  // measured from inside the border.
+  sm: 'relative min-h-9 px-4 after:absolute after:inset-x-0 after:-inset-y-1.25',
 };
 
 /** One look for `Button` (an action) and `LinkButton` (a navigation). */
