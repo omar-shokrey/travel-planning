@@ -116,7 +116,13 @@ export default async function BlogPage({ searchParams }: PageProps<'/blog'>) {
                   </Link>
                 </h2>
                 <p className="text-small text-text-2">
-                  {post.author.name} ·{' '}
+                  <Link
+                    href={`/authors/${post.author.id}`}
+                    className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    {post.author.name}
+                  </Link>{' '}
+                  ·{' '}
                   <time dateTime={post.publishedAt}>
                     {formatDate(post.publishedAt)}
                   </time>{' '}

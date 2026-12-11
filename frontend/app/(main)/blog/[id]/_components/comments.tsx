@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -120,7 +121,13 @@ export function CommentItem({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-small text-text-2">
-        <span className="font-semibold text-text">{comment.author.name}</span> ·{' '}
+        <Link
+          href={`/authors/${comment.author.id}`}
+          className="rounded-sm font-semibold text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {comment.author.name}
+        </Link>{' '}
+        ·{' '}
         <time dateTime={comment.createdAt}>
           {formatDate(comment.createdAt)}
         </time>
