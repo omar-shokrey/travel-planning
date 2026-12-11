@@ -13,16 +13,25 @@ import { toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
 import { textOf, useApiForm } from '@/lib/use-api-form';
+import { RangesDialog } from './ranges-dialog';
+
+type Range = Schemas['RoomAvailabilityResponseDto'];
 
 interface Room {
   id: string;
   number: string;
   active: boolean;
+  availability: Range[];
+  blocked: Range[];
 }
 
-type Open = 'edit' | 'dates' | 'deactivate' | 'delete' | null;
+type Open =
+  'edit' | 'availability' | 'blocked' | 'deactivate' | 'delete' | null;
 
-/** HTL-05 (edit, dates) and HTL-06 (deactivate, reactivate, delete). */
+/**
+ * HTL-05 (edit, bookable dates) and HTL-06 (blocked dates, deactivate,
+ * reactivate, delete).
+ */
 export function RoomActions({
   hotelId,
   room,
@@ -75,24 +84,16 @@ export function RoomActions({
     router.refresh();
   });
 
-  const dates = useApiForm(async (data) => {
-    const body: Schemas['CreateRoomAvailabilityDto'] = {
-      from: textOf(data, 'from'),
-      to: textOf(data, 'to'),
-    };
-    await api.post(`${path}/availability`, body);
-    setOpen(null);
-    toast(`Room ${room.number} can be booked on those nights`);
-    router.refresh();
-  });
-
   return (
     <div className="flex flex-col items-start gap-1">
       <Button variant="ghost" size="sm" onClick={() => show('edit')}>
         Edit room {room.number}
       </Button>
-      <Button variant="ghost" size="sm" onClick={() => show('dates')}>
-        Add bookable dates
+      <Button variant="ghost" size="sm" onClick={() => show('availability')}>
+        Bookable dates
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => show('blocked')}>
+        Blocked dates
       </Button>
       {room.active ? (
         <Button variant="ghost" size="sm" onClick={() => show('deactivate')}>
@@ -178,34 +179,23 @@ export function RoomActions({
         </form>
       </Dialog>
 
-      <Dialog
-        open={open === 'dates'}
+      <RangesDialog
+        list="availability"
+        open={open === 'availability'}
         onClose={() => setOpen(null)}
-        title={`Bookable dates for room ${room.number}`}
-        description="The new range must not overlap a range the room already has."
-        dismissible={!dates.pending}
-      >
-        <form onSubmit={dates.onSubmit} className="flex flex-col gap-4">
-          {dates.error && <Notice tone="danger">{dates.error}</Notice>}
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field label="First night" error={dates.fieldErrors.from}>
-              {(control) => <Input {...control} name="from" type="date" />}
-            </Field>
-            <Field
-              label="Until (not included)"
-              hint="The check-out day after the last night."
-              error={dates.fieldErrors.to}
-            >
-              {(control) => <Input {...control} name="to" type="date" />}
-            </Field>
-          </div>
-          <DialogButtons
-            onCancel={() => setOpen(null)}
-            pending={dates.pending}
-            label="Add dates"
-          />
-        </form>
-      </Dialog>
+        path={path}
+        roomNumber={room.number}
+        ranges={room.availability}
+      />
+
+      <RangesDialog
+        list="blocked"
+        open={open === 'blocked'}
+        onClose={() => setOpen(null)}
+        path={path}
+        roomNumber={room.number}
+        ranges={room.blocked}
+      />
 
       <ConfirmDialog
         open={open === 'deactivate'}

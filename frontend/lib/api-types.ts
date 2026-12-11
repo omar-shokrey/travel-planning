@@ -4696,6 +4696,26 @@ export interface components {
              * @example true
              */
             active: boolean;
+            /**
+             * @description HTL-05. Every date range in which the room is bookable, first night first, whatever range was asked for. Send it back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.
+             * @example [
+             *       {
+             *         "from": "2026-12-01",
+             *         "to": "2026-12-31"
+             *       }
+             *     ]
+             */
+            availability: components["schemas"]["RoomAvailabilityResponseDto"][];
+            /**
+             * @description HTL-06. Every date range in which the moderator blocked the room, first night first, whatever range was asked for. `to` is the day after the last blocked night.
+             * @example [
+             *       {
+             *         "from": "2026-12-10",
+             *         "to": "2026-12-12"
+             *       }
+             *     ]
+             */
+            blocked: components["schemas"]["RoomAvailabilityResponseDto"][];
             /** @description The whole range, in order, with no gap: consecutive nights of the same status and the same reservation are joined. */
             segments: components["schemas"]["RoomStatusSegmentResponseDto"][];
         };

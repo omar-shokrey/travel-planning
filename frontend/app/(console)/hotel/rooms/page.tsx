@@ -12,6 +12,7 @@ import { type ApiError, toApiError } from '@/lib/api/api-error';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireRole } from '@/lib/auth/server';
+import { formatDate } from '@/lib/format-date';
 import { AddRoom } from './_components/add-room';
 import { RoomActions } from './_components/room-actions';
 
@@ -127,12 +128,14 @@ export default async function HotelRoomsPage({
             description="Add your first room, then the nights it can be booked."
           />
         ) : (
-          <TableShell label={`Status of each room from ${from} to ${to}`}>
+          <TableShell
+            label={`Status of each room from ${formatDate(from)} to ${formatDate(to)}`}
+          >
             <thead>
               <tr>
                 <th scope="col">Room</th>
                 <th scope="col">
-                  Nights from {from} to {to}
+                  Nights from {formatDate(from)} to {formatDate(to)}
                 </th>
                 <th scope="col">Actions</th>
               </tr>
@@ -159,7 +162,8 @@ export default async function HotelRoomsPage({
                           className="flex flex-wrap items-center gap-2"
                         >
                           <span className="text-small whitespace-nowrap tabular-nums">
-                            {segment.from} to {segment.to}
+                            {formatDate(segment.from)} to{' '}
+                            {formatDate(segment.to)}
                           </span>
                           <StatusBadge
                             status={
@@ -185,6 +189,8 @@ export default async function HotelRoomsPage({
                         id: room.id,
                         number: room.number,
                         active: room.active,
+                        availability: room.availability,
+                        blocked: room.blocked,
                       }}
                     />
                   </td>
