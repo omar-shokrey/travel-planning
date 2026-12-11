@@ -1,8 +1,9 @@
-import { getModelToken } from '@nestjs/mongoose';
+import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { hash } from 'bcrypt';
-import { Types, type Model } from 'mongoose';
+import { DateTime } from 'luxon';
+import { type Connection, Types, type Model } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 
@@ -26,6 +27,11 @@ const RUN = randomUUID().slice(0, 8);
 
 const range = (from: string, to: string) => ({ from, to });
 
+/** A date counted from today (UTC), so the test does not age (HTL-06). */
+const fromToday = (days: number) =>
+  DateTime.utc().plus({ days }).toISODate() as string;
+const UPCOMING_BLOCK = fromToday(30);
+
 describe('Room status for a date range (e2e, HTL-08)', () => {
   let app: NestExpressApplication;
   let users: Model<User>;
@@ -45,6 +51,10 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
   let roomB: string;
   const bookingId = new Types.ObjectId().toString();
   const heldBookingId = new Types.ObjectId().toString();
+  // HTL-08: the confirmed reservation is shown by its reference. Only the
+  // fields the room status reads are stored, and the record is deleted by id.
+  const reference = `HB-${RUN.toUpperCase()}`;
+  let connection: Connection;
 
   const status = (
     who: string | undefined,
@@ -104,6 +114,7 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
     rooms = app.get<Model<Room>>(getModelToken(Room.name));
     roomNights = app.get<Model<RoomNight>>(getModelToken(RoomNight.name));
     await roomNights.init();
+    connection = app.get<Connection>(getConnectionToken());
 
     const hotel = (label: string) => ({
       name: `HTL-08 ${label} hotel ${RUN}`,
@@ -122,6 +133,13 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
     hotelId = managed._id.toString();
     otherHotelId = other._id.toString();
     createdHotelIds.push(hotelId, otherHotelId);
+    await connection.collection('hotel_bookings').insertMany([
+      {
+        _id: new Types.ObjectId(bookingId),
+        hotelId: managed._id,
+        reference,
+      },
+    ]);
 
     roomA = await createRoom(hotelId, '101');
     roomB = await createRoom(hotelId, '102', {
@@ -138,6 +156,8 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
         bookingId: new Types.ObjectId(bookingId),
       }),
       night(roomA, '2026-12-04', RoomNightState.Blocked),
+      // A block from today on: the only one `blocked` lists.
+      night(roomA, UPCOMING_BLOCK, RoomNightState.Blocked),
       night(roomA, '2026-12-05', RoomNightState.Held, {
         bookingId: new Types.ObjectId(heldBookingId),
         holdExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
@@ -187,6 +207,9 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
   });
 
   afterAll(async () => {
+    await connection
+      .collection('hotel_bookings')
+      .deleteOne({ _id: new Types.ObjectId(bookingId) });
     for (const id of createdRoomIds) {
       await roomNights.deleteMany({ roomId: new Types.ObjectId(id) });
       await rooms.findByIdAndDelete(id);
@@ -220,6 +243,10 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
         number: '101',
         type: 'Double',
         active: true,
+        // The whole lists of the room, not only the nights asked for. The
+        // block of 2026-12-04 is in the past: only the segments show it.
+        availability: [range('2026-12-01', '2026-12-20')],
+        blocked: [range(UPCOMING_BLOCK, fromToday(31))],
         segments: [
           { from: '2026-11-30', to: '2026-12-01', status: 'unavailable' },
           { from: '2026-12-01', to: '2026-12-02', status: 'available' },
@@ -228,6 +255,7 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
             to: '2026-12-04',
             status: 'booked',
             bookingId,
+            reference,
             pendingPayment: false,
           },
           { from: '2026-12-04', to: '2026-12-05', status: 'blocked' },
@@ -246,6 +274,8 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
         number: '102',
         type: 'Double',
         active: false,
+        availability: [range('2026-12-03', '2026-12-05')],
+        blocked: [],
         segments: [
           { from: '2026-11-30', to: '2026-12-03', status: 'unavailable' },
           { from: '2026-12-03', to: '2026-12-05', status: 'available' },

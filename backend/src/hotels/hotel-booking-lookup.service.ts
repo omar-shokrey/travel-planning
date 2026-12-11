@@ -105,4 +105,27 @@ export class HotelBookingLookup {
     ]);
     return { items, total };
   }
+
+  /**
+   * HTL-08: the reference of each reservation, by its id. A reservation
+   * without a reference yet (Pending Payment) is left out.
+   */
+  async referencesOf(
+    bookingIds: readonly Types.ObjectId[],
+  ): Promise<Map<string, string>> {
+    if (bookingIds.length === 0) {
+      return new Map();
+    }
+    const found = await this.connection
+      .collection<{ _id: Types.ObjectId; reference?: string }>(
+        HOTEL_BOOKINGS_COLLECTION,
+      )
+      .find({ _id: { $in: [...bookingIds] } }, { projection: { reference: 1 } })
+      .toArray();
+    return new Map(
+      found.flatMap(({ _id, reference }) =>
+        reference ? [[_id.toString(), reference] as const] : [],
+      ),
+    );
+  }
 }

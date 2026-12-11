@@ -56,6 +56,7 @@ describe('toPostPage (BLG-02)', () => {
       tags: ['cairo', 'egypt'],
       images: ['a.jpg', 'b.png'],
       likeCount: 4,
+      likedByMe: false,
       commentCount: 2,
       itinerary: null,
       comments: {
@@ -63,6 +64,12 @@ describe('toPostPage (BLG-02)', () => {
         meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
       },
     });
+  });
+
+  it('says whether the reader liked the post (BLG-06)', () => {
+    expect(
+      toPostPage(post(), [], 0, pagination, names, null, true).likedByMe,
+    ).toBe(true);
   });
 
   it('has exactly the documented keys and none of the left-out ones', () => {
@@ -86,6 +93,7 @@ describe('toPostPage (BLG-02)', () => {
       'images',
       'itinerary',
       'likeCount',
+      'likedByMe',
       'publishedAt',
       'tags',
       'title',

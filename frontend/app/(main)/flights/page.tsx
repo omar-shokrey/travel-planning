@@ -12,6 +12,7 @@ import {
   type FlightSearchForm,
   readFlightSearch,
 } from '@/lib/flight-search';
+import { AirportFields } from '../_components/airport-fields';
 import { FlightCard } from './_components/flight-card';
 import { FlightFilters } from './_components/flight-filters';
 
@@ -129,30 +130,7 @@ export default async function FlightsPage({
 function SearchBar({ form }: { form: FlightSearchForm }) {
   return (
     <SearchPill action="/flights" label="Search flights">
-      <SearchField
-        label="From"
-        name="from"
-        defaultValue={form.from}
-        placeholder="Code, such as CAI"
-        pattern="[A-Za-z]{3}"
-        title="The 3 letters of an airport, such as CAI"
-        maxLength={3}
-        autoCapitalize="characters"
-        autoComplete="off"
-        required
-      />
-      <SearchField
-        label="To"
-        name="to"
-        defaultValue={form.to}
-        placeholder="Code, such as JFK"
-        pattern="[A-Za-z]{3}"
-        title="The 3 letters of an airport, such as JFK"
-        maxLength={3}
-        autoCapitalize="characters"
-        autoComplete="off"
-        required
-      />
+      <AirportFields from={form.from} to={form.to} />
       <SearchField
         label="Departure"
         name="departureDate"

@@ -25,7 +25,7 @@ export function AccountActions({
   if (!user) {
     return (
       <div className="flex items-center gap-2">
-        <LinkButton href="/login" variant="ghost" className="px-4">
+        <LinkButton href="/login" variant="ghost" className="px-4!">
           Log in
         </LinkButton>
         <LinkButton href="/register" className="max-md:hidden">

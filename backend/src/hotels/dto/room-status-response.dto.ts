@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { RoomStatus } from '../room-status';
+import { RoomAvailabilityResponseDto } from './room-availability-response.dto';
 
 /** Consecutive nights of a room with the same status (HTL-08). */
 export class RoomStatusSegmentResponseDto {
@@ -29,6 +30,13 @@ export class RoomStatusSegmentResponseDto {
 
   @ApiPropertyOptional({
     description:
+      'Only when booked by a Confirmed reservation: its booking reference. A reservation waiting for payment has none yet.',
+    example: 'HB-7KQ2MX',
+  })
+  reference?: string;
+
+  @ApiPropertyOptional({
+    description:
       'Only when booked: true while the reservation is Pending Payment and its hold has not expired, false when it is Confirmed.',
     example: false,
   })
@@ -51,6 +59,22 @@ export class RoomStatusResponseDto {
     example: true,
   })
   active: boolean;
+
+  @ApiProperty({
+    type: [RoomAvailabilityResponseDto],
+    description:
+      'HTL-05. Every date range in which the room is bookable, first night first, whatever range was asked for. Send it back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.',
+    example: [{ from: '2026-12-01', to: '2026-12-31' }],
+  })
+  availability: RoomAvailabilityResponseDto[];
+
+  @ApiProperty({
+    type: [RoomAvailabilityResponseDto],
+    description:
+      'HTL-06. The date ranges in which the moderator blocked the room, from today (UTC) on, first night first, whatever range was asked for. A range that started before today starts today here; earlier blocked nights are left out, but `segments` still shows them. `to` is the day after the last blocked night. Send the list back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.',
+    example: [{ from: '2026-12-10', to: '2026-12-12' }],
+  })
+  blocked: RoomAvailabilityResponseDto[];
 
   @ApiProperty({
     type: [RoomStatusSegmentResponseDto],

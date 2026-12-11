@@ -64,6 +64,18 @@ test('a country works in place of a city', () => {
   assert.equal(params?.cityId, undefined);
 });
 
+test('a city and its country send only the city, as the API takes one', () => {
+  const { params, form } = readHotelSearch({
+    countryCode: 'EG',
+    cityId: 'cairo',
+    checkIn: '2027-06-15',
+    checkOut: '2027-06-18',
+  });
+  assert.equal(params?.cityId, 'cairo');
+  assert.equal(params?.countryCode, undefined);
+  assert.equal(form.countryCode, 'EG');
+});
+
 test('a minimum above the maximum is refused before the call', () => {
   const { params, errors } = readHotelSearch({
     ...HOME,

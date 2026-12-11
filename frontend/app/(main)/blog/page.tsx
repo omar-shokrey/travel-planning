@@ -64,9 +64,12 @@ export default async function BlogPage({ searchParams }: PageProps<'/blog'>) {
           <h1 className="text-page-title">
             {tag ? `Posts tagged “${tag}”` : 'Travel blog'}
           </h1>
+          {/* The API orders a search by likes and comments (BLG-09), and
+              everything else by date. */}
           <p className="text-text-2">
-            Stories and tips from other travellers, most liked and discussed
-            first.
+            {q
+              ? 'Stories and tips from other travellers, most liked and discussed first.'
+              : 'Stories and tips from other travellers, newest first.'}
           </p>
         </div>
         {/* A guest is sent to the login page and back (proxy.ts). */}

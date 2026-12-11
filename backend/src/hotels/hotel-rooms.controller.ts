@@ -89,7 +89,7 @@ export class HotelRoomsController {
     summary:
       'Edit the availability and the blocked dates of a room (HTL-05, HTL-06)',
     description:
-      'HTL-05 and HTL-06. The moderator assigned to this hotel sends `availability` (the date ranges in which the room is bookable), `blocked` (the date ranges in which it is blocked), or both. Each list that is sent replaces the old one; a list that is left out stays as it is. `from` is the first night and `to` the checkout boundary, which is not included. The ranges of one list must not overlap. A night that a reservation has booked, or holds while it waits for payment, must stay bookable and cannot be blocked.',
+      'HTL-05 and HTL-06. The moderator assigned to this hotel sends `availability` (the date ranges in which the room is bookable), `blocked` (the date ranges in which it is blocked), or both. Each list that is sent replaces the old one; a list that is left out stays as it is. `from` is the first night and `to` the checkout boundary, which is not included. The ranges of one list must not overlap. A night that a reservation has booked, or holds while it waits for payment, must stay bookable and cannot be blocked. `blocked` replaces every blocked night of the room, past ones included; the room status lists only the blocked nights from today (UTC) on, so a list sent back from it drops the past ones, which no longer affect booking. At most 366 nights from today on can be blocked in one request.',
   })
   @ApiOkResponse({ type: ManagedRoomResponseDto })
   @ApiBadRequestResponse({

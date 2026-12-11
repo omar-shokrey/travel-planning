@@ -43,7 +43,7 @@ export class SetRoomAvailabilityDto {
   @ApiPropertyOptional({
     type: [CreateRoomAvailabilityDto],
     description:
-      'HTL-06. Every date range in which the room is blocked, for example for repairs. Same `from` and `to` rules as `availability`. An empty list removes every block. A night that a reservation has booked, or holds while it waits for payment, cannot be blocked.',
+      'HTL-06. Every date range in which the room is blocked, for example for repairs. Same `from` and `to` rules as `availability`. An empty list removes every block, past ones included. At most 366 nights from today (UTC) on; past nights do not count. A night that a reservation has booked, or holds while it waits for payment, cannot be blocked.',
     example: [{ from: '2026-12-10', to: '2026-12-12' }],
     maxItems: ROOM_AVAILABILITY_RANGES_MAX_COUNT,
   })

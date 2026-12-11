@@ -1,6 +1,7 @@
 'use client';
 
 import { ErrorState } from '@/components/ui/error-state';
+import { inter } from './fonts';
 import './globals.css';
 
 /**
@@ -9,7 +10,7 @@ import './globals.css';
  */
 export default function GlobalError({ retry }: { retry: () => void }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <title>Something went wrong · Travel Planning</title>
         <main className="flex min-h-dvh items-center justify-center">

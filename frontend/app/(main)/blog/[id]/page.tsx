@@ -95,6 +95,7 @@ export default async function BlogPostPage({
         <LikeButton
           postId={post.id}
           initialCount={post.likeCount}
+          initialLiked={post.likedByMe}
           path={path}
           signedIn={user !== null}
         />

@@ -38,6 +38,8 @@ export function Dialog({
   children,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Whether the press that ends in the next click started on the backdrop.
+  const pressedBackdrop = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
 
@@ -71,9 +73,21 @@ export function Dialog({
         // Closed by the browser (Esc), not by `open`: tell the owner.
         if (open) onClose();
       }}
+      // The panel covers the whole dialog, so a target that is the dialog itself
+      // is the backdrop. A press in the panel that ends on the backdrop, such as
+      // selecting text, also clicks the dialog: both ends must be on the backdrop.
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onPointerUp={(event) => {
+        if (event.target !== event.currentTarget)
+          pressedBackdrop.current = false;
+      }}
       onClick={(event) => {
-        // The panel covers the whole dialog, so this is a click on the backdrop.
-        if (event.target === event.currentTarget && dismissible) onClose();
+        const onBackdrop =
+          pressedBackdrop.current && event.target === event.currentTarget;
+        pressedBackdrop.current = false;
+        if (onBackdrop && dismissible) onClose();
       }}
       className={cn(
         'm-auto w-[calc(100%-2*var(--gutter))] max-w-lg translate-y-2 overflow-visible rounded-card bg-surface text-text opacity-0 shadow-3 transition-[opacity,translate,display,overlay] transition-discrete duration-300 open:translate-y-0 open:opacity-100 starting:open:translate-y-2 starting:open:opacity-0',
