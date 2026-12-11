@@ -3,13 +3,25 @@ import { API_URL } from '../api-url.ts';
 import { toApiError } from './api-error.ts';
 import type { Schemas, User } from './types.ts';
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /**
+     * For a request the person did not ask for, such as the unread count. When
+     * the session is over it does not send them to the login page.
+     */
+    background?: boolean;
+  }
+}
+
 /**
- * What the person must know about the session:
- * - `expired`: log in again.
+ * What happened to the session:
+ * - `expired`: the person must log in again to go on.
+ * - `guest`: it is over, but nothing they asked for needs it.
  * - `suspended`: the account is suspended.
  * - `password-change`: the temporary password must be changed first.
  */
-export type SessionEvent = 'expired' | 'suspended' | 'password-change';
+export type SessionEvent =
+  'expired' | 'guest' | 'suspended' | 'password-change';
 
 /**
  * The API as the browser uses it. The cookies are httpOnly: the browser sends
@@ -67,13 +79,15 @@ export function createApi(options: Pick<AxiosRequestConfig, 'adapter'> = {}) {
 
   http.interceptors.response.use(undefined, async (error: unknown) => {
     let failure = toApiError(error);
+    const background = isAxiosError(error) && error.config?.background;
+    const ended = background ? 'guest' : 'expired';
 
     if (failure.status === 401 && isAxiosError(error) && error.config) {
       try {
         await refresh();
       } catch (refreshError) {
         failure = toApiError(refreshError);
-        if (failure.status === 401) listener('expired');
+        if (failure.status === 401) listener(ended);
         if (failure.status === 403) await endSuspended();
         throw failure;
       }
@@ -81,7 +95,7 @@ export function createApi(options: Pick<AxiosRequestConfig, 'adapter'> = {}) {
         return await plain.request(error.config);
       } catch (retryError) {
         failure = toApiError(retryError);
-        if (failure.status === 401) listener('expired');
+        if (failure.status === 401) listener(ended);
       }
     }
 

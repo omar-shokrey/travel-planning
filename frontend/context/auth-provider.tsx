@@ -85,6 +85,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         setUser(null);
+        if (event === 'guest') {
+          // A public page stays open. The server sends a private one to login.
+          router.refresh();
+          return;
+        }
         router.replace(
           event === 'suspended'
             ? '/login?reason=suspended'
