@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import { ToastProvider } from '@/components/ui/toast';
 import { AuthProvider } from '@/context/auth-provider';
+import { inter } from './fonts';
 import './globals.css';
-
-const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: { template: '%s · Travel Planning', default: 'Travel Planning' },
