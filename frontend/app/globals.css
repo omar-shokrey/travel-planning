@@ -1,5 +1,239 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens. Components use these through Tailwind classes (bg-surface,
+ * text-text-2, rounded-card) and never write a hex value.
+ *
+ * Contrast: text reaches 4.5:1 and field borders and focus rings 3:1, in both
+ * schemes. Recompute the ratio before changing a colour.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --surface-subtle: #f5f3ee;
+  --surface-hover: #f0eee9;
+
+  /* Text and lines. --border and --border-soft are decorative only. */
+  --text: #111111;
+  --text-2: #5e5e5b;
+  --border: #e7e5e0;
+  --border-soft: #eeece7;
+  --field-border: #8a867e;
+
+  /* Primary action. --on-ink is the text on it. */
+  --ink: #111111;
+  --ink-hover: #2b2b2b;
+  --on-ink: #ffffff;
+
+  /* Accent. --champagne is never a text colour on a light surface. */
+  --champagne: #d4bf94;
+  --on-champagne: #111111;
+  --champagne-text: #7a6438;
+  --champagne-tint: #f2ebdc;
+  --champagne-on: #6b5a33;
+
+  /* Status */
+  --success-bg: #e7f4ec;
+  --success: #15603a;
+  --warning-bg: #fff4e5;
+  --warning: #8a4b08;
+  --danger-bg: #fdecec;
+  --danger: #9f1c1c;
+  --danger-fill: #b91c1c;
+  --on-danger-fill: #ffffff;
+  --info-bg: #e8eef9;
+  --info: #1d4ed8;
+
+  --overlay: rgb(0 0 0 / 0.25);
+
+  /* Placeholders until a listing has a real photo */
+  --photo-1: #e9e2d2;
+  --photo-2: #f1e2c8;
+  --photo-3: #dde1e6;
+  --photo-4: #e6dde0;
+  --photo-5: #e1e3d6;
+  --photo-6: #eadbd3;
+
+  /* Elevation: chips and buttons, cards, popovers and dialogs */
+  --sh-1: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 4px rgb(0 0 0 / 0.16);
+  --sh-2:
+    0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04),
+    0 4px 8px rgb(0 0 0 / 0.1);
+  --sh-3: 0 0 0 1px rgb(0 0 0 / 0.02), 0 8px 24px rgb(0 0 0 / 0.1);
+
+  /* Change with the width of the page: see the media queries below */
+  --body-size: 1rem;
+  --body-line: 1.375rem;
+  --gutter: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121211;
+    --surface: #1c1c1a;
+    --surface-subtle: #181817;
+    --surface-hover: #262624;
+
+    --text: #f5f3ee;
+    --text-2: #aba79e;
+    --border: #2e2d2a;
+    --border-soft: #2e2d2a;
+    --field-border: #6b6863;
+
+    --ink: #d4bf94;
+    --ink-hover: #e2d2ae;
+    --on-ink: #111111;
+
+    --champagne-text: #d4bf94;
+    --champagne-tint: #3a3222;
+    --champagne-on: #e2d2ae;
+
+    --success-bg: #16301f;
+    --success: #7fd3a0;
+    --warning-bg: #3a2a12;
+    --warning: #f5c27a;
+    --danger-bg: #3a1717;
+    --danger: #f7a1a1;
+    --info-bg: #17233f;
+    --info: #a9c1ff;
+  }
+}
+
+/* Tablet (744px) */
+@media (width >= 46.5rem) {
+  :root {
+    --body-size: 0.875rem;
+    --body-line: 1.25rem;
+    --gutter: 1.5rem;
+  }
+}
+
+/* Desktop (1024px) */
+@media (width >= 64rem) {
+  :root {
+    --gutter: 3rem;
+  }
+}
+
+/*
+ * The tokens as Tailwind classes. `initial` removes Tailwind's own palette,
+ * sizes, weights, radii and shadows, so only the tokens exist: `bg-red-500`
+ * or `rounded-lg` does nothing. `inline` makes a class read the variable
+ * above, which is what makes dark mode work without `dark:` classes.
+ */
 @theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-field-border: var(--field-border);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-on-ink: var(--on-ink);
+  --color-champagne: var(--champagne);
+  --color-on-champagne: var(--on-champagne);
+  --color-champagne-text: var(--champagne-text);
+  --color-champagne-tint: var(--champagne-tint);
+  --color-champagne-on: var(--champagne-on);
+  --color-success-bg: var(--success-bg);
+  --color-success: var(--success);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning: var(--warning);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-on-danger-fill: var(--on-danger-fill);
+  --color-info-bg: var(--info-bg);
+  --color-info: var(--info);
+  --color-overlay: var(--overlay);
+  --color-photo-1: var(--photo-1);
+  --color-photo-2: var(--photo-2);
+  --color-photo-3: var(--photo-3);
+  --color-photo-4: var(--photo-4);
+  --color-photo-5: var(--photo-5);
+  --color-photo-6: var(--photo-6);
+
   --font-sans: var(--font-inter);
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Sizes are in rem, so they follow the text size set in the browser. */
+  --text-*: initial;
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 2.25rem;
+  --text-page-title--font-weight: 700;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--font-weight: 600;
+  --text-card-title: 1rem;
+  --text-card-title--line-height: 1.375rem;
+  --text-card-title--font-weight: 600;
+  --text-body: var(--body-size);
+  --text-body--line-height: var(--body-line);
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1rem;
+  --text-small--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+
+  --radius-*: initial;
+  --radius-field: 0.5rem;
+  --radius-chip: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-photo-bottom: 0.625rem;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
+
+  /* md is where the body text and the gutter change. */
+  --breakpoint-md: 46.5rem;
+
+  --spacing-gutter: var(--gutter);
+  --spacing-header: 5rem;
+
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: ease-out;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-body text-text antialiased;
+  }
+
+  /* On every element, so `transition-colors` never fades the ring in from another colour. */
+  * {
+    outline-color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
