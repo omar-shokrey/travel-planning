@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import type { RoomStatusQueryDto } from './dto/room-status-query.dto';
+import type { HotelBookingLookup } from './hotel-booking-lookup.service';
 import { HotelRoomStatusService } from './hotel-room-status.service';
 import type { HotelsService } from './hotels.service';
 import { RoomNightState } from './models/room-night-state.enum';
@@ -46,6 +47,7 @@ const setup = (
     total?: number;
     nights?: object[];
     blocks?: object[];
+    references?: Map<string, string>;
     hotelError?: Error;
   } = {},
 ) => {
@@ -85,12 +87,23 @@ const setup = (
       ? jest.fn().mockRejectedValue(options.hotelError)
       : jest.fn().mockResolvedValue({ _id: new Types.ObjectId(HOTEL_ID) }),
   };
+  const bookingLookup = {
+    referencesOf: jest.fn().mockResolvedValue(options.references ?? new Map()),
+  };
   const service = new HotelRoomStatusService(
     rooms as never,
     roomNights as never,
     hotelsService as unknown as HotelsService,
+    bookingLookup as unknown as HotelBookingLookup,
   );
-  return { service, rooms, roomsFind, roomNights, hotelsService };
+  return {
+    service,
+    rooms,
+    roomsFind,
+    roomNights,
+    hotelsService,
+    bookingLookup,
+  };
 };
 
 describe('HotelRoomStatusService (HTL-08)', () => {
@@ -163,6 +176,40 @@ describe('HotelRoomStatusService (HTL-08)', () => {
       ],
       meta: { page: 1, limit: 10, total: 2, totalPages: 1 },
     });
+  });
+
+  it('shows a booked segment with the reference of its reservation', async () => {
+    const { service, bookingLookup } = setup({
+      nights: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2026-12-01',
+          state: RoomNightState.Booked,
+          bookingId: new Types.ObjectId(BOOKING_ID),
+        },
+      ],
+      references: new Map([[BOOKING_ID, 'HB-7KQ2MX']]),
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-02'),
+      USER_ID,
+    );
+
+    expect(bookingLookup.referencesOf).toHaveBeenCalledWith([
+      new Types.ObjectId(BOOKING_ID),
+    ]);
+    expect(result.items[0].segments).toEqual([
+      {
+        from: '2026-12-01',
+        to: '2026-12-02',
+        status: 'booked',
+        bookingId: BOOKING_ID,
+        reference: 'HB-7KQ2MX',
+        pendingPayment: false,
+      },
+    ]);
   });
 
   it('returns every blocked range of each room, also outside the range', async () => {

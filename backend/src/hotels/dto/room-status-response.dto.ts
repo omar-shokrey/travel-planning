@@ -30,6 +30,13 @@ export class RoomStatusSegmentResponseDto {
 
   @ApiPropertyOptional({
     description:
+      'Only when booked by a Confirmed reservation: its booking reference. A reservation waiting for payment has none yet.',
+    example: 'HB-7KQ2MX',
+  })
+  reference?: string;
+
+  @ApiPropertyOptional({
+    description:
       'Only when booked: true while the reservation is Pending Payment and its hold has not expired, false when it is Confirmed.',
     example: false,
   })

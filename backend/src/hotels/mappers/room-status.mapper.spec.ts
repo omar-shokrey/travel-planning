@@ -63,4 +63,31 @@ describe('toRoomStatusResponse (HTL-08)', () => {
 
     expect(Object.keys(segment)).toEqual(['from', 'to', 'status']);
   });
+
+  it('adds the reference of a booked segment when there is one', () => {
+    const segments = toRoomStatusResponse(
+      room,
+      [
+        {
+          from: '2026-12-01',
+          to: '2026-12-02',
+          status: RoomStatus.Booked,
+          bookingId: 'a',
+          pendingPayment: false,
+        },
+        {
+          from: '2026-12-02',
+          to: '2026-12-03',
+          status: RoomStatus.Booked,
+          bookingId: 'b',
+          pendingPayment: true,
+        },
+      ],
+      [],
+      new Map([['a', 'HB-7KQ2MX']]),
+    ).segments;
+
+    expect(segments[0].reference).toBe('HB-7KQ2MX');
+    expect(segments[1]).not.toHaveProperty('reference');
+  });
 });

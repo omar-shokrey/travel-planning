@@ -14,12 +14,14 @@ export type RoomStatusSource = Pick<
 /**
  * HTL-08: a room and the status segments of the requested range, with the
  * room's bookable ranges (HTL-05) and its blocked nights joined into ranges
- * (HTL-06).
+ * (HTL-06). A booked segment gets the reference of its reservation, from
+ * `references` (by reservation id), when it has one.
  */
 export function toRoomStatusResponse(
   room: RoomStatusSource,
   segments: readonly RoomStatusSegment[],
   blockedNights: readonly string[],
+  references: ReadonlyMap<string, string> = new Map(),
 ): RoomStatusResponseDto {
   return {
     id: room._id.toString(),
@@ -34,6 +36,10 @@ export function toRoomStatusResponse(
         to,
         status,
         ...(bookingId !== undefined && { bookingId }),
+        ...(bookingId !== undefined &&
+          references.has(bookingId) && {
+            reference: references.get(bookingId),
+          }),
         ...(pendingPayment !== undefined && { pendingPayment }),
       }),
     ),

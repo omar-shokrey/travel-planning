@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { Types, type Model } from 'mongoose';
 import {
   paginate,
   type PaginatedResponse,
@@ -8,6 +8,7 @@ import {
 import type { RoomStatusQueryDto } from './dto/room-status-query.dto';
 import type { RoomStatusResponseDto } from './dto/room-status-response.dto';
 import { ROOM_QUERY_MAX_NIGHTS } from './hotels.constants';
+import { HotelBookingLookup } from './hotel-booking-lookup.service';
 import { HotelsService } from './hotels.service';
 import { toRoomStatusResponse } from './mappers/room-status.mapper';
 import { RoomNight } from './models/room-night.schema';
@@ -24,6 +25,7 @@ export class HotelRoomStatusService {
     @InjectModel(RoomNight.name)
     private readonly roomNights: Model<RoomNight>,
     private readonly hotelsService: HotelsService,
+    private readonly bookingLookup: HotelBookingLookup,
   ) {}
 
   /**
@@ -106,16 +108,30 @@ export class HotelRoomStatusService {
     }
 
     const now = new Date();
-    const items = rooms.map((room) =>
+    const segmentsByRoom = rooms.map((room) =>
+      roomStatusSegments(
+        range,
+        room.availability,
+        nightsByRoom.get(room._id.toString()) ?? [],
+        now,
+      ),
+    );
+    // HTL-08 shows the reservation by its reference, not its id.
+    const bookingIds = new Set(
+      segmentsByRoom.flatMap((segments) =>
+        segments.flatMap(({ bookingId }) => (bookingId ? [bookingId] : [])),
+      ),
+    );
+    const references = await this.bookingLookup.referencesOf(
+      [...bookingIds].map((id) => new Types.ObjectId(id)),
+    );
+
+    const items = rooms.map((room, index) =>
       toRoomStatusResponse(
         room,
-        roomStatusSegments(
-          range,
-          room.availability,
-          nightsByRoom.get(room._id.toString()) ?? [],
-          now,
-        ),
+        segmentsByRoom[index],
         blockedByRoom.get(room._id.toString()) ?? [],
+        references,
       ),
     );
 
