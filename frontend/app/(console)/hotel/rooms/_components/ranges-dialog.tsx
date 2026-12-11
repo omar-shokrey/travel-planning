@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
 import { formatDate } from '@/lib/format-date';
+import { earliestToday } from '@/lib/earliest-today';
 import { useApiForm } from '@/lib/use-api-form';
 
 type Range = Schemas['RoomAvailabilityResponseDto'];
@@ -48,7 +49,7 @@ const TEXT: Record<
   blocked: {
     title: 'Blocked dates for room',
     description:
-      'The room cannot be booked on blocked nights, for example during repairs. A night that a reservation has cannot be blocked.',
+      'The room cannot be booked on blocked nights, for example during repairs. A night that a reservation has cannot be blocked. Only blocked nights from today on are shown; saving removes earlier ones, which no longer affect bookings.',
     empty: 'No blocked dates.',
     add: 'Block a date range',
     save: 'Save blocked dates',
@@ -118,6 +119,9 @@ function RangesForm({
     ranges.map((range, key) => ({ key, from: range.from, to: range.to })),
   );
   const [nextKey, setNextKey] = useState(ranges.length);
+  // HTL-06: a block starts today at the earliest. The bookable dates have no
+  // such limit here; the API checks them.
+  const firstNightMin = list === 'blocked' ? earliestToday() : undefined;
 
   const form = useApiForm(async () => {
     const body: Schemas['SetRoomAvailabilityDto'] = {
@@ -159,6 +163,7 @@ function RangesForm({
                   name={`${list}.${index}.from`}
                   type="date"
                   value={row.from}
+                  min={firstNightMin}
                   onChange={(event) =>
                     change(row.key, 'from', event.target.value)
                   }
