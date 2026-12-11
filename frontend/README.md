@@ -149,7 +149,8 @@ export function NameForm({ name }: { name: string }) {
   const toast = useToast();
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async (data) => {
     await api.patch('/users/me', { name: textOf(data, 'name') });
-    await refresh();
+    // The change is saved: a failed reload must not show it as failed.
+    await refresh().catch(() => undefined);
     toast('Name changed');
   });
 
