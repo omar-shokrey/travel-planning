@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DisplaySection } from './_components/display-section';
+import { FeedbackSection } from './_components/feedback-section';
 import { FormsSection } from './_components/forms-section';
 import { TokensSection } from './_components/tokens-section';
 
@@ -18,6 +19,7 @@ export default function UiKitPage() {
       <TokensSection />
       <FormsSection />
       <DisplaySection />
+      <FeedbackSection />
     </main>
   );
 }

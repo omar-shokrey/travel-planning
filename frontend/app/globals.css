@@ -222,6 +222,16 @@
 }
 
 @layer base {
+  /*
+   * On touch screens the page behind an open dialog does not scroll. With a
+   * mouse it still can: hiding a desktop scrollbar would shift the page.
+   */
+  @media (hover: none) {
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+
   body {
     @apply bg-bg font-sans text-body text-text antialiased;
   }

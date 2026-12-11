@@ -72,7 +72,7 @@ export function FieldError({
   id,
   children,
 }: {
-  id: string;
+  id?: string;
   children: ReactNode;
 }) {
   return (
