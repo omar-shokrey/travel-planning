@@ -12,7 +12,7 @@ interface AccountActionsProps {
   /** The pages of the account menu. They depend on the role. */
   links: NavItem[];
   unreadCount: number;
-  onLogout: () => void;
+  onLogout?: () => void;
 }
 
 /** The right side of a header: log in, or currency, notifications and account. */

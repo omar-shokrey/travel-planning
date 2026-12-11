@@ -18,7 +18,7 @@ export function DemoAccount() {
       user={DEMO_USER}
       links={[
         { href: '/trips', label: 'Trips' },
-        { href: '/favourites', label: 'Saved hotels' },
+        { href: '/favourites', label: 'Favourites' },
         { href: '/account', label: 'Account settings' },
       ]}
       unreadCount={3}
@@ -28,12 +28,5 @@ export function DemoAccount() {
 }
 
 export function DemoGuest() {
-  return (
-    <AccountActions
-      user={null}
-      links={[]}
-      unreadCount={0}
-      onLogout={() => undefined}
-    />
-  );
+  return <AccountActions user={null} links={[]} unreadCount={0} />;
 }
