@@ -11,6 +11,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { Tag } from '@/components/ui/tag';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
+import { authorHref } from '@/lib/author-link';
 import { formatDate } from '@/lib/format-date';
 
 export const metadata: Metadata = { title: 'Travel blog' };
@@ -119,12 +120,16 @@ export default async function BlogPage({ searchParams }: PageProps<'/blog'>) {
                   </Link>
                 </h2>
                 <p className="text-small text-text-2">
-                  <Link
-                    href={`/authors/${post.author.id}`}
-                    className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                  >
-                    {post.author.name}
-                  </Link>{' '}
+                  {authorHref(post.author) ? (
+                    <Link
+                      href={authorHref(post.author)!}
+                      className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {post.author.name}
+                    </Link>
+                  ) : (
+                    post.author.name
+                  )}{' '}
                   ·{' '}
                   <time dateTime={post.publishedAt}>
                     {formatDate(post.publishedAt)}

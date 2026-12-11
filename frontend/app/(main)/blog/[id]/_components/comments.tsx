@@ -14,6 +14,7 @@ import { toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
 import { loginPath } from '@/lib/auth/next-path';
+import { authorHref } from '@/lib/author-link';
 import { formatDate } from '@/lib/format-date';
 import { textOf, useApiForm } from '@/lib/use-api-form';
 import { ReportButton } from './report-button';
@@ -121,12 +122,16 @@ export function CommentItem({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-small text-text-2">
-        <Link
-          href={`/authors/${comment.author.id}`}
-          className="rounded-sm font-semibold text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          {comment.author.name}
-        </Link>{' '}
+        {authorHref(comment.author) ? (
+          <Link
+            href={authorHref(comment.author)!}
+            className="rounded-sm font-semibold text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {comment.author.name}
+          </Link>
+        ) : (
+          <span className="font-semibold text-text">{comment.author.name}</span>
+        )}{' '}
         ·{' '}
         <time dateTime={comment.createdAt}>
           {formatDate(comment.createdAt)}
