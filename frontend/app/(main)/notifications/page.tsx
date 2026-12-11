@@ -8,6 +8,7 @@ import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { requireUser } from '@/lib/auth/server';
 import { cn } from '@/lib/cn';
+import { notificationLink } from '@/lib/notification-link';
 import { MarkAllReadButton, MarkReadButton } from './_components/mark-read';
 
 export const metadata: Metadata = { title: 'Notifications' };
@@ -120,33 +121,53 @@ export default async function NotificationsPage({
         )
       ) : (
         <ul className="flex flex-col gap-3">
-          {list.items.map((notification) => (
-            <li key={notification.id}>
-              <Card className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2
-                      className={cn(
-                        'text-card-title',
-                        notification.read && 'font-normal',
+          {list.items.map((notification) => {
+            const link = notificationLink(
+              notification.linkType,
+              notification.linkId,
+            );
+            return (
+              <li key={notification.id}>
+                <Card className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2
+                        className={cn(
+                          'text-card-title',
+                          notification.read && 'font-normal',
+                        )}
+                      >
+                        {TYPE_LABELS[notification.type] ??
+                          notification.type.replaceAll('_', ' ')}
+                      </h2>
+                      {!notification.read && (
+                        <Badge tone="champagne">New</Badge>
                       )}
-                    >
-                      {TYPE_LABELS[notification.type] ??
-                        notification.type.replaceAll('_', ' ')}
-                    </h2>
-                    {!notification.read && <Badge tone="champagne">New</Badge>}
+                    </div>
+                    <p className="break-words">{notification.message}</p>
+                    <p className="text-small text-text-2">
+                      <time dateTime={notification.createdAt}>
+                        {SENT_AT.format(new Date(notification.createdAt))}
+                      </time>
+                    </p>
+                    {link && (
+                      <LinkButton
+                        href={link.href}
+                        variant="ghost"
+                        size="sm"
+                        className="self-start"
+                      >
+                        {link.label}
+                      </LinkButton>
+                    )}
                   </div>
-                  <p className="break-words">{notification.message}</p>
-                  <p className="text-small text-text-2">
-                    <time dateTime={notification.createdAt}>
-                      {SENT_AT.format(new Date(notification.createdAt))}
-                    </time>
-                  </p>
-                </div>
-                {!notification.read && <MarkReadButton id={notification.id} />}
-              </Card>
-            </li>
-          ))}
+                  {!notification.read && (
+                    <MarkReadButton id={notification.id} />
+                  )}
+                </Card>
+              </li>
+            );
+          })}
         </ul>
       )}
 
