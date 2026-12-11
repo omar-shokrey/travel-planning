@@ -167,7 +167,10 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
     ...figures,
   });
 
-  // The expected rows for the whole window (see the seeded data).
+  // The expected rows for the whole window (see the seeded data). The round
+  // trip: paid 30001 + 4000 (change to C) = 34001, refunded 4000 + 1500 =
+  // 5500, both split 8500 : 20000 between A and B, the remainder of 1 to A.
+  // C is not listed: the booking was never moved to it.
   const rowH = (): Row => ({
     providerType: 'hotel',
     providerId: hotelId.toString(),
@@ -183,25 +186,18 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
     airlineRow(airlineB, names.airlineB, false, {
       bookings: 2,
       cancelled: 1,
-      grossRevenue: 60000,
-      refunded: 20000,
-      netRevenue: 40000,
+      // The round trip's share, plus the cancelled booking (40000 - 20000).
+      grossRevenue: 63860,
+      refunded: 23859,
+      netRevenue: 40001,
     });
   const rowA = () =>
     airlineRow(airlineA, names.airlineA, true, {
       bookings: 1,
       cancelled: 0,
-      grossRevenue: 10001,
-      refunded: 1500,
-      netRevenue: 8501,
-    });
-  const rowC = () =>
-    airlineRow(airlineC, names.airlineC, true, {
-      bookings: 0,
-      cancelled: 0,
-      grossRevenue: 4000,
-      refunded: 4000,
-      netRevenue: 0,
+      grossRevenue: 10141,
+      refunded: 1641,
+      netRevenue: 8500,
     });
 
   beforeAll(async () => {
@@ -389,12 +385,13 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
         50000,
         '2001-08-01T23:59:59.999Z',
       ),
-      // A: 10000, B: 20000. 30001 leaves 1 over, which goes to A.
+      // Booked at A 10000 + B 20000 (and 1 more, so the split leaves a
+      // remainder); the cheaper change then made the flight of A 8500.
       flightBooking(
         ids.flightRoundTrip,
         FlightBookingStatus.Confirmed,
-        [leg(flightA, 10000, 1), leg(flightB, 20000, 1)],
-        30001,
+        [leg(flightA, 8500, 1), leg(flightB, 20000, 1)],
+        28501,
         '2001-08-02T00:00:00.000Z',
       ),
       flightBooking(
@@ -779,8 +776,8 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
           netRevenue: 123501,
         },
         providers: {
-          items: [rowH(), rowB(), rowA(), rowC()],
-          meta: { page: 1, limit: 10, total: 4, totalPages: 1 },
+          items: [rowH(), rowB(), rowA()],
+          meta: { page: 1, limit: 10, total: 3, totalPages: 1 },
         },
       });
     });
@@ -809,7 +806,7 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
         refunded: 25500,
         netRevenue: 48501,
       });
-      expect(response.body.providers.items).toEqual([rowB(), rowA(), rowC()]);
+      expect(response.body.providers.items).toEqual([rowB(), rowA()]);
     });
 
     it('limits providers and totals to hotels with type=hotel', async () => {
@@ -880,9 +877,9 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
 
       expect(first.body.providers).toEqual({
         items: [rowH(), rowB()],
-        meta: { page: 1, limit: 2, total: 4, totalPages: 2 },
+        meta: { page: 1, limit: 2, total: 3, totalPages: 2 },
       });
-      expect(second.body.providers.items).toEqual([rowA(), rowC()]);
+      expect(second.body.providers.items).toEqual([rowA()]);
       expect(third.body.providers.items).toEqual([]);
       expect(second.body.totals).toEqual(first.body.totals);
       expect(third.body.totals.bookings).toBe(5);
@@ -968,7 +965,7 @@ describe('Admin provider analytics (e2e, BON-01)', () => {
 
       expect(booking).toMatchObject({
         status: 'confirmed',
-        total: 30001,
+        total: 28501,
         updatedAt: new Date('2001-08-02T00:00:00.000Z'),
       });
       expect(stored).toMatchObject({ status: 'succeeded', amount: 30001 });

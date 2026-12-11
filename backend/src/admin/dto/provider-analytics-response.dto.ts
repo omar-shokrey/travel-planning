@@ -103,7 +103,7 @@ export class ProviderAnalyticsResponseDto {
   @ApiProperty({
     type: ProviderAnalyticsPageDto,
     description:
-      'The airlines and hotels with a counted booking or money in the period, by `netRevenue` (highest first), then `name`, then `providerId`. 10 per page by default (GEN-05).',
+      'The airlines and hotels with a counted booking in the period, by `netRevenue` (highest first), then `name`, then `providerId`. 10 per page by default (GEN-05).',
   })
   providers: ProviderAnalyticsPageDto;
 }

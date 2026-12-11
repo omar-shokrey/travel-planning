@@ -162,14 +162,11 @@ describe('AdminAnalyticsService (BON-01)', () => {
       });
     });
 
-    it('gives each change its own fare-difference payments and refunds, and the airline it moved to', () => {
+    it('gives each change its own fare-difference payments and refunds', () => {
       const changes = lookupsOf(service.flightPipeline(match))[2];
       const inner = changes.$lookup.pipeline ?? [];
       const [payments, refunds] = lookupsOf(inner);
 
-      expect(inner[0]).toEqual({
-        $project: { airlineId: '$newSegment.airlineId' },
-      });
       expect(payments.$lookup).toMatchObject({
         from: 'payments',
         pipeline: [
@@ -344,50 +341,86 @@ describe('AdminAnalyticsService (BON-01)', () => {
       });
     });
 
-    it('gives the money of a flight change to the airline it moved to, with no booking', async () => {
-      const { service } = setup({
-        flights: [
-          {
-            status: 'confirmed',
-            segments: [segment(airlineA, 10000)],
-            paid: 10000,
-            refunded: 0,
-            changes: [
-              { airlineId: airlineA, paid: 2500, refunded: 0 },
-              // Moved to C, then abandoned and refunded: C has money, no booking.
-              { airlineId: airlineC, paid: 4000, refunded: 4000 },
-            ],
-          },
-        ],
-      });
+    describe('flight changes (FLT-27)', () => {
+      /** The net revenue and bookings of each airline of one booking. */
+      const airlinesOf = async (row: Omit<FlightAnalyticsRow, 'status'>) => {
+        const { service } = setup({
+          flights: [{ status: 'confirmed', ...row }],
+        });
+        const { totals, providers } = await service.providers(query());
+        const net = providers.items.reduce((n, i) => n + i.netRevenue, 0);
+        // Whatever the changes, the providers add up to the totals.
+        expect(net).toBe(totals.netRevenue);
+        return {
+          totals,
+          airlines: Object.fromEntries(
+            providers.items.map((i) => [i.name, [i.bookings, i.netRevenue]]),
+          ),
+        };
+      };
 
-      const result = await service.providers(query());
-
-      expect(result.totals).toEqual({
-        bookings: 1,
-        cancelled: 0,
-        grossRevenue: 16500,
-        refunded: 4000,
-        netRevenue: 12500,
-      });
-      expect(result.providers.items).toEqual([
-        expect.objectContaining({
-          name: 'Alpha Air',
-          bookings: 1,
-          grossRevenue: 12500,
+      it('leaves the other airline its price when one flight became dearer', async () => {
+        // A 10000 + B 10000, then the flight of B became 15000.
+        const { totals, airlines } = await airlinesOf({
+          segments: [segment(airlineA, 10000), segment(airlineB, 15000)],
+          paid: 20000,
           refunded: 0,
-          netRevenue: 12500,
-        }),
-        expect.objectContaining({
-          name: 'Cedar Air',
-          // A record without `active` counts as active (ACC-15).
-          active: true,
-          bookings: 0,
-          grossRevenue: 4000,
-          refunded: 4000,
-          netRevenue: 0,
-        }),
-      ]);
+          changes: [{ paid: 5000, refunded: 0 }],
+        });
+
+        expect(airlines).toEqual({
+          'Alpha Air': [1, 10000],
+          'Beta Air': [1, 15000],
+        });
+        expect(totals).toMatchObject({ bookings: 1, grossRevenue: 25000 });
+      });
+
+      it('never makes an airline negative when a flight became much cheaper', async () => {
+        // A 50000 + B 50000, then B was changed to C at 5000.
+        const { totals, airlines } = await airlinesOf({
+          segments: [segment(airlineA, 50000), segment(airlineC, 5000)],
+          paid: 100000,
+          refunded: 0,
+          changes: [{ paid: 0, refunded: 45000 }],
+        });
+
+        expect(airlines).toEqual({
+          'Alpha Air': [1, 50000],
+          'Cedar Air': [1, 5000],
+        });
+        expect(totals).toMatchObject({
+          grossRevenue: 100000,
+          refunded: 45000,
+          netRevenue: 55000,
+        });
+      });
+
+      it('gives all the money to the last airline after two changes', async () => {
+        // A 10000, then B 15000, then C 7000: A and B fly nobody.
+        const { airlines } = await airlinesOf({
+          segments: [segment(airlineC, 7000)],
+          paid: 10000,
+          refunded: 0,
+          changes: [
+            { paid: 5000, refunded: 0 },
+            { paid: 0, refunded: 8000 },
+          ],
+        });
+
+        expect(airlines).toEqual({ 'Cedar Air': [1, 7000] });
+      });
+
+      it('nets to nothing for a change that was paid, never applied and refunded', async () => {
+        const { totals, airlines } = await airlinesOf({
+          segments: [segment(airlineA, 10000)],
+          paid: 10000,
+          refunded: 0,
+          changes: [{ paid: 4000, refunded: 4000 }],
+        });
+
+        expect(airlines).toEqual({ 'Alpha Air': [1, 10000] });
+        expect(totals).toMatchObject({ grossRevenue: 14000, refunded: 4000 });
+      });
     });
 
     it('runs only the flight side for type=flight', async () => {

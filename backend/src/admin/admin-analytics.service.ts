@@ -35,9 +35,9 @@ import {
 
 /** The money of one flight change (FLT-27) of a counted flight booking. */
 export interface FlightChangeMoneyRow {
-  /** The airline of the flight the change moved to (`newSegment.airlineId`). */
-  airlineId: Types.ObjectId;
+  /** The succeeded payment of the fare difference, minor units. */
   paid: number;
+  /** The completed refund of the change, minor units. */
   refunded: number;
 }
 
@@ -53,7 +53,7 @@ export interface FlightAnalyticsRow {
   paid: number;
   /** Completed (`refunded`) refunds of the booking, minor units. */
   refunded: number;
-  /** Only the changes with money: a change with none is left out. */
+  /** Every change of the booking, applied or not; 0 and 0 without money. */
   changes: FlightChangeMoneyRow[];
 }
 
@@ -148,19 +148,15 @@ export class AdminAnalyticsService {
           localField: '_id',
           foreignField: 'bookingId',
           pipeline: [
-            { $project: { airlineId: '$newSegment.airlineId' } },
+            { $project: { _id: 1 } },
             this.paymentsOf(BookingType.FlightChange),
             this.refundsOf(BookingType.FlightChange),
             {
               $project: {
                 _id: 0,
-                airlineId: 1,
                 paid: { $sum: '$payments.amount' },
                 refunded: { $sum: '$refunds.amount' },
               },
-            },
-            {
-              $match: { $or: [{ paid: { $gt: 0 } }, { refunded: { $gt: 0 } }] },
             },
           ],
           as: 'changes',
@@ -343,8 +339,13 @@ function addFigures(target: AnalyticsFigures, add: AnalyticsFigures): void {
 
 /**
  * Adds one flight booking: once to the totals, and once to each distinct
- * airline of its segments, with the booking's money split by
- * `splitByAirline`. The money of each change goes to the airline it moved to.
+ * airline of its segments, with its money split by `splitByAirline`.
+ *
+ * The money of its flight changes (FLT-27) is added to its own before the
+ * split, because an applied change replaces the segment: the current fares
+ * are the weights, so they must share what was paid for the current flights.
+ * Splitting only the original payment by them would take money from an
+ * airline whose flight never changed, or make another one negative.
  */
 export function addFlightBooking(
   row: FlightAnalyticsRow,
@@ -357,34 +358,25 @@ export function addFlightBooking(
     fare: segment.fare,
     seatsReserved: segment.seatsReserved,
   }));
-  const paid = splitByAirline(row.paid, segments);
-  const refunded = splitByAirline(row.refunded, segments);
+  const grossRevenue = row.changes.reduce((sum, c) => sum + c.paid, row.paid);
+  const refunded = row.changes.reduce(
+    (sum, c) => sum + c.refunded,
+    row.refunded,
+  );
   addFigures(totals, {
     bookings: 1,
     cancelled,
-    grossRevenue: row.paid,
-    refunded: row.refunded,
+    grossRevenue,
+    refunded,
   });
   // Both splits list the same airlines in the same order.
-  paid.forEach((share, index) => {
+  const refundShares = splitByAirline(refunded, segments);
+  splitByAirline(grossRevenue, segments).forEach((share, index) => {
     addFigures(tallyOf(tallies, ProviderType.Airline, share.airlineId), {
       bookings: 1,
       cancelled,
       grossRevenue: share.amount,
-      refunded: refunded[index].amount,
+      refunded: refundShares[index].amount,
     });
   });
-  for (const change of row.changes) {
-    const money = {
-      bookings: 0,
-      cancelled: 0,
-      grossRevenue: change.paid,
-      refunded: change.refunded,
-    };
-    addFigures(
-      tallyOf(tallies, ProviderType.Airline, change.airlineId.toString()),
-      money,
-    );
-    addFigures(totals, money);
-  }
 }
