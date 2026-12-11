@@ -37,6 +37,11 @@ const MAX_IMAGES = 5;
  * BLG-01 (write), BLG-04 (edit), BLG-08 (tags) and BLG-10 (images). A new
  * post is created on its first save and stays in this editor afterwards,
  * because the API cannot read a draft back yet.
+ *
+ * TODO(backend): #<issue> (BLG-04) GET /api/posts/:id returns only published
+ * posts and GET /api/posts/mine has no body, so a draft cannot be opened here
+ * again. When a route returns the author's own post in any status with its
+ * body, load drafts with it and drop the warning before "Move to drafts".
  */
 export function PostEditor({ initial }: { initial: EditablePost | null }) {
   const router = useRouter();
@@ -46,6 +51,9 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
   const nextStatus = useRef<NonNullable<Status>>('draft');
   // The same, for the spinner of the button that was pressed.
   const [clicked, setClicked] = useState<NonNullable<Status>>('draft');
+  const form = useRef<HTMLFormElement>(null);
+  // "Move to drafts" asks first: the draft could not be opened again (BLG-04).
+  const [confirmingDraft, setConfirmingDraft] = useState(false);
 
   function choose(status: NonNullable<Status>) {
     nextStatus.current = status;
@@ -88,7 +96,7 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={save.onSubmit} className="flex flex-col gap-4">
+      <form ref={form} onSubmit={save.onSubmit} className="flex flex-col gap-4">
         {save.error && <Notice tone="danger">{save.error}</Notice>}
         <Field label="Title" error={save.fieldErrors.title}>
           {(control) => (
@@ -129,10 +137,9 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
           {published ? (
             <>
               <Button
-                type="submit"
                 variant="secondary"
                 loading={save.pending && clicked === 'draft'}
-                onClick={() => choose('draft')}
+                onClick={() => setConfirmingDraft(true)}
               >
                 Move to drafts
               </Button>
@@ -182,6 +189,21 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
           </p>
         )}
       </section>
+
+      <ConfirmDialog
+        open={confirmingDraft}
+        onClose={() => setConfirmingDraft(false)}
+        onConfirm={() => {
+          setConfirmingDraft(false);
+          choose('draft');
+          form.current?.requestSubmit();
+        }}
+        title="Move this post to drafts?"
+        description="A draft cannot be opened again for editing yet. To edit it later, publish it again from My posts."
+        confirmLabel="Move to drafts"
+        cancelLabel="Keep it published"
+        destructive={false}
+      />
 
       {post && !published && (
         <Notice>

@@ -15,6 +15,8 @@ type Post = Schemas['PostPageResponseDto'];
  * BLG-04: edit one of my posts. The API reads only published posts, so a
  * draft (or a post that is hidden or gone) gets an explanation instead.
  */
+// TODO(backend): #<issue> (BLG-04) read the post with the route that returns
+// the author's own post in any status, with its body, so a draft opens here.
 export default async function EditPostPage({
   params,
 }: PageProps<'/blog/[id]/edit'>) {
