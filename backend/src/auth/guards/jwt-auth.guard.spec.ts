@@ -19,6 +19,7 @@ import {
   PASSWORD_CHANGE_REQUIRED_MESSAGE,
 } from '../auth.constants';
 import { AllowTemporaryPassword } from '../decorators/allow-temporary-password.decorator';
+import { OptionalLogin } from '../decorators/optional-login.decorator';
 import { RequireVerifiedEmail } from '../decorators/require-verified-email.decorator';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
@@ -29,6 +30,20 @@ class ProtectedController {
 
   @Public()
   openRoute(): string {
+    return 'ok';
+  }
+}
+
+class ReaderAwareController {
+  @Public()
+  @OptionalLogin()
+  pageRoute(): string {
+    return 'ok';
+  }
+
+  // Not public: the flag changes nothing.
+  @OptionalLogin()
+  privateRoute(): string {
     return 'ok';
   }
 }
@@ -186,6 +201,92 @@ describe('JwtAuthGuard', () => {
       );
 
       await expect(result).resolves.toBe(true);
+    });
+  });
+
+  describe('public routes marked @OptionalLogin() (BLG-06)', () => {
+    const runPage = (
+      run: ReturnType<typeof setup>['run'],
+      request?: Partial<AuthenticatedRequest>,
+    ) =>
+      run(
+        ReaderAwareController,
+        ReaderAwareController.prototype.pageRoute,
+        request,
+      );
+
+    it('puts a logged-in caller on the request', async () => {
+      const { run } = setup();
+
+      const { request, result } = runPage(run);
+
+      await expect(result).resolves.toBe(true);
+      expect(request.user).toEqual({ id: USER_ID, role: Role.User });
+    });
+
+    it('lets a guest through without reading anything', async () => {
+      const { tokens, run } = setup();
+
+      const { request, result } = runPage(run, { cookies: {} });
+
+      await expect(result).resolves.toBe(true);
+      expect(request.user).toBeUndefined();
+      expect(tokens.verifyAccessToken).not.toHaveBeenCalled();
+    });
+
+    it('treats a broken cookie or a revoked session as a guest, never an error', async () => {
+      const broken = setup();
+      broken.tokens.verifyAccessToken.mockRejectedValue(new Error('expired'));
+      const revoked = setup();
+      revoked.sessions.touch.mockResolvedValue(false);
+
+      for (const { run } of [broken, revoked]) {
+        const { request, result } = runPage(run);
+        await expect(result).resolves.toBe(true);
+        expect(request.user).toBeUndefined();
+      }
+    });
+
+    it('treats a suspended account or one with a temporary password as a guest', async () => {
+      const suspended = setup();
+      suspended.usersService.findEntityById.mockResolvedValue(
+        storedUser({ status: UserStatus.Suspended }),
+      );
+      const temporary = setup();
+      temporary.usersService.findEntityById.mockResolvedValue(
+        storedUser({ mustChangePassword: true }),
+      );
+
+      for (const { run } of [suspended, temporary]) {
+        const { request, result } = runPage(run);
+        await expect(result).resolves.toBe(true);
+        expect(request.user).toBeUndefined();
+      }
+    });
+
+    it('changes nothing on a route that needs a login', async () => {
+      const { run } = setup();
+
+      const { result } = run(
+        ReaderAwareController,
+        ReaderAwareController.prototype.privateRoute,
+        { cookies: {} },
+      );
+
+      await expect(result).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('still reads no token on a public route without the flag', async () => {
+      const { tokens, run } = setup();
+
+      const { request } = run(
+        ProtectedController,
+        ProtectedController.prototype.openRoute,
+      );
+
+      await Promise.resolve();
+      expect(request.user).toBeUndefined();
+      expect(tokens.verifyAccessToken).not.toHaveBeenCalled();
     });
   });
 
