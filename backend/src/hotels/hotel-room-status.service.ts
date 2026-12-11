@@ -13,7 +13,7 @@ import { HotelsService } from './hotels.service';
 import { toRoomStatusResponse } from './mappers/room-status.mapper';
 import { RoomNight } from './models/room-night.schema';
 import { Room } from './models/room.schema';
-import { nightCount } from './room-dates';
+import { nightCount, todayUtc } from './room-dates';
 import { RoomNightState } from './models/room-night-state.enum';
 import { roomStatusSegments, type StoredNight } from './room-status';
 
@@ -79,10 +79,15 @@ export class HotelRoomStatusService {
               .select('roomId date state bookingId holdExpiresAt')
               .lean()
               .exec(),
-            // Every blocked night, also outside the range: the moderator
-            // edits the whole list (HTL-06).
+            // Every blocked night from today on, also outside the range: the
+            // moderator edits that list (HTL-06). Past ones are left out, so
+            // they never count against the limits of a save.
             this.roomNights
-              .find({ roomId: { $in: roomIds }, state: RoomNightState.Blocked })
+              .find({
+                roomId: { $in: roomIds },
+                state: RoomNightState.Blocked,
+                date: { $gte: todayUtc() },
+              })
               .select('roomId date')
               .lean()
               .exec(),

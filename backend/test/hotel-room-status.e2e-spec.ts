@@ -2,6 +2,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { hash } from 'bcrypt';
+import { DateTime } from 'luxon';
 import { type Connection, Types, type Model } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
@@ -25,6 +26,11 @@ const PASSWORD = 'Passw0rdOK';
 const RUN = randomUUID().slice(0, 8);
 
 const range = (from: string, to: string) => ({ from, to });
+
+/** A date counted from today (UTC), so the test does not age (HTL-06). */
+const fromToday = (days: number) =>
+  DateTime.utc().plus({ days }).toISODate() as string;
+const UPCOMING_BLOCK = fromToday(30);
 
 describe('Room status for a date range (e2e, HTL-08)', () => {
   let app: NestExpressApplication;
@@ -150,6 +156,8 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
         bookingId: new Types.ObjectId(bookingId),
       }),
       night(roomA, '2026-12-04', RoomNightState.Blocked),
+      // A block from today on: the only one `blocked` lists.
+      night(roomA, UPCOMING_BLOCK, RoomNightState.Blocked),
       night(roomA, '2026-12-05', RoomNightState.Held, {
         bookingId: new Types.ObjectId(heldBookingId),
         holdExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
@@ -235,9 +243,10 @@ describe('Room status for a date range (e2e, HTL-08)', () => {
         number: '101',
         type: 'Double',
         active: true,
-        // The whole lists of the room, not only the nights asked for.
+        // The whole lists of the room, not only the nights asked for. The
+        // block of 2026-12-04 is in the past: only the segments show it.
         availability: [range('2026-12-01', '2026-12-20')],
-        blocked: [range('2026-12-04', '2026-12-05')],
+        blocked: [range(UPCOMING_BLOCK, fromToday(31))],
         segments: [
           { from: '2026-11-30', to: '2026-12-01', status: 'unavailable' },
           { from: '2026-12-01', to: '2026-12-02', status: 'available' },

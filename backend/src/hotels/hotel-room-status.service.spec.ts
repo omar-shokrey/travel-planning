@@ -5,6 +5,7 @@ import type { HotelBookingLookup } from './hotel-booking-lookup.service';
 import { HotelRoomStatusService } from './hotel-room-status.service';
 import type { HotelsService } from './hotels.service';
 import { RoomNightState } from './models/room-night-state.enum';
+import { todayUtc } from './room-dates';
 
 const HOTEL_ID = '6740f1c2a4b5c6d7e8f90123';
 const ROOM_ID = '6740f1c2a4b5c6d7e8f90124';
@@ -241,10 +242,42 @@ describe('HotelRoomStatusService (HTL-08)', () => {
         $in: [new Types.ObjectId(ROOM_ID), new Types.ObjectId(OTHER_ROOM_ID)],
       },
       state: RoomNightState.Blocked,
+      date: { $gte: todayUtc() },
     });
     expect(result.items.map((room) => room.blocked)).toEqual([
       [{ from: '2027-03-01', to: '2027-03-03' }],
       [{ from: '2026-12-20', to: '2026-12-21' }],
+    ]);
+  });
+
+  it('leaves a past blocked night out of `blocked` but still shows it in the segments', async () => {
+    // The query for `blocked` asks only for nights from today on, so the past
+    // block is not in its answer; the nights of the range still include it.
+    const { service, roomNights } = setup({
+      nights: [
+        {
+          roomId: new Types.ObjectId(ROOM_ID),
+          date: '2026-12-02',
+          state: RoomNightState.Blocked,
+        },
+      ],
+      blocks: [],
+    });
+
+    const result = await service.findStatus(
+      HOTEL_ID,
+      roomQuery('2026-12-01', '2026-12-04'),
+      USER_ID,
+    );
+
+    expect(roomNights.find).toHaveBeenCalledWith(
+      expect.objectContaining({ date: { $gte: todayUtc() } }),
+    );
+    expect(result.items[0].blocked).toEqual([]);
+    expect(result.items[0].segments).toEqual([
+      { from: '2026-12-01', to: '2026-12-02', status: 'available' },
+      { from: '2026-12-02', to: '2026-12-03', status: 'blocked' },
+      { from: '2026-12-03', to: '2026-12-04', status: 'available' },
     ]);
   });
 

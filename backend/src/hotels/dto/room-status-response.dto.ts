@@ -71,7 +71,7 @@ export class RoomStatusResponseDto {
   @ApiProperty({
     type: [RoomAvailabilityResponseDto],
     description:
-      'HTL-06. Every date range in which the moderator blocked the room, first night first, whatever range was asked for. `to` is the day after the last blocked night.',
+      'HTL-06. The date ranges in which the moderator blocked the room, from today (UTC) on, first night first, whatever range was asked for. A range that started before today starts today here; earlier blocked nights are left out, but `segments` still shows them. `to` is the day after the last blocked night. Send the list back, changed, to `PATCH /api/hotels/{id}/rooms/{roomId}/availability`.',
     example: [{ from: '2026-12-10', to: '2026-12-12' }],
   })
   blocked: RoomAvailabilityResponseDto[];

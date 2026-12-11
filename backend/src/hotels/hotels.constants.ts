@@ -23,7 +23,10 @@ export const ROOM_PRICE_MAX = 1_000_000_000;
 /** HTL-05: a room has at most this many availability ranges. */
 export const ROOM_AVAILABILITY_RANGES_MAX_COUNT = 100;
 
-/** HTL-06: one request can block at most this many nights of a room. */
+/**
+ * HTL-06: one request can block at most this many nights of a room, counted
+ * from today (UTC) on.
+ */
 export const ROOM_BLOCK_MAX_NIGHTS = 366;
 
 /** HTL-08 and HTL-15: a date range in a query spans at most this many nights. */
