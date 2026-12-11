@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CITIES } from '@/lib/api/mocks/cities';
 import type { Schemas } from '@/lib/api/types';
+import { formatDate } from '@/lib/format-date';
 import { textOf } from '@/lib/use-api-form';
 import { FormDialog } from './form-dialog';
 import { BUDGET_CATEGORIES, type BudgetCategory } from './labels';
@@ -252,7 +253,7 @@ export function TransportForm({
               <Select {...control} name="dayId" defaultValue={dayId}>
                 {days.map((day) => (
                   <option key={day.id} value={day.id}>
-                    Day {day.dayNumber} · {day.date}
+                    Day {day.dayNumber} · {formatDate(day.date)}
                   </option>
                 ))}
               </Select>
