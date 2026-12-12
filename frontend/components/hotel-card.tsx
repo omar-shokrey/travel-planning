@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Price } from '@/components/ui/price';
 import type { Schemas } from '@/lib/api/types';
@@ -14,14 +15,15 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /**
- * One hotel of a search (HTL-11). The details page does not exist yet, so the
- * card opens nothing; the price is the cheapest free room per night.
+ * One hotel of a search (HTL-11). The whole card opens `href`, the hotel page
+ * (HTL-02) with the stay: the link is the name, stretched over the card, so it
+ * is read once. The price is the cheapest free room per night.
  */
-export function HotelCard({ hotel }: { hotel: Hotel }) {
+export function HotelCard({ hotel, href }: { hotel: Hotel; href: string }) {
   const photo = hotel.photos[0];
 
   return (
-    <Card className="flex h-full flex-col gap-4">
+    <Card className="relative flex h-full flex-col gap-4 transition-[box-shadow] hover:shadow-2">
       {/* Out to the card's edges: the card keeps its own padding. */}
       <div className="relative -mx-6 -mt-6 aspect-[4/3] overflow-hidden rounded-t-card bg-photo-3">
         {photo && (
@@ -37,7 +39,14 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
       </div>
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-card-title">{hotel.name}</h3>
+          <h3 className="text-card-title">
+            <Link
+              href={href}
+              className="after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-text focus-visible:after:outline-solid"
+            >
+              {hotel.name}
+            </Link>
+          </h3>
           <p className="text-small text-text-2">
             {hotel.starClass}-star hotel · {hotel.addressLine}
           </p>

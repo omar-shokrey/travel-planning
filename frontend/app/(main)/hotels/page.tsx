@@ -15,6 +15,7 @@ import {
   readHotelSearch,
 } from '@/lib/hotel-search';
 import { HotelCard } from '@/components/hotel-card';
+import { hotelHref } from '@/lib/hotel-link';
 import { HotelFilters } from './_components/hotel-filters';
 import { WhereFields } from './_components/where-fields';
 
@@ -163,7 +164,7 @@ export default async function HotelsPage({
               <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {results.items.map((hotel) => (
                   <li key={hotel.id}>
-                    <HotelCard hotel={hotel} />
+                    <HotelCard hotel={hotel} href={hotelHref(hotel.id, form)} />
                   </li>
                 ))}
               </ul>
