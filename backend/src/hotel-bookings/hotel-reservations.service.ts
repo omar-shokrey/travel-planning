@@ -21,6 +21,7 @@ import {
   toHotelReservationListItem,
 } from './mappers/hotel-reservation.mapper';
 import { HotelBooking } from './models/hotel-booking.schema';
+import { ReviewsService } from './reviews.service';
 
 /**
  * HTL-20: "My hotel reservations" for a registered user. Every query filters
@@ -35,6 +36,7 @@ export class HotelReservationsService {
     private readonly bookings: Model<HotelBooking>,
     private readonly hotels: HotelsService,
     private readonly refunds: RefundsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   /**
@@ -81,7 +83,10 @@ export class HotelReservationsService {
     return paginate(items, total, query);
   }
 
-  /** The full details of the user's own reservation, with its refund (PAY-03). */
+  /**
+   * The full details of the user's own reservation, with its refund (PAY-03)
+   * and its review (HTL-23), or `null` when it has none.
+   */
   async findOne(
     id: string,
     userId: string,
@@ -94,15 +99,17 @@ export class HotelReservationsService {
     if (!booking) {
       throw new NotFoundException(BOOKING_NOT_FOUND_MESSAGE);
     }
-    const [names, refund] = await Promise.all([
+    const [names, refund, review] = await Promise.all([
       this.hotels.findNamesByIds([booking.hotelId]),
       this.refunds.findSummaryByBooking(BookingType.Hotel, id),
+      this.reviews.findOfBooking(id, userId),
     ]);
     return toHotelReservationDetails(
       booking,
       names.get(booking.hotelId.toString()),
       refund,
       today,
+      review,
     );
   }
 }

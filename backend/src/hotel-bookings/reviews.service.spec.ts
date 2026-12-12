@@ -66,6 +66,8 @@ function setup(
     booking?: unknown;
     exists?: boolean;
     created?: unknown;
+    /** What `findOne` finds: a stored review (the default), or null. */
+    found?: unknown;
     /** What each aggregation of the rating returns, in order. */
     ratings?: { count: number; average: number }[][];
   } = {},
@@ -87,6 +89,9 @@ function setup(
     ),
     findOneAndUpdate: jest.fn((..._args: unknown[]) =>
       query(storedReview({ rating: 2 })),
+    ),
+    findOne: jest.fn((..._args: unknown[]) =>
+      query(options.found === undefined ? storedReview() : options.found),
     ),
     findOneAndDelete: jest.fn(() => query(storedReview())),
     aggregate: jest.fn(() => ({
@@ -223,6 +228,77 @@ describe('ReviewsService.create (HTL-23)', () => {
     await expect(
       service.create(BOOKING_ID.toString(), USER_ID.toString(), { rating: 4 }),
     ).rejects.toBe(down);
+  });
+});
+
+describe('ReviewsService.findOfBooking (HTL-23)', () => {
+  it("reads the review of the reservation by the booking and its author, and answers it as the author's review", async () => {
+    const { service, reviews } = setup();
+
+    const response = await service.findOfBooking(
+      BOOKING_ID.toString(),
+      USER_ID.toString(),
+    );
+
+    expect(reviews.findOne).toHaveBeenCalledWith({
+      bookingId: BOOKING_ID,
+      userId: USER_ID,
+    });
+    expect(response).toEqual({
+      id: REVIEW_ID.toString(),
+      hotelId: HOTEL_ID.toString(),
+      bookingId: BOOKING_ID.toString(),
+      rating: 4,
+      text: 'Quiet rooms.',
+      reply: null,
+      createdAt: NOW.toISOString(),
+      updatedAt: NOW.toISOString(),
+    });
+    expect(JSON.stringify(response)).not.toContain('moderation');
+    expect(JSON.stringify(response)).not.toContain(USER_ID.toString());
+  });
+
+  it('answers null when the reservation has no review, and writes nothing', async () => {
+    const { service, reviews, hotels } = setup({ found: null });
+
+    await expect(
+      service.findOfBooking(BOOKING_ID.toString(), USER_ID.toString()),
+    ).resolves.toBeNull();
+    expect(reviews.create).not.toHaveBeenCalled();
+    expect(hotels.setRating).not.toHaveBeenCalled();
+  });
+
+  it('still answers a review an admin hid: its author may see, edit and delete it (GEN-10)', async () => {
+    const { service } = setup({
+      found: storedReview({ moderation: ReviewModeration.Hidden }),
+    });
+
+    await expect(
+      service.findOfBooking(BOOKING_ID.toString(), USER_ID.toString()),
+    ).resolves.toMatchObject({ id: REVIEW_ID.toString() });
+  });
+
+  it("shows the hotel's reply with the review", async () => {
+    const repliedAt = new Date('2027-06-21T08:00:00.000Z');
+    const { service } = setup({
+      found: storedReview({
+        reply: {
+          text: 'Thank you!',
+          repliedAt,
+          moderatorId: new Types.ObjectId(),
+        },
+      }),
+    });
+
+    const response = await service.findOfBooking(
+      BOOKING_ID.toString(),
+      USER_ID.toString(),
+    );
+
+    expect(response?.reply).toEqual({
+      text: 'Thank you!',
+      repliedAt: repliedAt.toISOString(),
+    });
   });
 });
 

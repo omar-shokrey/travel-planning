@@ -9,6 +9,7 @@ import { HotelBookingStatus } from './enums/hotel-booking-status.enum';
 import { ReservationGroup } from './enums/reservation-group.enum';
 import { BOOKING_NOT_FOUND_MESSAGE } from './hotel-bookings.service';
 import { HotelReservationsService } from './hotel-reservations.service';
+import type { ReviewsService } from './reviews.service';
 
 const TODAY = '2027-06-15';
 const USER_ID = new Types.ObjectId();
@@ -84,12 +85,14 @@ function setup(
     ),
   };
   const refunds = { findSummaryByBooking: jest.fn().mockResolvedValue(null) };
+  const reviews = { findOfBooking: jest.fn().mockResolvedValue(null) };
   const service = new HotelReservationsService(
     bookings as never,
     hotels as unknown as HotelsService,
     refunds as unknown as RefundsService,
+    reviews as unknown as ReviewsService,
   );
-  return { service, bookings, find, hotels, refunds };
+  return { service, bookings, find, hotels, refunds, reviews };
 }
 
 describe('HotelReservationsService.list (HTL-20)', () => {
@@ -220,8 +223,57 @@ describe('HotelReservationsService.findOne (HTL-20)', () => {
     });
   });
 
+  it("adds the review of the stay, read for the user's own reservation", async () => {
+    const stored = reservation(
+      HOTEL_A,
+      HotelBookingStatus.Completed,
+      '2027-06-20',
+    );
+    const { service, reviews } = setup([], 0, stored);
+    const review = {
+      id: 'review-1',
+      hotelId: HOTEL_A.toString(),
+      bookingId: stored._id.toString(),
+      rating: 5,
+      text: null,
+      reply: null,
+      createdAt: '2027-06-21T08:30:00.000Z',
+      updatedAt: '2027-06-21T08:30:00.000Z',
+    };
+    reviews.findOfBooking.mockResolvedValue(review);
+
+    const details = await service.findOne(
+      stored._id.toString(),
+      USER_ID.toString(),
+      TODAY,
+    );
+
+    expect(reviews.findOfBooking).toHaveBeenCalledWith(
+      stored._id.toString(),
+      USER_ID.toString(),
+    );
+    expect(details.review).toBe(review);
+  });
+
+  it('shows review null for a stay with no review', async () => {
+    const stored = reservation(
+      HOTEL_A,
+      HotelBookingStatus.Confirmed,
+      '2027-06-20',
+    );
+    const { service } = setup([], 0, stored);
+
+    const details = await service.findOne(
+      stored._id.toString(),
+      USER_ID.toString(),
+      TODAY,
+    );
+
+    expect(details.review).toBeNull();
+  });
+
   it("answers 404 for a missing reservation or someone else's, and reads nothing else", async () => {
-    const { service, hotels, refunds } = setup([], 0, null);
+    const { service, hotels, refunds, reviews } = setup([], 0, null);
 
     await expect(
       service.findOne(
@@ -232,5 +284,6 @@ describe('HotelReservationsService.findOne (HTL-20)', () => {
     ).rejects.toThrow(new NotFoundException(BOOKING_NOT_FOUND_MESSAGE));
     expect(hotels.findNamesByIds).not.toHaveBeenCalled();
     expect(refunds.findSummaryByBooking).not.toHaveBeenCalled();
+    expect(reviews.findOfBooking).not.toHaveBeenCalled();
   });
 });

@@ -60,6 +60,28 @@ export class ReviewsService {
   ) {}
 
   /**
+   * HTL-23: the review of one of the user's reservations, or `null` when it
+   * has none. Read-only, for the reservation details
+   * (`GET /api/hotel-bookings/:id`), so the frontend can show the review and
+   * edit or delete it by its id. The filter has the author, so another user's
+   * review is never returned; a review an admin hid is returned too, because
+   * its author still sees and may change it (GEN-10).
+   */
+  async findOfBooking(
+    bookingId: string,
+    userId: string,
+  ): Promise<ReviewResponseDto | null> {
+    const review = await this.reviews
+      .findOne({
+        bookingId: new Types.ObjectId(bookingId),
+        userId: new Types.ObjectId(userId),
+      })
+      .lean()
+      .exec();
+    return review ? toReviewResponse(review) : null;
+  }
+
+  /**
    * POST /api/hotel-bookings/:id/review. 404 for a reservation that does not
    * exist or is someone else's (ACC-11); 409 when it is not completed or
    * already has a review. The unique `bookingId` index decides two reviews
