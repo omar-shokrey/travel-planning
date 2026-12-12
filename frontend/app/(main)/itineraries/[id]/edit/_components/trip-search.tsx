@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/select';
 import { api } from '@/lib/api/client';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { CABIN_LABELS } from '@/lib/cabin-class';
+import { flightDetailsHref, readTripChoice } from '@/lib/flight-trip';
 import { formatDate } from '@/lib/format-date';
 import { textOf, useApiForm } from '@/lib/use-api-form';
 import { cityName } from './labels';
@@ -211,7 +212,20 @@ export function HotelSearch({
   );
 }
 
-function FlightList({ title, page }: { title: string; page: FlightPage }) {
+function FlightList({
+  title,
+  page,
+  query,
+}: {
+  title: string;
+  page: FlightPage;
+  query: Query;
+}) {
+  // The cabin and the passengers of this search go on to the details page.
+  const choice = readTripChoice({
+    cabin: query.cabin,
+    passengers: query.passengers,
+  });
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <h3 className="text-card-title">{title}</h3>
@@ -226,7 +240,10 @@ function FlightList({ title, page }: { title: string; page: FlightPage }) {
         <ul className="flex flex-col gap-3">
           {page.items.map((flight) => (
             <li key={flight.id}>
-              <FlightCard flight={flight} />
+              <FlightCard
+                flight={flight}
+                detailsHref={flightDetailsHref(flight.id, choice)}
+              />
             </li>
           ))}
         </ul>
@@ -423,7 +440,7 @@ export function FlightSearch({
       {error && <Notice tone="danger">{error}</Notice>}
       {pageError && <Notice tone="danger">{pageError}</Notice>}
 
-      {results && searched && (
+      {results && searched && query && (
         <>
           <p className="text-small text-text-2">
             {searched.originAirport} to {cityName(searched.cityId)} (
@@ -432,11 +449,13 @@ export function FlightSearch({
           <FlightList
             title={`Outbound, ${formatDate(searched.departureDate)}`}
             page={results.outbound}
+            query={query}
           />
           {results.return && searched.returnDate && (
             <FlightList
               title={`Return, ${formatDate(searched.returnDate)}`}
               page={results.return}
+              query={query}
             />
           )}
           {meta && (

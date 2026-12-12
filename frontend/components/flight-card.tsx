@@ -1,7 +1,11 @@
+import type { ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { LinkButton } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import type { Schemas } from '@/lib/api/types';
 import { cabinLabel } from '@/lib/cabin-class';
+import { cn } from '@/lib/cn';
 import { formatDate, formatLocalTime } from '@/lib/format-date';
 import { formatDuration } from '@/lib/flight-search';
 
@@ -13,14 +17,32 @@ function plural(count: number, one: string, many: string): string {
 
 /**
  * One flight of a search (FLT-11). Times are local to each airport, as the
- * API sends them (GEN-06). Booking is not open yet, so there is no button.
+ * API sends them (GEN-06). It opens the details page, where the booking starts.
  */
-export function FlightCard({ flight }: { flight: Flight }) {
+export function FlightCard({
+  flight,
+  detailsHref,
+  selected = false,
+  action,
+}: {
+  flight: Flight;
+  /** `flightDetailsHref()` with the cabin and the passengers of the search. */
+  detailsHref: string;
+  /** Picked as one of the two flights of a round trip. */
+  selected?: boolean;
+  /** Another button next to "View details", such as the pick of a round trip. */
+  action?: ReactNode;
+}) {
   const arrivesLater =
     flight.arrivalLocal.slice(0, 10) !== flight.departureLocal.slice(0, 10);
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card
+      className={cn(
+        'flex h-full flex-col gap-4',
+        selected && 'ring-2 ring-text',
+      )}
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-card-title">
           {flight.airline.name}
@@ -29,9 +51,12 @@ export function FlightCard({ flight }: { flight: Flight }) {
             · {flight.flightNumber}
           </span>
         </h3>
-        <p className="text-small text-text-2">
-          {formatDate(flight.departureLocal)}
-        </p>
+        <div className="flex items-center gap-2">
+          {selected && <Badge>Selected</Badge>}
+          <p className="text-small text-text-2">
+            {formatDate(flight.departureLocal)}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -75,6 +100,18 @@ export function FlightCard({ flight }: { flight: Flight }) {
           </li>
         ))}
       </ul>
+
+      <div className="mt-auto flex flex-wrap justify-end gap-3">
+        <LinkButton
+          href={detailsHref}
+          variant={action ? 'ghost' : 'secondary'}
+          prefetch={false}
+        >
+          View details
+          <span className="sr-only"> of flight {flight.flightNumber}</span>
+        </LinkButton>
+        {action}
+      </div>
     </Card>
   );
 }
