@@ -17,8 +17,11 @@ import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
 import type { CabinClass } from '@/lib/cabin-class';
 import {
+  asSentence,
   type BagRule,
   bagErrors,
+  type BookingBlocker,
+  bookingBlocker,
   emptyPassenger,
   flightPaymentHref,
   MAX_BOOKING_PASSENGERS,
@@ -31,9 +34,6 @@ import { BookingSummary } from './booking-summary';
 
 type Summary = Schemas['FlightBookingSummaryResponseDto'];
 type Booking = Schemas['FlightBookingResponseDto'];
-
-/** An answer the form cannot put next to a field, and what to do about it. */
-type Blocker = { kind: 'seats' | 'verify'; message: string };
 
 type DraftField = Exclude<keyof PassengerDraft, 'key'>;
 
@@ -65,7 +65,7 @@ export function BookingForm({
     Array.from({ length: seats }, (_, index) => emptyPassenger(index + 1)),
   );
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [blocker, setBlocker] = useState<Blocker | null>(null);
+  const [blocker, setBlocker] = useState<BookingBlocker | null>(null);
   const [resending, setResending] = useState(false);
   // Which button sent the form; Enter in a field is "Review".
   const intent = useRef<'review' | 'hold'>('review');
@@ -100,16 +100,10 @@ export function BookingForm({
       }
     } catch (failure) {
       const apiError = toApiError(failure);
-      if (apiError.status === 409 || apiError.status === 403) {
-        setSummary(null);
-        setBlocker({
-          kind: apiError.status === 409 ? 'seats' : 'verify',
-          message: apiError.message,
-        });
-        return;
-      }
+      const refused = bookingBlocker(apiError.status, apiError.message);
       setSummary(null);
-      throw apiError;
+      if (!refused) throw apiError;
+      setBlocker(refused);
     } finally {
       setSending(null);
     }
@@ -203,9 +197,7 @@ export function BookingForm({
           <h2 className="text-section">Summary</h2>
           {blocker?.kind === 'seats' && (
             <>
-              <Notice tone="danger">
-                {blocker.message}. The seats were taken while you were booking.
-              </Notice>
+              <Notice tone="danger">{asSentence(blocker.message)}</Notice>
               <LinkButton href={detailsHref} variant="secondary">
                 Choose another cabin
               </LinkButton>
@@ -214,8 +206,8 @@ export function BookingForm({
           {blocker?.kind === 'verify' && (
             <>
               <Notice tone="danger">
-                {blocker.message}. Open the link we emailed you, then come back
-                to this page.
+                {asSentence(blocker.message)} Open the link we emailed you, then
+                come back to this page.
               </Notice>
               <Button
                 type="button"
@@ -225,6 +217,14 @@ export function BookingForm({
               >
                 Send the link again
               </Button>
+            </>
+          )}
+          {blocker?.kind === 'other' && (
+            <>
+              <Notice tone="danger">{asSentence(blocker.message)}</Notice>
+              <LinkButton href={detailsHref} variant="secondary">
+                Back to the flight
+              </LinkButton>
             </>
           )}
           {summary ? (

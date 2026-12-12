@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  asSentence,
   bagErrors,
   bagRule,
+  bookingBlocker,
   describeCounts,
   emptyPassenger,
   flightPaymentHref,
@@ -150,4 +152,49 @@ test('the passenger counts in words', () => {
 
 test('the payment page of a held booking', () => {
   assert.equal(flightPaymentHref('b1'), '/payments/flight/b1');
+});
+
+test('too few seats, on the outbound or the return flight', () => {
+  for (const message of [
+    'Not enough seats left in this cabin',
+    'Return flight: Not enough seats left in this cabin',
+  ])
+    assert.deepEqual(bookingBlocker(409, message), { kind: 'seats', message });
+});
+
+test('any other 409 is not about the seats', () => {
+  for (const message of [
+    'This flight can no longer be booked',
+    'Return flight: This flight can no longer be booked',
+    'The flight changed while booking. Try again.',
+  ])
+    assert.deepEqual(bookingBlocker(409, message), { kind: 'other', message });
+});
+
+test('only the unverified email offers the link again', () => {
+  const unverified = 'Verify your email address before booking';
+  assert.deepEqual(bookingBlocker(403, unverified), {
+    kind: 'verify',
+    message: unverified,
+  });
+  const suspended = 'Your account is suspended';
+  assert.deepEqual(bookingBlocker(403, suspended), {
+    kind: 'other',
+    message: suspended,
+  });
+});
+
+test('other statuses do not block the booking', () => {
+  assert.equal(bookingBlocker(400, 'Validation failed'), null);
+});
+
+test('a message of the API ends in one full stop', () => {
+  assert.equal(
+    asSentence('This flight can no longer be booked'),
+    'This flight can no longer be booked.',
+  );
+  assert.equal(
+    asSentence('The flight changed while booking. Try again.'),
+    'The flight changed while booking. Try again.',
+  );
 });
