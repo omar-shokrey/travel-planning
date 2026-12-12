@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/link-button';
 import { Notice } from '@/components/ui/notice';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { flightBookingsHref } from '@/lib/airline-flight-bookings';
 import {
   airportsLocked,
   AIRPORTS_LOCKED_REASON,
@@ -133,6 +134,13 @@ export default async function AirlineFlightPage({
             ? '1 confirmed booking.'
             : `${confirmed} confirmed bookings.`}
         </p>
+        <LinkButton
+          href={flightBookingsHref(flight.id)}
+          variant="secondary"
+          className="self-start"
+        >
+          Bookings
+        </LinkButton>
       </div>
 
       <DeactivatedNotice airline={loaded.airline} />

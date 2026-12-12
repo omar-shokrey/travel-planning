@@ -11,6 +11,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TableShell } from '@/components/ui/table-shell';
+import { flightBookingsHref } from '@/lib/airline-flight-bookings';
 import {
   airlineFlightsHref,
   type Flight,
@@ -198,13 +199,20 @@ export default async function AirlineFlightsPage({
                         </ul>
                       )}
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <Link
                         href={`/airline/flights/${encodeURIComponent(flight.id)}`}
                         aria-label={`${flight.status === 'scheduled' ? 'Edit' : 'View'} ${flight.flightNumber} on ${formatLocalDateTime(flight.departureLocal)}`}
                         className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
                       >
                         {flight.status === 'scheduled' ? 'Edit' : 'View'}
+                      </Link>
+                      <Link
+                        href={flightBookingsHref(flight.id)}
+                        aria-label={`Bookings of ${flight.flightNumber} on ${formatLocalDateTime(flight.departureLocal)}`}
+                        className="ml-4 inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
+                      >
+                        Bookings
                       </Link>
                     </td>
                   </tr>
