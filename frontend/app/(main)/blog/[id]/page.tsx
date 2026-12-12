@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -9,6 +10,7 @@ import { apiServer } from '@/lib/api/server';
 import type { Schemas } from '@/lib/api/types';
 import { imageUrl } from '@/lib/api-url';
 import { getUser } from '@/lib/auth/server';
+import { authorHref } from '@/lib/author-link';
 import { formatDate } from '@/lib/format-date';
 import { CommentForm, CommentItem } from './_components/comments';
 import { LikeButton } from './_components/like-button';
@@ -53,7 +55,18 @@ export default async function BlogPostPage({
       <header className="flex flex-col gap-2">
         <h1 className="text-page-title break-words">{post.title}</h1>
         <p className="text-text-2">
-          By {post.author.name} ·{' '}
+          By{' '}
+          {authorHref(post.author) ? (
+            <Link
+              href={authorHref(post.author)!}
+              className="rounded-sm font-semibold text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {post.author.name}
+            </Link>
+          ) : (
+            <span className="font-semibold text-text">{post.author.name}</span>
+          )}{' '}
+          ·{' '}
           <time dateTime={post.publishedAt}>
             {formatDate(post.publishedAt)}
           </time>
