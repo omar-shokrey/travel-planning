@@ -59,7 +59,7 @@ const ApiContentParams = () =>
     }),
     ApiParam({
       name: 'id',
-      description: 'The id of the post, comment or itinerary',
+      description: 'The id of the post, comment, hotel review or itinerary',
       example: '6745a1b2c3d4e5f6a7b8c9d0',
     }),
   );
@@ -134,9 +134,9 @@ export class AdminModerationController {
 
   @Get('content/:type/:id')
   @ApiOperation({
-    summary: 'View a post, a comment or an itinerary (GEN-10)',
+    summary: 'View a post, a comment, a review or an itinerary (GEN-10)',
     description:
-      'Admin only. Any post (a draft too), comment or itinerary, whoever wrote it and hidden or not: hidden content is visible only to its author and admins. Use it to read reported content (`targetType` and `targetId` of a report) before resolving the report. `moderation` says whether it is hidden; exactly one of `post`, `comment` and `itinerary` is set.',
+      'Admin only. Any post (a draft too), comment, hotel review or itinerary, whoever wrote it and hidden or not: hidden content is visible only to its author and admins. Use it to read reported content (`targetType` and `targetId` of a report) before resolving the report. `moderation` says whether it is hidden; exactly one of `post`, `comment`, `review` and `itinerary` is set.',
   })
   @ApiContentParams()
   @ApiOkResponse({ type: AdminContentResponseDto })
@@ -145,7 +145,8 @@ export class AdminModerationController {
       '`type` is not `post`, `itinerary` or `comment`, or the id is not a valid id',
   })
   @ApiNotFoundResponse({
-    description: 'Post not found, comment not found, or itinerary not found',
+    description:
+      'Post not found, comment not found, review not found, or itinerary not found',
   })
   viewContent(
     @Param('type', CONTENT_TYPE_PIPE) type: ReportTargetType,
@@ -156,7 +157,8 @@ export class AdminModerationController {
 
   @Patch('content/:type/:id')
   @ApiOperation({
-    summary: 'Hide or show a post, a comment or an itinerary (GEN-10)',
+    summary:
+      'Hide or show a post, a comment, a review or an itinerary (GEN-10)',
     description:
       'Admin only. `moderation: hidden` hides the content from everyone but its author and admins, and resolves its open reports as `hidden`. `moderation: visible` shows it again (to undo a mistaken hide); resolved reports stay resolved. A hidden comment is left out of the comment list of its post for everyone and out of the `commentCount` of the post; its author can still edit or delete it. Section 8 of the project description has no route for this, so it follows the `DELETE` route below.',
   })
@@ -167,10 +169,11 @@ export class AdminModerationController {
   })
   @ApiBadRequestResponse({
     description:
-      '`type` is not `post`, `itinerary` or `comment`, the id is not a valid id, `moderation` is missing, `null` or unknown, or the body has a field that is not allowed',
+      '`type` is not `post`, `itinerary`, `comment` or `review`, the id is not a valid id, `moderation` is missing, `null` or unknown, or the body has a field that is not allowed',
   })
   @ApiNotFoundResponse({
-    description: 'Post not found, comment not found, or itinerary not found',
+    description:
+      'Post not found, comment not found, review not found, or itinerary not found',
   })
   @ApiConflictResponse({
     description: 'The content already has this moderation state',
@@ -187,9 +190,9 @@ export class AdminModerationController {
   @Delete('content/:type/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Delete a post, a comment or an itinerary (GEN-10)',
+    summary: 'Delete a post, a comment, a review or an itinerary (GEN-10)',
     description:
-      'Admin only. Deletes any post, comment or itinerary and its image files, whoever wrote it. Deleting a visible comment lowers the `commentCount` of the post by one. Its open reports are resolved as `deleted`; reports are kept as history. Clones of a deleted itinerary are not affected.',
+      'Admin only. Deletes any post, comment, hotel review or itinerary and its image files, whoever wrote it. Deleting a visible comment lowers the `commentCount` of the post by one. Deleting a review recomputes the average rating and the number of ratings of its hotel, and the stay can be reviewed again. Its open reports are resolved as `deleted`; reports are kept as history. Clones of a deleted itinerary are not affected.',
   })
   @ApiContentParams()
   @ApiNoContentResponse({ description: 'The content was deleted' })
@@ -198,7 +201,8 @@ export class AdminModerationController {
       '`type` is not `post`, `itinerary` or `comment`, or the id is not a valid id',
   })
   @ApiNotFoundResponse({
-    description: 'Post not found, comment not found, or itinerary not found',
+    description:
+      'Post not found, comment not found, review not found, or itinerary not found',
   })
   deleteContent(
     @Param('type', CONTENT_TYPE_PIPE) type: ReportTargetType,

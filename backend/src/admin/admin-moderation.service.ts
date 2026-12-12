@@ -14,6 +14,7 @@ import {
   paginate,
   type PaginatedResponse,
 } from '../common/dto/paginated-response.dto';
+import { ReviewsService } from '../hotel-bookings/reviews.service';
 import { ItinerariesService } from '../itineraries/itineraries.service';
 import type { AdminReportResponseDto } from '../reports/dto/admin-report-response.dto';
 import {
@@ -41,12 +42,14 @@ const CONTENT_AUDIT_TARGET: Record<ReportTargetType, AuditTargetType> = {
   [ReportTargetType.Post]: AuditTargetType.Post,
   [ReportTargetType.Itinerary]: AuditTargetType.Itinerary,
   [ReportTargetType.Comment]: AuditTargetType.Comment,
+  [ReportTargetType.Review]: AuditTargetType.Review,
 };
 
 /**
  * GEN-10: the admin's report queue and content moderation. The reports belong
  * to `ReportsService`, the posts to `PostsService`, the comments to
- * `CommentsService` and the itineraries to `ItinerariesService`; this service
+ * `CommentsService`, the hotel reviews to `ReviewsService` and the itineraries
+ * to `ItinerariesService`; this service
  * only decides what happens, in which order, and maps the answers.
  */
 @Injectable()
@@ -60,6 +63,7 @@ export class AdminModerationService {
     private readonly uploads: UploadsService,
     private readonly audit: AuditService,
     private readonly comments: CommentsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   /** GEN-10: one page of reports, open ones by default, oldest first. */
@@ -180,7 +184,7 @@ export class AdminModerationService {
   }
 
   /**
-   * GEN-10: any post, comment or itinerary as the admin sees it, hidden or
+   * GEN-10: any post, comment, review or itinerary as the admin sees it, hidden or
    * not ("hidden content is visible only to its author and admins"), so the
    * admin can read reported content before resolving the report. 404 when it
    * does not exist.
@@ -204,8 +208,9 @@ export class AdminModerationService {
   }
 
   /**
-   * GEN-10: hides a post, a comment or an itinerary directly, or shows it
-   * again. 404
+   * GEN-10: hides a post, a comment, a hotel review or an itinerary directly,
+   * or shows it again. A hidden or shown review changes the hotel's rating
+   * (HTL-23). 404
    * when it does not exist, 409 when it already has that state. Hiding also
    * resolves its open reports as `hidden`. Showing it again does not reopen
    * reports that were already resolved.
@@ -243,8 +248,9 @@ export class AdminModerationService {
   }
 
   /**
-   * GEN-10: deletes a post, a comment or an itinerary directly, with its
-   * image files (a comment has none).
+   * GEN-10: deletes a post, a comment, a hotel review or an itinerary
+   * directly, with its image files (a comment and a review have none). A
+   * deleted review changes the hotel's rating (HTL-23).
    * 404 when it does not exist. Its open reports are resolved as `deleted`;
    * every report stays in the collection as history.
    */
@@ -279,7 +285,10 @@ export class AdminModerationService {
     id: string,
   ): Promise<{
     hidden: boolean;
-    content: Pick<AdminContentResponseDto, 'post' | 'comment' | 'itinerary'>;
+    content: Pick<
+      AdminContentResponseDto,
+      'post' | 'comment' | 'itinerary' | 'review'
+    >;
   } | null> {
     switch (type) {
       case ReportTargetType.Post: {
@@ -304,6 +313,12 @@ export class AdminModerationService {
           }
         );
       }
+      case ReportTargetType.Review: {
+        const found = await this.reviews.findForAdmin(id);
+        return (
+          found && { hidden: found.hidden, content: { review: found.review } }
+        );
+      }
     }
   }
 
@@ -315,6 +330,8 @@ export class AdminModerationService {
         return this.comments.existsById(id);
       case ReportTargetType.Itinerary:
         return this.itineraries.existsById(id);
+      case ReportTargetType.Review:
+        return this.reviews.existsById(id);
     }
   }
 
@@ -332,6 +349,9 @@ export class AdminModerationService {
         return this.comments.setHidden(id, hidden);
       case ReportTargetType.Itinerary:
         return this.itineraries.setHidden(id, hidden);
+      case ReportTargetType.Review:
+        // Also keeps the hotel's rating to its visible reviews (HTL-23).
+        return this.reviews.setHidden(id, hidden);
     }
   }
 
@@ -348,6 +368,9 @@ export class AdminModerationService {
         return (await this.comments.removeByAdmin(id)) ? [] : null;
       case ReportTargetType.Itinerary:
         return this.itineraries.removeByAdmin(id);
+      case ReportTargetType.Review:
+        // A review has no images; the hotel's rating is recomputed.
+        return (await this.reviews.removeByAdmin(id)) ? [] : null;
     }
   }
 

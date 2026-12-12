@@ -144,12 +144,12 @@ describe('AdminModerationController (GEN-10)', () => {
       ).toBe(type);
     });
 
-    it.each(['review', 'POST', ''])('refuses %p with 400', async (type) => {
+    it.each(['booking', 'POST', ''])('refuses %p with 400', async (type) => {
       await expect(
         CONTENT_TYPE_PIPE.transform(type, { type: 'param', data: 'type' }),
       ).rejects.toThrow(
         new BadRequestException(
-          'type must be one of: post, itinerary, comment',
+          'type must be one of: post, itinerary, comment, review',
         ),
       );
     });

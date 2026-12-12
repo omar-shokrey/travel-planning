@@ -1,14 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CommentResponseDto } from '../../blog/dto/comment-response.dto';
 import { PostResponseDto } from '../../blog/dto/post-response.dto';
+import { ReviewResponseDto } from '../../hotel-bookings/dto/review-response.dto';
 import { ItineraryDetailResponseDto } from '../../itineraries/dto/itinerary-detail-response.dto';
 import { ReportTargetType } from '../../reports/enums/report-target-type.enum';
 import { ContentModeration } from '../enums/content-moderation.enum';
 
 /**
  * The answer of `GET /api/admin/content/:type/:id` (GEN-10): any post,
- * comment or itinerary, hidden or not, in its own module's response shape.
- * Exactly one of `post`, `comment` and `itinerary` is set, the one of `type`.
+ * comment, hotel review or itinerary, hidden or not, in its own module's
+ * response shape. Exactly one of `post`, `comment`, `review` and `itinerary`
+ * is set, the one of `type`.
  */
 export class AdminContentResponseDto {
   @ApiProperty({ enum: ReportTargetType, example: ReportTargetType.Comment })
@@ -35,6 +37,13 @@ export class AdminContentResponseDto {
     description: 'Set when `type` is `comment`',
   })
   comment?: CommentResponseDto;
+
+  @ApiPropertyOptional({
+    type: ReviewResponseDto,
+    description:
+      'Set when `type` is `review`: the hotel and the stay it is about, the rating, the text and the hotel reply',
+  })
+  review?: ReviewResponseDto;
 
   @ApiPropertyOptional({
     type: ItineraryDetailResponseDto,
