@@ -67,6 +67,8 @@ export function BookingForm({
   const [summary, setSummary] = useState<Summary | null>(null);
   const [blocker, setBlocker] = useState<BookingBlocker | null>(null);
   const [resending, setResending] = useState(false);
+  // Why the last link was not sent: shown instead of the request to open it.
+  const [resendError, setResendError] = useState<string | null>(null);
   // Which button sent the form; Enter in a field is "Review".
   const intent = useRef<'review' | 'hold'>('review');
   const [sending, setSending] = useState<'review' | 'hold' | null>(null);
@@ -85,6 +87,7 @@ export function BookingForm({
     intent.current = 'review';
     setSending(action);
     setBlocker(null);
+    setResendError(null);
     try {
       const missing = bagErrors(passengers, Boolean(returnTrip));
       if (Object.keys(missing).length > 0)
@@ -131,9 +134,10 @@ export function BookingForm({
     setResending(true);
     try {
       await api.post('/auth/resend-verification');
+      setResendError(null);
       toast('We sent you a new link. Open it, then book again.');
     } catch (failure) {
-      setBlocker({ kind: 'verify', message: toApiError(failure).message });
+      setResendError(toApiError(failure).message);
     } finally {
       setResending(false);
     }
@@ -206,8 +210,9 @@ export function BookingForm({
           {blocker?.kind === 'verify' && (
             <>
               <Notice tone="danger">
-                {asSentence(blocker.message)} Open the link we emailed you, then
-                come back to this page.
+                {resendError
+                  ? asSentence(resendError)
+                  : `${asSentence(blocker.message)} Open the link we emailed you, then come back to this page.`}
               </Notice>
               <Button
                 type="button"
