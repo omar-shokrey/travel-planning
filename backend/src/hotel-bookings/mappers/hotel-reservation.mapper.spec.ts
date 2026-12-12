@@ -96,6 +96,16 @@ describe('toHotelReservationListItem (HTL-20)', () => {
 });
 
 describe('toHotelReservationDetails (HTL-20)', () => {
+  const review = {
+    id: 'review-1',
+    hotelId: HOTEL_ID.toString(),
+    bookingId: BOOKING_ID.toString(),
+    rating: 4,
+    text: 'Quiet rooms.',
+    reply: null,
+    createdAt: '2027-06-21T08:30:00.000Z',
+    updatedAt: '2027-06-21T08:30:00.000Z',
+  };
   const refund = {
     id: 'refund-1',
     status: RefundStatus.Pending,
@@ -110,6 +120,7 @@ describe('toHotelReservationDetails (HTL-20)', () => {
       'Nile Hotel',
       refund,
       '2027-06-10',
+      review,
     );
 
     expect(details).toEqual({
@@ -149,6 +160,7 @@ describe('toHotelReservationDetails (HTL-20)', () => {
         { daysBefore: 2, refundPercent: 50 },
       ],
       refund,
+      review,
       createdAt: '2027-06-01T10:00:00.000Z',
     });
   });
@@ -162,11 +174,13 @@ describe('toHotelReservationDetails (HTL-20)', () => {
       'Nile Hotel',
       null,
       '2027-06-10',
+      null,
     );
 
     expect(details.group).toBeNull();
     expect(details.reference).toBeNull();
     expect(details.refund).toBeNull();
+    expect(details.review).toBeNull();
     const text = JSON.stringify(details);
     expect(text).not.toContain('holdExpiresAt');
     expect(text).not.toContain('policyAcceptedAt');

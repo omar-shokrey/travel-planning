@@ -5,6 +5,7 @@ import type {
   HotelReservationListItemDto,
   ReservationGuestsDto,
 } from '../dto/hotel-reservation-response.dto';
+import type { ReviewResponseDto } from '../dto/review-response.dto';
 import type { ReservationGroup } from '../enums/reservation-group.enum';
 import { groupOf } from '../hotel-reservation-groups';
 import type { HotelBookingSource } from './hotel-booking.mapper';
@@ -65,6 +66,7 @@ export function toHotelReservationDetails(
   hotelName: string | undefined,
   refund: RefundSummaryDto | null,
   today: string,
+  review: ReviewResponseDto | null,
 ): HotelReservationDetailsDto {
   return {
     id: booking._id.toString(),
@@ -98,6 +100,7 @@ export function toHotelReservationDetails(
       currency: refund.currency,
       refundPercent: refund.refundPercent,
     },
+    review,
     createdAt: booking.createdAt.toISOString(),
   };
 }

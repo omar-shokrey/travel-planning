@@ -4,6 +4,7 @@ import { RefundSummaryDto } from '../../payments/refunds/dto/refund-response.dto
 import { HotelBookingStatus } from '../enums/hotel-booking-status.enum';
 import { ReservationGroup } from '../enums/reservation-group.enum';
 import { BookedRoomResponseDto } from './hotel-booking-response.dto';
+import { ReviewResponseDto } from './review-response.dto';
 
 /** The hotel of a reservation (HTL-20). */
 export class ReservationHotelDto {
@@ -172,6 +173,14 @@ export class HotelReservationDetailsDto {
       'The refund of this reservation and its status (PAY-03), or `null` when there is none',
   })
   refund: RefundSummaryDto | null;
+
+  @ApiProperty({
+    type: ReviewResponseDto,
+    nullable: true,
+    description:
+      'HTL-23: the review of this stay, the one `PATCH` and `DELETE /api/reviews/{id}` change, or `null` when there is none (a stay that is not completed yet never has one). The author always sees it, whatever an admin did to it (GEN-10); the moderation flag is never returned.',
+  })
+  review: ReviewResponseDto | null;
 
   @ApiProperty({ example: '2027-06-01T10:00:00.000Z' })
   createdAt: string;

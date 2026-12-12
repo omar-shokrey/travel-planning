@@ -412,6 +412,149 @@ describe('Hotel ratings and reviews (e2e, HTL-23)', () => {
     }
   });
 
+  describe('the review in the reservation details (HTL-23)', () => {
+    /** The details as `who` (the owner by default), or as a guest with `null`. */
+    const details = (bookingId: string, who: string | null = 'user') =>
+      as(http().get(`/api/hotel-bookings/${bookingId}`), who ?? undefined);
+
+    it('shows review null for a completed stay with no review, and for a stay that is not completed', async () => {
+      const completed = await insert(
+        'details-none',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const confirmed = ids.get('confirmed') ?? '';
+
+      for (const id of [completed, confirmed]) {
+        const response = await details(id);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('review', null);
+      }
+    });
+
+    it('shows my review with its id after a reload, and follows an edit, a reply and a delete', async () => {
+      const bookingId = await insert(
+        'details-flow',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const created = await reviewed(bookingId, { rating: 4, text: 'Quiet.' });
+
+      // The same fields as the answer of POST, the id included.
+      const shown = await details(bookingId);
+      expect(shown.status).toBe(200);
+      expect(shown.body.review).toEqual(created);
+      expect(shown.body.review.id).toBe(created.id);
+
+      // The id is the one PATCH and DELETE /api/reviews/:id take.
+      const edited = await edit(shown.body.review.id as string, {
+        rating: 2,
+        text: '',
+      });
+      expect(edited.status).toBe(200);
+      const afterEdit = await details(bookingId);
+      expect(afterEdit.body.review).toEqual(edited.body);
+      expect(afterEdit.body.review).toMatchObject({ rating: 2, text: null });
+
+      // The hotel's reply (HTL-26) shows too, without the moderator's id.
+      const reply = await as(
+        http().post(`/api/reviews/${created.id}/reply`),
+        'moderator',
+      ).send({ text: 'Thank you for staying.' });
+      expect(reply.status).toBe(201);
+      const afterReply = await details(bookingId);
+      expect(afterReply.body.review.reply).toEqual({
+        text: 'Thank you for staying.',
+        repliedAt: expect.stringMatching(/Z$/),
+      });
+      expect(JSON.stringify(afterReply.body)).not.toContain(
+        ids.get('moderator') ?? '',
+      );
+
+      expect((await remove(created.id)).status).toBe(204);
+      reviewIds.delete(created.id);
+      const afterDelete = await details(bookingId);
+      expect(afterDelete.status).toBe(200);
+      expect(afterDelete.body.review).toBeNull();
+    });
+
+    it('still shows a review an admin hid, so its author can edit or delete it (GEN-10), and never the moderation flag', async () => {
+      const bookingId = await insert(
+        'details-hidden',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const created = await reviewed(bookingId, { rating: 1 });
+      await reviews
+        .updateOne({ _id: created.id }, { $set: { moderation: 'hidden' } })
+        .exec();
+
+      const response = await details(bookingId);
+
+      expect(response.status).toBe(200);
+      expect(response.body.review.id).toBe(created.id);
+      expect(JSON.stringify(response.body)).not.toContain('moderation');
+      expect((await edit(created.id, { rating: 2 })).status).toBe(200);
+    });
+
+    it("never shows another user's review, and keeps the owner-only answers", async () => {
+      const bookingId = await insert(
+        'details-private',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const created = await reviewed(bookingId, { rating: 5, text: 'Mine.' });
+
+      const foreign = await details(bookingId, 'other');
+      const absent = await details(new Types.ObjectId().toString(), 'other');
+
+      expect(foreign.status).toBe(404);
+      expect(foreign.body.message).toBe(BOOKING_NOT_FOUND_MESSAGE);
+      expect(foreign.body.message).toBe(absent.body.message);
+      expect(JSON.stringify(foreign.body)).not.toContain(created.id);
+      expect((await details(bookingId, 'admin')).status).toBe(403);
+      expect((await details(bookingId, 'moderator')).status).toBe(403);
+      expect((await details(bookingId, null)).status).toBe(401);
+    });
+
+    it('shows each stay its own review', async () => {
+      const first = await insert(
+        'details-a',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const second = await insert(
+        'details-b',
+        ids.get('user') ?? '',
+        HotelBookingStatus.Completed,
+      );
+      const created = await reviewed(first, { rating: 3 });
+
+      expect((await details(first)).body.review.id).toBe(created.id);
+      expect((await details(second)).body.review).toBeNull();
+    });
+
+    it('documents the review in the details schema of Swagger', async () => {
+      const response = await http().get('/api/docs-json').expect(200);
+      const schema = response.body.components.schemas
+        .HotelReservationDetailsDto as {
+        required: string[];
+        properties: Record<string, { nullable?: boolean; allOf?: unknown[] }>;
+      };
+
+      expect(Object.keys(schema.properties)).toContain('review');
+      expect(schema.required).toContain('review');
+      expect(JSON.stringify(schema.properties.review)).toContain(
+        '#/components/schemas/ReviewResponseDto',
+      );
+      expect(schema.properties.review.nullable).toBe(true);
+      expect(
+        response.body.components.schemas.ReviewResponseDto.properties,
+      ).toHaveProperty('id');
+    });
+  });
+
   it('is documented in Swagger', async () => {
     const response = await http().get('/api/docs-json').expect(200);
     const paths = response.body.paths as Record<
