@@ -4,7 +4,7 @@ import { LinkButton } from '@/components/ui/link-button';
 import { toApiError } from '@/lib/api/api-error';
 import { apiServer } from '@/lib/api/server';
 import type { Schemas } from '@/lib/api/types';
-import { requireUser } from '@/lib/auth/server';
+import { requireRole } from '@/lib/auth/server';
 import { PostEditor } from '../../_components/post-editor';
 
 export const metadata: Metadata = { title: 'Edit post' };
@@ -21,7 +21,7 @@ export default async function EditPostPage({
   params,
 }: PageProps<'/blog/[id]/edit'>) {
   const { id } = await params;
-  const user = await requireUser(`/blog/${id}/edit`);
+  const user = await requireRole('user', `/blog/${id}/edit`);
 
   const api = await apiServer();
   let post: Post | null = null;

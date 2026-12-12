@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/link-button';
@@ -8,8 +9,9 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { TableShell } from '@/components/ui/table-shell';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
-import { requireUser } from '@/lib/auth/server';
+import { requireRole } from '@/lib/auth/server';
 import { formatDate } from '@/lib/format-date';
+import { pageBeforeEmpty } from '@/lib/page-before-empty';
 import { DeletePost } from './_components/delete-post';
 import { PublishDraft } from './_components/publish-draft';
 
@@ -25,7 +27,7 @@ function one(value: string | string[] | undefined): string | undefined {
 export default async function MyPostsPage({
   searchParams,
 }: PageProps<'/blog/mine'>) {
-  await requireUser('/blog/mine');
+  await requireRole('user', '/blog/mine');
   const pageNumber = Number(one((await searchParams).page));
   const page =
     Number.isInteger(pageNumber) && pageNumber > 1 ? pageNumber : undefined;
@@ -34,6 +36,15 @@ export default async function MyPostsPage({
   const { data } = await api.get<Paginated<MyPost>>('/posts/mine', {
     params: { page },
   });
+
+  const hrefFor = (target: number) =>
+    target === 1 ? '/blog/mine' : `/blog/mine?page=${target}`;
+
+  // Deleting the last post of a later page empties it: show the page before.
+  if (data.items.length === 0 && page) {
+    const target = pageBeforeEmpty(page, data.meta.totalPages);
+    if (target) redirect(hrefFor(target));
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-gutter py-8">
@@ -137,9 +148,7 @@ export default async function MyPostsPage({
       <Pagination
         page={data.meta.page}
         totalPages={data.meta.totalPages}
-        hrefFor={(target) =>
-          target === 1 ? '/blog/mine' : `/blog/mine?page=${target}`
-        }
+        hrefFor={hrefFor}
       />
     </div>
   );
