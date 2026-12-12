@@ -22,8 +22,13 @@ test('a flight opens its details page (FLT-17)', () => {
   });
 });
 
-test('a hotel has no page yet, so no link', () => {
-  assert.equal(notificationLink('hotel', ID), null);
+test('a hotel opens its page', () => {
+  assert.deepEqual(notificationLink('hotel', ID), {
+    href: `/hotels/${ID}`,
+    label: 'See the hotel',
+  });
+  assert.equal(notificationLink('hotel', 'a/b')?.href, '/hotels/a%2Fb');
+  assert.equal(notificationLink('hotel', null), null);
 });
 
 test('a notification about nothing has no link', () => {

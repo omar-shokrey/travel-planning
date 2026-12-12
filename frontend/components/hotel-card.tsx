@@ -1,9 +1,11 @@
 import { Star } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Price } from '@/components/ui/price';
 import type { Schemas } from '@/lib/api/types';
 import { imageUrl } from '@/lib/api-url';
+import { cn } from '@/lib/cn';
 
 type Hotel = Schemas['HotelSearchResultResponseDto'];
 
@@ -14,14 +16,21 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /**
- * One hotel of a search (HTL-11). The details page does not exist yet, so the
- * card opens nothing; the price is the cheapest free room per night.
+ * One hotel of a search (HTL-11); the price is the cheapest free room per
+ * night. With `href` the whole card opens the hotel page (HTL-02): the name is
+ * the one link, stretched over the card, so it is read once. Without `href`
+ * the card opens nothing.
  */
-export function HotelCard({ hotel }: { hotel: Hotel }) {
+export function HotelCard({ hotel, href }: { hotel: Hotel; href?: string }) {
   const photo = hotel.photos[0];
 
   return (
-    <Card className="flex h-full flex-col gap-4">
+    <Card
+      className={cn(
+        'flex h-full flex-col gap-4',
+        href && 'relative transition-[box-shadow] hover:shadow-2',
+      )}
+    >
       {/* Out to the card's edges: the card keeps its own padding. */}
       <div className="relative -mx-6 -mt-6 aspect-[4/3] overflow-hidden rounded-t-card bg-photo-3">
         {photo && (
@@ -37,7 +46,18 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
       </div>
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-card-title">{hotel.name}</h3>
+          <h3 className="text-card-title">
+            {href ? (
+              <Link
+                href={href}
+                className="after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-text focus-visible:after:outline-solid"
+              >
+                {hotel.name}
+              </Link>
+            ) : (
+              hotel.name
+            )}
+          </h3>
           <p className="text-small text-text-2">
             {hotel.starClass}-star hotel · {hotel.addressLine}
           </p>

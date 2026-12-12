@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FlightCard } from '@/components/flight-card';
 import { HotelCard } from '@/components/hotel-card';
+import { hotelDetailsHref } from '@/lib/hotel-details';
 import { Button } from '@/components/ui/button';
 import { Radio, RadioGroup } from '@/components/ui/choice';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -197,7 +198,15 @@ export function HotelSearch({
             <ul className="grid gap-4 md:grid-cols-2">
               {results.items.map((hotel) => (
                 <li key={hotel.id}>
-                  <HotelCard hotel={hotel} />
+                  <HotelCard
+                    hotel={hotel}
+                    href={hotelDetailsHref(hotel.id, {
+                      checkIn: hotel.checkIn,
+                      checkOut: hotel.checkOut,
+                      guests: query?.guests ?? '',
+                      rooms: query?.rooms ?? '',
+                    })}
+                  />
                 </li>
               ))}
             </ul>
