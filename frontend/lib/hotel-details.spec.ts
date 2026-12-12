@@ -106,3 +106,15 @@ test('the cancellation tiers in words, before check-in', () => {
     'Cancel any time before check-in: 20% refund.',
   ]);
 });
+
+test('a search card keeps one guest and one room in the hotel address', () => {
+  assert.equal(
+    hotelDetailsHref('h1', {
+      checkIn: '2027-03-01',
+      checkOut: '2027-03-04',
+      guests: '1',
+      rooms: '1',
+    }),
+    '/hotels/h1?checkIn=2027-03-01&checkOut=2027-03-04&guests=1&rooms=1',
+  );
+});
