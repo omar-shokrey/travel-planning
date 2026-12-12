@@ -30,10 +30,21 @@ const ROLES: {
   { value: 'airline_moderator', label: 'Airline moderator', type: 'airline' },
 ];
 
-/** ACC-13. The provider list follows the role: hotels or airlines. */
-export function ModeratorForm({ providers }: { providers: ProviderOption[] }) {
+/**
+ * ACC-13. The provider list follows the role: hotels or airlines. `preset`
+ * starts the form on one provider, such as an airline just created.
+ */
+export function ModeratorForm({
+  providers,
+  preset,
+}: {
+  providers: ProviderOption[];
+  preset?: { type: ProviderOption['type']; providerId: string } | null;
+}) {
   const router = useRouter();
-  const [role, setRole] = useState<ModeratorRole>('hotel_moderator');
+  const [role, setRole] = useState<ModeratorRole>(
+    ROLES.find(({ type }) => type === preset?.type)?.value ?? 'hotel_moderator',
+  );
   const [created, setCreated] = useState<string>();
   // A new key empties the form after a moderator is created.
   const [formKey, setFormKey] = useState(0);
@@ -115,7 +126,9 @@ export function ModeratorForm({ providers }: { providers: ProviderOption[] }) {
             <Select
               {...control}
               name="providerId"
-              defaultValue=""
+              defaultValue={
+                preset?.type === type && formKey === 0 ? preset.providerId : ''
+              }
               disabled={choices.length === 0}
             >
               <option value="" disabled>
