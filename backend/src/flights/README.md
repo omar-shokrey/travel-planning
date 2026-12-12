@@ -12,6 +12,7 @@ Owns airline profile persistence for FLT-01: the `airlines` collection, `Airline
 | `PATCH /api/airlines/:id`                   | FLT-01                 | Airline moderator for that airline         |
 | `PUT /api/airlines/:id/cancellation-policy` | FLT-09                 | Airline moderator for that airline         |
 | `PUT /api/airlines/:id/baggage-policy`      | FLT-04, FLT-08         | Airline moderator for that airline         |
+| `GET /api/airlines/:id/flights`             | FLT-05, FLT-06         | Airline moderator for that airline         |
 | `POST /api/flights`                         | FLT-03, FLT-02         | Airline moderator with an assigned airline |
 | `GET /api/flights/search`                   | FLT-11, FLT-12, FLT-15 | Anyone (guest)                             |
 | `GET /api/flights/:id`                      | FLT-17                 | Anyone (guest)                             |
@@ -276,6 +277,17 @@ FLT-29: an airline moderator views, per flight, its bookings (reference, passeng
 - **Why the flights module reads bookings.** The module table gives this module the passenger list and CSV export, and the booking module imports this one (seat holds, flight responses), so this module cannot import the booking service. It registers the `FlightBooking` model **read only** and never writes a booking, like the booking module reads the `Flight` model.
 - **Not paginated.** A flight's bookings are bounded by its seats, and the export needs all of them anyway. One query with the `segments.flightId` index, sorted by reference.
 - **Tests:** `flight-passengers.service.spec.ts` (the exact query, the order, the paid statuses only, the passenger count, 404, 403 for another airline and for no airline, with no booking read), `flight-passengers-csv.spec.ts` (quoting, formula prefixes, BOM and CRLF), `mappers/flight-booking-of-flight.mapper.spec.ts` (the segment of this flight, no personal document), `flight-passengers.controller.spec.ts`, `flights.module.spec.ts` and `test/flight-passengers.e2e-spec.ts`.
+
+## Flights of an airline (FLT-05, FLT-06)
+
+`GET /api/airlines/:id/flights?status=&page=&limit=` lists the flights of one airline, in every status, for its moderator, who then edits or cancels them by id (200, a page of `FlightResponseDto`). `AirlineFlightsService` and `AirlineFlightsController`.
+
+- **Who.** `@Roles(Role.AirlineModerator)`, then `findAssignedAirlineOrThrow` (403 with no airline), then the id in the path must be that airline: 403 "You can only list the flights of your own airline". An id that no airline has gets the same 403, not 404, so the route never tells which airlines exist. Administrators are refused: the list is for the moderator only.
+- **`departed` is a computed filter (FLT-30).** `airlineFlightsFilter(airlineId, status, now)` is a pure function. `departed` is never written by a timer, so it matches a stored `departed` flight or a flight stored as `scheduled` whose `departureAt <= now`; `scheduled` is `scheduledFlightFilter(now)`; `cancelled` is the stored status. A flight is listed under exactly the status its item shows (`effectiveStatus`, the same `now`).
+- **The order: upcoming first, soonest first, then past, latest first.** With one ascending order, page 1 would show the oldest departed flights. MongoDB cannot sort two ways in one `find`, so the service counts the two groups (`departureAt > now` and `<= now`), then reads this page's part of each. `_id` breaks ties, so pages never repeat or skip a flight. Flights that change or depart between two page requests can move, as in any paginated list.
+- **The index (`airlineId`, `departureAt`, `_id`)** gives both orders without a sort in memory, and limits every query to the airline's flights. The status is not in it: a filter by status still reads that airline's flights to check it, which is a small number per airline.
+- **One time-zone query per page** (`FlightResponsesService.toResponses`), never one per flight.
+- **Tests:** `dto/list-airline-flights-query.dto.spec.ts`, `airline-flights-filter.spec.ts` (each status, and its agreement with `effectiveStatus` at the departure instant), `airline-flights.service.spec.ts` (both 403s with no flight read, the filters and orders, the page where the two groups meet), `airline-flights.controller.spec.ts`, `models/flight.schema.spec.ts` (the index) and `test/airline-flights-list.e2e-spec.ts`.
 
 ## Cancel a flight (FLT-06)
 
