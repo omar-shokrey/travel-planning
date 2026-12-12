@@ -1,7 +1,7 @@
 import Form from 'next/form';
+import { FilterInput } from '@/components/filter-input';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { LinkButton } from '@/components/ui/link-button';
 import { Select } from '@/components/ui/select';
 import {
@@ -15,6 +15,7 @@ import {
 /**
  * ACC-15. A GET form: the filters go into the address, so they survive a
  * reload and can be shared. The page leaves the empty ones out of the API call.
+ * The `key` of a select makes it follow the address after "Clear filters".
  */
 export function ProviderFilters({
   filters,
@@ -38,18 +39,23 @@ export function ProviderFilters({
         className="md:col-span-3 lg:col-span-1"
       >
         {(control) => (
-          <Input
+          <FilterInput
             {...control}
             name="search"
             type="search"
             maxLength={PROVIDER_SEARCH_MAX_LENGTH}
-            defaultValue={filters.search}
+            value={filters.search}
           />
         )}
       </Field>
       <Field label="Type" optional error={errors.type}>
         {(control) => (
-          <Select {...control} name="type" defaultValue={filters.type}>
+          <Select
+            key={filters.type}
+            {...control}
+            name="type"
+            defaultValue={filters.type}
+          >
             <option value="">Airlines and hotels</option>
             {PROVIDER_TYPES.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -61,7 +67,12 @@ export function ProviderFilters({
       </Field>
       <Field label="Status" optional error={errors.active}>
         {(control) => (
-          <Select {...control} name="active" defaultValue={filters.active}>
+          <Select
+            key={filters.active}
+            {...control}
+            name="active"
+            defaultValue={filters.active}
+          >
             <option value="">Any status</option>
             {PROVIDER_STATUSES.map(({ value, label }) => (
               <option key={value} value={value}>
