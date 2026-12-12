@@ -1,7 +1,9 @@
 import { Card } from '@/components/ui/card';
+import { LinkButton } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { Schemas } from '@/lib/api/types';
+import { flightBookingPageHref } from '@/lib/booking-details';
 import { cabinLabel } from '@/lib/cabin-class';
 import { formatLocalDateTime } from '@/lib/format-date';
 import { Fact } from './fact';
@@ -62,6 +64,14 @@ export function FlightBookingCard({ booking }: { booking: Booking }) {
           <Price amount={booking.total} currency={booking.currency} />
         </Fact>
       </dl>
+      <LinkButton
+        href={flightBookingPageHref(booking.id)}
+        variant="secondary"
+        className="self-start"
+      >
+        See details
+        <span className="sr-only"> of booking {booking.reference}</span>
+      </LinkButton>
     </Card>
   );
 }

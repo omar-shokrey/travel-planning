@@ -4,14 +4,14 @@ import { notificationLink } from './notification-link.ts';
 
 const ID = '6741a2b3c4d5e6f708192a3b';
 
-test('a booking opens its list on the trips page', () => {
+test('a booking opens its details page', () => {
   assert.deepEqual(notificationLink('flight_booking', ID), {
-    href: '/trips#flights',
-    label: 'See your flight bookings',
+    href: `/trips/flights/${ID}`,
+    label: 'See your flight booking',
   });
   assert.deepEqual(notificationLink('hotel_booking', ID), {
-    href: '/trips#hotels',
-    label: 'See your hotel bookings',
+    href: `/trips/hotels/${ID}`,
+    label: 'See your hotel stay',
   });
 });
 

@@ -1,7 +1,9 @@
 import { Card } from '@/components/ui/card';
+import { LinkButton } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { Schemas } from '@/lib/api/types';
+import { hotelBookingPageHref } from '@/lib/booking-details';
 import { formatDate } from '@/lib/format-date';
 import { Fact } from './fact';
 
@@ -56,6 +58,14 @@ export function HotelReservationCard({
           <Price amount={reservation.total} currency={reservation.currency} />
         </Fact>
       </dl>
+      <LinkButton
+        href={hotelBookingPageHref(reservation.id)}
+        variant="secondary"
+        className="self-start"
+      >
+        See details
+        <span className="sr-only"> of stay {reservation.reference}</span>
+      </LinkButton>
     </Card>
   );
 }

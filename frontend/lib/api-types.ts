@@ -6756,6 +6756,36 @@ export interface components {
             /** @example upcoming */
             group: components["schemas"]["ReservationGroup"];
         };
+        ReviewReplyResponseDto: {
+            /** @example Thank you for staying with us. We hope to welcome you again. */
+            text: string;
+            /**
+             * @description When the hotel replied (UTC)
+             * @example 2027-06-22T09:15:00.000Z
+             */
+            repliedAt: string;
+        };
+        ReviewResponseDto: {
+            /** @example 6740f1c2a4b5c6d7e8f90abc */
+            id: string;
+            /** @example 6740f1c2a4b5c6d7e8f90123 */
+            hotelId: string;
+            /** @example 6740f1c2a4b5c6d7e8f90456 */
+            bookingId: string;
+            /** @example 4 */
+            rating: number;
+            /** @example Quiet rooms and a friendly reception. */
+            text: string | null;
+            /** @description The hotel moderator's reply (HTL-26); `null` until there is one */
+            reply: components["schemas"]["ReviewReplyResponseDto"] | null;
+            /** @example 2027-06-20T10:00:00.000Z */
+            createdAt: string;
+            /**
+             * @description The author's last change; a reply does not change it (UTC)
+             * @example 2027-06-21T08:30:00.000Z
+             */
+            updatedAt: string;
+        };
         HotelReservationDetailsDto: {
             /** @example 6740f1c2a4b5c6d7e8f90456 */
             id: string;
@@ -6801,6 +6831,8 @@ export interface components {
             cancellationTiers: components["schemas"]["CancellationTierResponseDto"][];
             /** @description The refund of this reservation and its status (PAY-03), or `null` when there is none */
             refund: components["schemas"]["RefundSummaryDto"] | null;
+            /** @description HTL-23: the review of this stay, the one `PATCH` and `DELETE /api/reviews/{id}` change, or `null` when there is none (a stay that is not completed yet never has one). The author always sees it, whatever an admin did to it (GEN-10); the moderation flag is never returned. */
+            review: components["schemas"]["ReviewResponseDto"] | null;
             /** @example 2027-06-01T10:00:00.000Z */
             createdAt: string;
         };
@@ -6815,36 +6847,6 @@ export interface components {
              * @example Quiet rooms and a friendly reception.
              */
             text?: string;
-        };
-        ReviewReplyResponseDto: {
-            /** @example Thank you for staying with us. We hope to welcome you again. */
-            text: string;
-            /**
-             * @description When the hotel replied (UTC)
-             * @example 2027-06-22T09:15:00.000Z
-             */
-            repliedAt: string;
-        };
-        ReviewResponseDto: {
-            /** @example 6740f1c2a4b5c6d7e8f90abc */
-            id: string;
-            /** @example 6740f1c2a4b5c6d7e8f90123 */
-            hotelId: string;
-            /** @example 6740f1c2a4b5c6d7e8f90456 */
-            bookingId: string;
-            /** @example 4 */
-            rating: number;
-            /** @example Quiet rooms and a friendly reception. */
-            text: string | null;
-            /** @description The hotel moderator's reply (HTL-26); `null` until there is one */
-            reply: components["schemas"]["ReviewReplyResponseDto"] | null;
-            /** @example 2027-06-20T10:00:00.000Z */
-            createdAt: string;
-            /**
-             * @description The author's last change; a reply does not change it (UTC)
-             * @example 2027-06-21T08:30:00.000Z
-             */
-            updatedAt: string;
         };
         UpdateReviewDto: {
             /**
