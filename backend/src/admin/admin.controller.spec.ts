@@ -8,11 +8,13 @@ import { PROVIDER_TYPE_MESSAGE } from './admin.constants';
 import { AdminController, PROVIDER_TYPE_PIPE } from './admin.controller';
 import type { AdminAnalyticsService } from './admin-analytics.service';
 import type { AdminBookingsService } from './admin-bookings.service';
+import type { AdminProvidersService } from './admin-providers.service';
 import type { AdminService } from './admin.service';
 import { ListAdminBookingsQueryDto } from './dto/list-admin-bookings-query.dto';
 import { ProviderAnalyticsQueryDto } from './dto/provider-analytics-query.dto';
 import { ListAccountsQueryDto } from './dto/list-accounts-query.dto';
 import { ListAuditLogsQueryDto } from './dto/list-audit-logs-query.dto';
+import { ListProvidersQueryDto } from './dto/list-providers-query.dto';
 
 describe('AdminController', () => {
   const adminId = '6740f1c2a4b5c6d7e8f90001';
@@ -56,15 +58,19 @@ describe('AdminController', () => {
     const adminAnalyticsService = {
       providers: jest.fn().mockResolvedValue(analytics),
     };
+    // ACC-15: the list of all airlines and hotels.
+    const adminProvidersService = { list: jest.fn().mockResolvedValue(page) };
     const controller = new AdminController(
       adminService as unknown as AdminService,
       adminBookingsService as unknown as AdminBookingsService,
       adminAnalyticsService as unknown as AdminAnalyticsService,
+      adminProvidersService as unknown as AdminProvidersService,
     );
     return {
       adminService,
       adminBookingsService,
       adminAnalyticsService,
+      adminProvidersService,
       controller,
     };
   }
@@ -161,6 +167,16 @@ describe('AdminController', () => {
         expect(adminService[action]).toHaveBeenCalledWith(account.id, adminId);
       },
     );
+  });
+
+  describe('listProviders (ACC-15)', () => {
+    it('gives the providers service the query and returns its page', async () => {
+      const { adminProvidersService, controller } = setup();
+      const query = new ListProvidersQueryDto();
+
+      expect(await controller.listProviders(query)).toBe(page);
+      expect(adminProvidersService.list).toHaveBeenCalledWith(query);
+    });
   });
 
   describe('deactivate and reactivate providers (ACC-15)', () => {

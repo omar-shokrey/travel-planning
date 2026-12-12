@@ -61,6 +61,15 @@ export const ACCOUNT_STATUS_CHANGED_MESSAGE =
 /** ACC-15: `:type` of the provider routes is not `hotel` or `airline`. */
 export const PROVIDER_TYPE_MESSAGE = 'type must be one of: hotel, airline';
 
+/**
+ * The longest search text of the provider list (ACC-15): the longest name an
+ * airline or a hotel can have. An airline code is shorter.
+ */
+export const PROVIDER_SEARCH_MAX_LENGTH = 100;
+
+/** ACC-15: `active` of the provider list is not `true` or `false`. */
+export const PROVIDER_ACTIVE_MESSAGE = 'active must be true or false';
+
 /** ACC-15: deactivating a hotel or airline that is already deactivated. */
 export const PROVIDER_ALREADY_DEACTIVATED_MESSAGE =
   'The provider is already deactivated';

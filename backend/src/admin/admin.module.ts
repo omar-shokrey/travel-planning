@@ -33,6 +33,7 @@ import { AdminModerationController } from './admin-moderation.controller';
 import { AdminModerationService } from './admin-moderation.service';
 import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminBookingsService } from './admin-bookings.service';
+import { AdminProvidersService } from './admin-providers.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 
@@ -55,6 +56,8 @@ import { AdminService } from './admin.service';
     // BON-01: the provider analytics also read, read only, the flight changes
     // (FLT-27), payments and refunds in the same aggregations
     // (AdminAnalyticsService). RefundsModule registers Payment the same way.
+    // ACC-15: the admin list of all providers reads airlines and hotels, read
+    // only, in one aggregation (AdminProvidersService).
     MongooseModule.forFeature([
       { name: FlightBooking.name, schema: FlightBookingSchema },
       { name: HotelBooking.name, schema: HotelBookingSchema },
@@ -89,6 +92,7 @@ import { AdminService } from './admin.service';
     AdminModerationService,
     AdminBookingsService,
     AdminAnalyticsService,
+    AdminProvidersService,
   ],
 })
 export class AdminModule {}
