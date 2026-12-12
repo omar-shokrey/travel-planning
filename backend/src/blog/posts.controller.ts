@@ -102,6 +102,34 @@ export class PostsController {
     return this.posts.listMine(userId, query);
   }
 
+  // `mine/:id` has two segments, so `GET /posts/:id` (BLG-02) never matches it.
+  @Get('mine/:id')
+  @Roles(Role.User)
+  @ApiOperation({
+    summary: 'Read one of my posts, in any status (BLG-04)',
+    description:
+      'Registered users only. One of your own posts with its body, whatever its status: a draft, a published post, or a post an admin hid (GEN-10), for example to open it in the editor. It is the same answer as `PATCH /api/posts/{id}`. `GET /api/posts/{id}` still answers only for published posts that are not hidden. Another user’s post answers 403, as on every route that changes a post.',
+  })
+  @ApiOkResponse({
+    description: 'The post, with its body',
+    type: PostResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'The post id is malformed.' })
+  @ApiUnauthorizedResponse({
+    description: 'Not logged in, or the access token is invalid or expired',
+  })
+  @ApiForbiddenResponse({
+    description:
+      'The caller is not a registered user (moderators and admins have no posts), the account is suspended, or the post belongs to another user.',
+  })
+  @ApiNotFoundResponse({ description: 'The requested post does not exist.' })
+  findMine(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @CurrentUser('id') userId: string,
+  ): Promise<PostResponseDto> {
+    return this.posts.findMine(id, userId);
+  }
+
   @Patch(':id')
   @Roles(Role.User)
   @ApiOperation({

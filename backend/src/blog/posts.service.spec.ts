@@ -577,6 +577,105 @@ describe('PostsService', () => {
     });
   });
 
+  describe('findMine (BLG-04)', () => {
+    const userId = '507f1f77bcf86cd799439011';
+    const postId = '6740f1c2a4b5c6d7e8f90abc';
+
+    const stored = (overrides: Record<string, unknown> = {}) => ({
+      _id: { toString: () => postId },
+      authorId: { toString: () => userId },
+      title: 'My trip',
+      body: 'The whole text of the post',
+      status: PostStatus.Draft,
+      publishedAt: undefined,
+      tags: ['cairo'],
+      images: [],
+      createdAt: new Date('2026-11-15T10:00:00.000Z'),
+      updatedAt: new Date('2026-11-16T10:00:00.000Z'),
+      ...overrides,
+    });
+
+    it('returns the caller’s draft with its body, read by id', async () => {
+      const posts = { findById: jest.fn().mockResolvedValue(stored()) };
+
+      const result = await createService(posts).findMine(postId, userId);
+
+      expect(posts.findById).toHaveBeenCalledWith(postId);
+      expect(result).toEqual({
+        id: postId,
+        authorId: userId,
+        title: 'My trip',
+        body: 'The whole text of the post',
+        status: PostStatus.Draft,
+        publishedAt: undefined,
+        tags: ['cairo'],
+        images: [],
+        itineraryId: null,
+        createdAt: '2026-11-15T10:00:00.000Z',
+        updatedAt: '2026-11-16T10:00:00.000Z',
+      });
+    });
+
+    it('returns a published post with its publication date', async () => {
+      const posts = {
+        findById: jest.fn().mockResolvedValue(
+          stored({
+            status: PostStatus.Published,
+            publishedAt: new Date('2026-11-16T09:00:00.000Z'),
+          }),
+        ),
+      };
+
+      await expect(
+        createService(posts).findMine(postId, userId),
+      ).resolves.toMatchObject({
+        status: PostStatus.Published,
+        publishedAt: '2026-11-16T09:00:00.000Z',
+      });
+    });
+
+    it('returns a post an admin hid: its author still reads it (GEN-10)', async () => {
+      const posts = {
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            stored({ status: PostStatus.Published, moderation: 'hidden' }),
+          ),
+      };
+
+      await expect(
+        createService(posts).findMine(postId, userId),
+      ).resolves.toMatchObject({
+        id: postId,
+        body: 'The whole text of the post',
+      });
+    });
+
+    it('answers 404 "Post not found" for a post that does not exist', async () => {
+      const posts = { findById: jest.fn().mockResolvedValue(null) };
+
+      await expect(
+        createService(posts).findMine(postId, userId),
+      ).rejects.toThrow(new NotFoundException('Post not found'));
+    });
+
+    it('answers 403 for another user’s post, and never returns its body', async () => {
+      const posts = {
+        findById: jest.fn().mockResolvedValue(
+          stored({
+            authorId: { toString: () => '507f191e810c19729de860ea' },
+          }),
+        ),
+      };
+
+      await expect(
+        createService(posts).findMine(postId, userId),
+      ).rejects.toThrow(
+        new ForbiddenException('You can only change your own posts'),
+      );
+    });
+  });
+
   describe('update (BLG-04)', () => {
     const userId = '507f1f77bcf86cd799439011';
     const postId = '6740f1c2a4b5c6d7e8f90abc';
