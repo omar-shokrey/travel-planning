@@ -87,8 +87,19 @@ export function HotelSearch({
     setResults(data);
   }
 
+  /** A new search: if it fails, the old results must not look like its answer. */
+  async function search(next: Query) {
+    setPageError(null);
+    try {
+      await load(next);
+    } catch (failure) {
+      setResults(null);
+      throw failure;
+    }
+  }
+
   const { onSubmit, pending, error, fieldErrors } = useApiForm((data) =>
-    load(queryOf(data, ['firstDayNumber', 'guests', 'rooms'])),
+    search(queryOf(data, ['firstDayNumber', 'guests', 'rooms'])),
   );
 
   async function goTo(page: number) {
@@ -191,7 +202,7 @@ export function HotelSearch({
             </ul>
             <Pager
               meta={results.meta}
-              pending={paging}
+              pending={paging || pending}
               onPage={(page) => void goTo(page)}
             />
           </>
@@ -206,7 +217,10 @@ function FlightList({ title, page }: { title: string; page: FlightPage }) {
       <h3 className="text-card-title">{title}</h3>
       {page.items.length === 0 ? (
         <p className="text-text-2">
-          No flight has enough free seats on this date.
+          {/* Both lists share one pager, so the shorter one runs out first. */}
+          {page.meta.total === 0
+            ? 'No flight has enough free seats on this date.'
+            : 'No more flights on this page.'}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -249,6 +263,17 @@ export function FlightSearch({
     setResults(data);
   }
 
+  /** A new search: if it fails, the old results must not look like its answer. */
+  async function search(next: Query) {
+    setPageError(null);
+    try {
+      await load(next);
+    } catch (failure) {
+      setResults(null);
+      throw failure;
+    }
+  }
+
   const { onSubmit, pending, error, fieldErrors } = useApiForm((data) => {
     const next = queryOf(data, [
       'originAirport',
@@ -259,7 +284,7 @@ export function FlightSearch({
       'cabin',
     ]);
     if (next.tripType === 'one_way') delete next.returnDate;
-    return load(next);
+    return search(next);
   });
 
   async function goTo(page: number) {
@@ -275,7 +300,7 @@ export function FlightSearch({
     }
   }
 
-  const search = results?.search;
+  const searched = results?.search;
   const meta = results
     ? {
         ...results.outbound.meta,
@@ -398,26 +423,26 @@ export function FlightSearch({
       {error && <Notice tone="danger">{error}</Notice>}
       {pageError && <Notice tone="danger">{pageError}</Notice>}
 
-      {results && search && (
+      {results && searched && (
         <>
           <p className="text-small text-text-2">
-            {search.originAirport} to {cityName(search.cityId)} (
-            {search.destinationAirports.join(', ')})
+            {searched.originAirport} to {cityName(searched.cityId)} (
+            {searched.destinationAirports.join(', ')})
           </p>
           <FlightList
-            title={`Outbound, ${formatDate(search.departureDate)}`}
+            title={`Outbound, ${formatDate(searched.departureDate)}`}
             page={results.outbound}
           />
-          {results.return && search.returnDate && (
+          {results.return && searched.returnDate && (
             <FlightList
-              title={`Return, ${formatDate(search.returnDate)}`}
+              title={`Return, ${formatDate(searched.returnDate)}`}
               page={results.return}
             />
           )}
           {meta && (
             <Pager
               meta={meta}
-              pending={paging}
+              pending={paging || pending}
               onPage={(page) => void goTo(page)}
             />
           )}
