@@ -27,7 +27,8 @@ export class CreateReportDto {
 
   @ApiProperty({
     example: '6745a1b2c3d4e5f6a7b8c9d0',
-    description: 'Required. The id of the post, comment or itinerary.',
+    description:
+      'Required. The id of the post, comment, hotel review or itinerary.',
   })
   @IsMongoId()
   targetId: string;

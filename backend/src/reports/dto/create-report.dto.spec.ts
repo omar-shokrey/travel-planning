@@ -64,7 +64,7 @@ describe('CreateReportDto (GEN-09)', () => {
   it.each([
     ['targetType', undefined],
     ['targetType', null],
-    ['targetType', 'review'],
+    ['targetType', 'booking'],
     ['targetId', undefined],
     ['targetId', null],
     ['targetId', 'not-an-id'],

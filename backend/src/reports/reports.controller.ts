@@ -47,7 +47,7 @@ export class ReportsController {
   })
   @ApiNotFoundResponse({
     description:
-      'No such post, comment or itinerary, or one you cannot see (a draft or hidden post, a hidden comment or one on a draft or hidden post, or an itinerary that is private, hidden or of a deactivated author)',
+      'No such post, comment, review or itinerary, or one you cannot see (a draft or hidden post, a hidden comment or one on a draft or hidden post, a hidden review, or an itinerary that is private, hidden or of a deactivated author)',
   })
   @ApiConflictResponse({
     description: 'You have already reported this item',

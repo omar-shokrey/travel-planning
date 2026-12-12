@@ -10,6 +10,8 @@ import { CommentsService } from '../blog/comments.service';
 import { CommentModeration } from '../blog/models/comment-moderation.enum';
 import { PostModeration } from '../blog/models/post-moderation.enum';
 import { PostsService } from '../blog/posts.service';
+import { ReviewModeration } from '../hotel-bookings/enums/review-moderation.enum';
+import { ReviewsService } from '../hotel-bookings/reviews.service';
 import { ItinerariesService } from '../itineraries/itineraries.service';
 import type { CreateReportDto } from './dto/create-report.dto';
 import type { ReportResponseDto } from './dto/report-response.dto';
@@ -32,11 +34,12 @@ export class ReportsService {
     private readonly posts: PostsService,
     private readonly itineraries: ItinerariesService,
     private readonly comments: CommentsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   /**
-   * GEN-09: a registered user reports a post, a comment or an itinerary with
-   * a reason, at most once per item. The target must be visible to the
+   * GEN-09: a registered user reports a post, a comment, a hotel review or an
+   * itinerary with a reason, at most once per item. The target must be visible to the
    * reporter (404 otherwise) and must not be the reporter's own (400).
    */
   async create(
@@ -200,6 +203,9 @@ export class ReportsService {
     if (targetType === ReportTargetType.Comment) {
       return this.findVisibleCommentAuthorOrThrow(targetId, reporterId);
     }
+    if (targetType === ReportTargetType.Review) {
+      return this.findVisibleReviewAuthorOrThrow(targetId, reporterId);
+    }
     if (targetType === ReportTargetType.Post) {
       // A draft answers like a missing post (BLG-01, BLG-02), and so does a
       // post an admin hid (GEN-10) or a post whose author deactivated their
@@ -226,6 +232,27 @@ export class ReportsService {
       throw new NotFoundException('Itinerary not found');
     }
     return ownerId;
+  }
+
+  /**
+   * The author of a hotel review the reporter may see, or 404. A review an
+   * admin hid (GEN-10) is seen only by its author, and answers like a
+   * missing review to everyone else, so nothing hidden is revealed. Its own
+   * author may not report it (the caller answers 400).
+   */
+  private async findVisibleReviewAuthorOrThrow(
+    reviewId: string,
+    reporterId: string,
+  ): Promise<string> {
+    const review = await this.reviews.findSummary(reviewId);
+    const visibleToReporter =
+      review !== null &&
+      (review.moderation === ReviewModeration.Visible ||
+        review.authorId === reporterId);
+    if (!visibleToReporter) {
+      throw new NotFoundException('Review not found');
+    }
+    return review.authorId;
   }
 
   /**
