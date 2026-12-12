@@ -50,3 +50,44 @@ export function flightPolicyLines(
   }
   return lines;
 }
+
+/** What a cancellation is counted back from: a flight's or a stay's start. */
+export type CancellationEvent = 'departure' | 'check-in';
+
+function dayCount(count: number): string {
+  return count === 1 ? '1 day' : `${count} days`;
+}
+
+/**
+ * A cancellation policy in words, as a traveller reads it, the longest notice
+ * first: an airline's before `departure` (FLT-09) or a hotel's before
+ * `check-in` (HTL-10). The refund is the tier with the highest threshold that
+ * does not exceed the days left; below the smallest one there is no refund.
+ */
+export function describeCancellationTiers(
+  tiers: { daysBefore: number; refundPercent: number }[],
+  event: CancellationEvent,
+): string[] {
+  if (tiers.length === 0) return ['No refund if you cancel.'];
+  const sorted = [...tiers].sort((a, b) => b.daysBefore - a.daysBefore);
+  const lines = sorted.map(({ daysBefore, refundPercent }, index) => {
+    const refund =
+      refundPercent === 0 ? 'no refund' : `${refundPercent}% refund`;
+    if (index === 0)
+      return daysBefore === 0
+        ? `Cancel any time before ${event}: ${refund}.`
+        : `Cancel ${dayCount(daysBefore)} or more before ${event}: ${refund}.`;
+    const below = sorted[index - 1].daysBefore - 1;
+    return below === daysBefore
+      ? `Cancel ${dayCount(daysBefore)} before ${event}: ${refund}.`
+      : `Cancel ${daysBefore} to ${dayCount(below)} before ${event}: ${refund}.`;
+  });
+  const lowest = sorted[sorted.length - 1].daysBefore;
+  if (lowest > 0)
+    lines.push(
+      lowest === 1
+        ? `Cancel on the day of ${event}: no refund.`
+        : `Cancel less than ${dayCount(lowest)} before ${event}: no refund.`,
+    );
+  return lines;
+}

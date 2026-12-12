@@ -12,9 +12,9 @@ import { CITIES } from '@/lib/api/mocks/cities';
 import { countryName } from '@/lib/api/mocks/countries';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
+import { describeCancellationTiers } from '@/lib/cancellation-tiers';
 import { formatLocalTime } from '@/lib/format-date';
 import {
-  describeStayTiers,
   hasStayDates,
   hotelDetailsHref,
   hotelSearchBackHref,
@@ -195,11 +195,12 @@ export default async function HotelDetailsPage({
             <div className="flex flex-col gap-1">
               <h3 className="text-card-title">Cancellation</h3>
               <ul className="list-disc pl-5">
-                {describeStayTiers(hotel.policy?.cancellationTiers ?? []).map(
-                  (line) => (
-                    <li key={line}>{line}</li>
-                  ),
-                )}
+                {describeCancellationTiers(
+                  hotel.policy?.cancellationTiers ?? [],
+                  'check-in',
+                ).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
               </ul>
               <p className="text-small text-text-2">
                 Times are local to the hotel.
