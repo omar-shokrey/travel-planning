@@ -1,7 +1,7 @@
 import Form from 'next/form';
+import { FilterInput } from '@/components/filter-input';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { LinkButton } from '@/components/ui/link-button';
 import { Select } from '@/components/ui/select';
 import {
@@ -15,6 +15,7 @@ import {
 /**
  * ACC-14. A GET form: the filters go into the address, so they survive a
  * reload and can be shared. The page leaves the empty ones out of the API call.
+ * The `key` of a select makes it follow the address after "Clear filters".
  */
 export function AccountFilters({
   filters,
@@ -38,18 +39,23 @@ export function AccountFilters({
         className="md:col-span-3 lg:col-span-1"
       >
         {(control) => (
-          <Input
+          <FilterInput
             {...control}
             name="search"
             type="search"
             maxLength={ACCOUNT_SEARCH_MAX_LENGTH}
-            defaultValue={filters.search}
+            value={filters.search}
           />
         )}
       </Field>
       <Field label="Role" optional error={errors.role}>
         {(control) => (
-          <Select {...control} name="role" defaultValue={filters.role}>
+          <Select
+            key={filters.role}
+            {...control}
+            name="role"
+            defaultValue={filters.role}
+          >
             <option value="">Any role</option>
             {ACCOUNT_ROLES.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -61,7 +67,12 @@ export function AccountFilters({
       </Field>
       <Field label="Status" optional error={errors.status}>
         {(control) => (
-          <Select {...control} name="status" defaultValue={filters.status}>
+          <Select
+            key={filters.status}
+            {...control}
+            name="status"
+            defaultValue={filters.status}
+          >
             <option value="">Any status</option>
             {ACCOUNT_STATUSES.map(({ value, label }) => (
               <option key={value} value={value}>

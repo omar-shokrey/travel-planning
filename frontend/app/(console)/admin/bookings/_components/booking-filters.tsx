@@ -1,7 +1,7 @@
 import Form from 'next/form';
+import { FilterInput } from '@/components/filter-input';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { LinkButton } from '@/components/ui/link-button';
 import { Select } from '@/components/ui/select';
 import {
@@ -14,6 +14,7 @@ import {
 /**
  * ACC-17. A GET form: the filters go into the address, so they survive a
  * reload and can be shared. The page leaves the empty ones out of the API call.
+ * The `key` of a select makes it follow the address after "Clear filters".
  */
 export function BookingFilters({
   filters,
@@ -30,7 +31,12 @@ export function BookingFilters({
     >
       <Field label="Type" optional error={errors.type}>
         {(control) => (
-          <Select {...control} name="type" defaultValue={filters.type}>
+          <Select
+            key={filters.type}
+            {...control}
+            name="type"
+            defaultValue={filters.type}
+          >
             <option value="">All</option>
             {BOOKING_TYPES.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -42,7 +48,12 @@ export function BookingFilters({
       </Field>
       <Field label="Status" optional error={errors.status}>
         {(control) => (
-          <Select {...control} name="status" defaultValue={filters.status}>
+          <Select
+            key={filters.status}
+            {...control}
+            name="status"
+            defaultValue={filters.status}
+          >
             <option value="">Any status</option>
             {BOOKING_STATUSES.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -59,11 +70,11 @@ export function BookingFilters({
         error={errors.from}
       >
         {(control) => (
-          <Input
+          <FilterInput
             {...control}
             name="from"
             type="date"
-            defaultValue={filters.from}
+            value={filters.from}
           />
         )}
       </Field>
@@ -74,7 +85,7 @@ export function BookingFilters({
         error={errors.to}
       >
         {(control) => (
-          <Input {...control} name="to" type="date" defaultValue={filters.to} />
+          <FilterInput {...control} name="to" type="date" value={filters.to} />
         )}
       </Field>
       <Button type="submit" className="lg:mt-5">

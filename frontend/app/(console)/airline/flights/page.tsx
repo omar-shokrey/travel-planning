@@ -89,7 +89,13 @@ export default async function AirlineFlightsPage({
       >
         <Field label="Status" optional error={failure?.fieldErrors.status}>
           {(control) => (
-            <Select {...control} name="status" defaultValue={status}>
+            // The key shows the new value after "Clear filter", too.
+            <Select
+              key={status}
+              {...control}
+              name="status"
+              defaultValue={status}
+            >
               <option value="">Every status</option>
               {FLIGHT_STATUSES.map(({ value, label }) => (
                 <option key={value} value={value}>

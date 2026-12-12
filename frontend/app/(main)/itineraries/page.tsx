@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Form from 'next/form';
 import Link from 'next/link';
+import { FilterInput } from '@/components/filter-input';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { LinkButton } from '@/components/ui/link-button';
 import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
@@ -110,25 +110,27 @@ export default async function ItinerariesPage({
       <Form
         action="/itineraries"
         role="search"
-        className="grid gap-4 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_7rem_7rem_auto] lg:items-start"
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_8rem_8rem_auto] lg:items-start"
       >
         <Field
           label="Search"
           hint="A word in the title, a country or a city."
+          optional
           error={errors.q}
         >
           {(control) => (
-            <Input
-              {...control}
-              name="q"
-              type="search"
-              defaultValue={search.q}
-            />
+            <FilterInput {...control} name="q" type="search" value={search.q} />
           )}
         </Field>
-        <Field label="Country" error={errors.country}>
+        <Field label="Country" optional error={errors.country}>
           {(control) => (
-            <Select {...control} name="country" defaultValue={search.country}>
+            // The key shows the new value after "Clear the filters", too.
+            <Select
+              key={search.country}
+              {...control}
+              name="country"
+              defaultValue={search.country}
+            >
               <option value="">Any country</option>
               {COUNTRIES.map(({ code, name }) => (
                 <option key={code} value={code}>
@@ -138,9 +140,15 @@ export default async function ItinerariesPage({
             </Select>
           )}
         </Field>
-        <Field label="City" error={errors.city}>
+        <Field label="City" optional error={errors.city}>
           {(control) => (
-            <Select {...control} name="city" defaultValue={search.city}>
+            // The key shows the new value after "Clear the filters", too.
+            <Select
+              key={search.city}
+              {...control}
+              name="city"
+              defaultValue={search.city}
+            >
               <option value="">Any city</option>
               {CITIES.map(({ id, name }) => (
                 <option key={id} value={id}>
@@ -150,29 +158,29 @@ export default async function ItinerariesPage({
             </Select>
           )}
         </Field>
-        <Field label="Min. days" error={errors.minDays}>
+        <Field label="Min. days" optional error={errors.minDays}>
           {(control) => (
-            <Input
+            <FilterInput
               {...control}
               name="minDays"
               type="number"
               min={1}
               max={60}
               inputMode="numeric"
-              defaultValue={search.minDays}
+              value={search.minDays}
             />
           )}
         </Field>
-        <Field label="Max. days" error={errors.maxDays}>
+        <Field label="Max. days" optional error={errors.maxDays}>
           {(control) => (
-            <Input
+            <FilterInput
               {...control}
               name="maxDays"
               type="number"
               min={1}
               max={60}
               inputMode="numeric"
-              defaultValue={search.maxDays}
+              value={search.maxDays}
             />
           )}
         </Field>
