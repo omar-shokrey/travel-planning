@@ -1,4 +1,5 @@
 import type { Schemas } from './api/types.ts';
+import { isEmailNotVerified } from './booking-messages.ts';
 import type { CabinClass } from './cabin-class.ts';
 
 /** The API's limit: every passenger of one booking, infants included (FLT-12). */
@@ -171,8 +172,6 @@ export function flightPaymentHref(bookingId: string): string {
 const NOT_ENOUGH_SEATS = 'Not enough seats left in this cabin';
 /** The prefix of returnFlightMessage() in backend/src/flight-bookings/flight-bookings.constants.ts */
 const RETURN_FLIGHT = 'Return flight: ';
-/** EMAIL_NOT_VERIFIED_MESSAGE in backend/src/auth/auth.constants.ts */
-const EMAIL_NOT_VERIFIED = 'Verify your email address before booking';
 
 /** An answer the form cannot put next to a field, and what to do about it. */
 export interface BookingBlocker {
@@ -196,12 +195,6 @@ export function bookingBlocker(
       message === RETURN_FLIGHT + NOT_ENOUGH_SEATS)
   )
     return { kind: 'seats', message };
-  if (status === 403 && message === EMAIL_NOT_VERIFIED)
-    return { kind: 'verify', message };
+  if (isEmailNotVerified(status, message)) return { kind: 'verify', message };
   return { kind: 'other', message };
-}
-
-/** Some messages of the API end in a full stop and some do not. */
-export function asSentence(message: string): string {
-  return message.endsWith('.') ? message : `${message}.`;
 }

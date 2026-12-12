@@ -15,9 +15,9 @@ import { useToast } from '@/components/ui/toast';
 import { ApiError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
+import { asSentence } from '@/lib/booking-messages';
 import type { CabinClass } from '@/lib/cabin-class';
 import {
-  asSentence,
   type BagRule,
   bagErrors,
   type BookingBlocker,

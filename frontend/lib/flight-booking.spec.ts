@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  asSentence,
   bagErrors,
   bagRule,
   bookingBlocker,
@@ -186,15 +185,4 @@ test('only the unverified email offers the link again', () => {
 
 test('other statuses do not block the booking', () => {
   assert.equal(bookingBlocker(400, 'Validation failed'), null);
-});
-
-test('a message of the API ends in one full stop', () => {
-  assert.equal(
-    asSentence('This flight can no longer be booked'),
-    'This flight can no longer be booked.',
-  );
-  assert.equal(
-    asSentence('The flight changed while booking. Try again.'),
-    'The flight changed while booking. Try again.',
-  );
 });
