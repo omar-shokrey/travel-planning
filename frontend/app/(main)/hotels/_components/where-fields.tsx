@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { SearchSelect } from '@/components/ui/search-pill';
-import { CITIES, COUNTRIES } from '@/lib/api/mocks/cities';
+import { CITIES } from '@/lib/api/mocks/cities';
+import { COUNTRIES } from '@/lib/api/mocks/countries';
 
 const COUNTRY_OPTIONS = COUNTRIES.map(({ code, name }) => ({
   value: code,
