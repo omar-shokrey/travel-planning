@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { hotelBookingHref } from './hotel-details.ts';
 import {
   guestErrors,
+  hotelBookingBlocker,
   hotelPaymentHref,
   readHotelBookingQuery,
   startGuests,
@@ -115,4 +116,32 @@ test('the total is the sum of the API room totals', () => {
 
 test('the payment page of a held reservation', () => {
   assert.equal(hotelPaymentHref('b1'), '/payments/hotel/b1');
+});
+
+test('every 409 is about the rooms', () => {
+  for (const message of [
+    'Not free for the whole stay: room 101. Nothing was held.',
+    'A room was taken by someone else a moment ago, or is no longer available. Nothing was held; please search again.',
+  ])
+    assert.deepEqual(hotelBookingBlocker(409, message), {
+      kind: 'taken',
+      message,
+    });
+});
+
+test('only the unverified email offers the link again', () => {
+  const unverified = 'Verify your email address before booking';
+  assert.deepEqual(hotelBookingBlocker(403, unverified), {
+    kind: 'verify',
+    message: unverified,
+  });
+  const suspended = 'Your account is suspended';
+  assert.deepEqual(hotelBookingBlocker(403, suspended), {
+    kind: 'other',
+    message: suspended,
+  });
+});
+
+test('other statuses do not block the reservation', () => {
+  assert.equal(hotelBookingBlocker(400, 'Validation failed'), null);
 });

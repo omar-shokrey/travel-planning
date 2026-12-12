@@ -16,9 +16,12 @@ import { useToast } from '@/components/ui/toast';
 import { ApiError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
+import { asSentence } from '@/lib/booking-messages';
 import {
   CHILD_AGE_MAX,
   guestErrors,
+  type HotelBookingBlocker,
+  hotelBookingBlocker,
   hotelPaymentHref,
   type RoomGuests,
   startGuests,
@@ -54,11 +57,10 @@ export function BookingForm({
   const [guests, setGuests] = useState<RoomGuests[]>(() =>
     startGuests(chosenRooms.map((room) => room.id)),
   );
-  const [blocker, setBlocker] = useState<{
-    kind: 'taken' | 'verify';
-    message: string;
-  } | null>(null);
+  const [blocker, setBlocker] = useState<HotelBookingBlocker | null>(null);
   const [resending, setResending] = useState(false);
+  // Why the last link was not sent: shown instead of the request to open it.
+  const [resendError, setResendError] = useState<string | null>(null);
   // After a hold the page is leaving: nothing may be sent again.
   const [held, setHeld] = useState(false);
 
@@ -66,6 +68,7 @@ export function BookingForm({
 
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async () => {
     setBlocker(null);
+    setResendError(null);
     if (Object.keys(live).length > 0)
       throw new ApiError(400, 'Validation failed', live);
     try {
@@ -77,14 +80,9 @@ export function BookingForm({
       router.push(hotelPaymentHref(data.id));
     } catch (failure) {
       const apiError = toApiError(failure);
-      if (apiError.status === 409 || apiError.status === 403) {
-        setBlocker({
-          kind: apiError.status === 409 ? 'taken' : 'verify',
-          message: apiError.message,
-        });
-        return;
-      }
-      throw apiError;
+      const refused = hotelBookingBlocker(apiError.status, apiError.message);
+      if (!refused) throw apiError;
+      setBlocker(refused);
     }
   });
 
@@ -106,9 +104,10 @@ export function BookingForm({
     setResending(true);
     try {
       await api.post('/auth/resend-verification');
+      setResendError(null);
       toast('We sent you a new link. Open it, then book again.');
     } catch (failure) {
-      setBlocker({ kind: 'verify', message: toApiError(failure).message });
+      setResendError(toApiError(failure).message);
     } finally {
       setResending(false);
     }
@@ -170,8 +169,9 @@ export function BookingForm({
           {blocker?.kind === 'verify' && (
             <>
               <Notice tone="danger">
-                {blocker.message}. Open the link we emailed you, then come back
-                to this page.
+                {resendError
+                  ? asSentence(resendError)
+                  : `${asSentence(blocker.message)} Open the link we emailed you, then come back to this page.`}
               </Notice>
               <Button
                 type="button"
@@ -181,6 +181,14 @@ export function BookingForm({
               >
                 Send the link again
               </Button>
+            </>
+          )}
+          {blocker?.kind === 'other' && (
+            <>
+              <Notice tone="danger">{asSentence(blocker.message)}</Notice>
+              <LinkButton href={backHref} variant="secondary">
+                Back to the hotel
+              </LinkButton>
             </>
           )}
           <ul className="flex flex-col divide-y divide-border-soft">

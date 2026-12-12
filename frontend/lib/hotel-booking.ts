@@ -1,4 +1,5 @@
 import type { Schemas } from './api/types.ts';
+import { isEmailNotVerified } from './booking-messages.ts';
 
 /** The API's limits (HTL-16): rooms of one reservation, and a child's age. */
 export const MAX_BOOKING_ROOMS = 20;
@@ -126,4 +127,25 @@ export function stayTotal(rooms: { totalPrice: number }[]): number {
 /** Where the payment of a held reservation happens (#306, PAY-02). */
 export function hotelPaymentHref(bookingId: string): string {
   return `/payments/hotel/${encodeURIComponent(bookingId)}`;
+}
+
+/** An answer the form cannot put next to a field, and what to do about it. */
+export interface HotelBookingBlocker {
+  kind: 'taken' | 'verify' | 'other';
+  message: string;
+}
+
+/**
+ * Why the API refused the hold (HTL-18, ACC-02): the rooms, which is what every
+ * 409 is about, an unverified email, or another 403. `null` for any other
+ * status, which the form shows as its own error.
+ */
+export function hotelBookingBlocker(
+  status: number,
+  message: string,
+): HotelBookingBlocker | null {
+  if (status === 409) return { kind: 'taken', message };
+  if (isEmailNotVerified(status, message)) return { kind: 'verify', message };
+  if (status === 403) return { kind: 'other', message };
+  return null;
 }
