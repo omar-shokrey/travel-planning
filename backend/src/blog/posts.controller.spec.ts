@@ -1,3 +1,5 @@
+import { RequestMethod } from '@nestjs/common';
+import { PostResponseDto } from './dto/post-response.dto';
 import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 import { PostStatus } from './models/post-status.enum';
@@ -70,6 +72,50 @@ describe('PostsController', () => {
           PostsController.prototype.listMine,
         ),
       ).toEqual([Role.User]);
+    });
+  });
+
+  describe('findMine (BLG-04)', () => {
+    it('gives the service the post id and the logged-in user, and returns its answer', async () => {
+      const post = { id: 'post-1', body: 'The whole text' };
+      const postsService = { findMine: jest.fn().mockResolvedValue(post) };
+      const controller = new PostsController(
+        postsService as unknown as PostsService,
+      );
+
+      expect(
+        await controller.findMine('post-1', '507f1f77bcf86cd799439011'),
+      ).toBe(post);
+      expect(postsService.findMine).toHaveBeenCalledWith(
+        'post-1',
+        '507f1f77bcf86cd799439011',
+      );
+    });
+
+    it('is GET mine/:id, for registered users only', () => {
+      const handler = PostsController.prototype.findMine;
+
+      expect(
+        new Reflector().get<Role[] | undefined>(ROLES_KEY, handler),
+      ).toEqual([Role.User]);
+      expect(Reflect.getMetadata('path', handler)).toBe('mine/:id');
+      expect(Reflect.getMetadata('method', handler)).toBe(RequestMethod.GET);
+    });
+
+    it('documents 200 and every error status in Swagger, with the post DTO', () => {
+      const responses = Reflect.getMetadata(
+        API_RESPONSE,
+        PostsController.prototype.findMine,
+      ) as Record<string, { type?: unknown }>;
+
+      expect(Object.keys(responses).sort()).toEqual([
+        '200',
+        '400',
+        '401',
+        '403',
+        '404',
+      ]);
+      expect(responses['200'].type).toBe(PostResponseDto);
     });
   });
 

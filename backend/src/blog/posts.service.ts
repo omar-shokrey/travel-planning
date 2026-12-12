@@ -237,6 +237,17 @@ export class PostsService {
     return paginate(items.map(toMyPostResponse), total, query);
   }
 
+  /**
+   * BLG-04: one of the caller's own posts with its body, in any status: a
+   * draft, a published post, or a post an admin hid (GEN-10). The editor
+   * opens a post with it, because `GET /posts/:id` (BLG-02) answers only for
+   * a published post. Missing post -> 404; another user's post -> 403
+   * (`findOwnedOrThrow`, the rule of every route that changes a post).
+   */
+  async findMine(id: string, userId: string): Promise<PostResponseDto> {
+    return toPostResponse(await this.findOwnedOrThrow(id, userId));
+  }
+
   /** BLG-04: edit your own blog post. */
   async update(
     id: string,
