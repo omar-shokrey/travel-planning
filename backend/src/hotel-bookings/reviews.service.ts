@@ -34,6 +34,12 @@ const isDuplicateKey = (error: unknown): boolean =>
   'code' in error &&
   error.code === MONGO_DUPLICATE_KEY;
 
+/** GEN-09: what a report needs to know about a review. */
+export interface ReviewSummary {
+  authorId: string;
+  moderation: ReviewModeration;
+}
+
 /** The hotel's rating, as `HotelsService.setRating` stores it. */
 export interface HotelRating {
   ratingCount: number;
@@ -220,6 +226,102 @@ export class ReviewsService {
       throw new NotFoundException(REVIEW_NOT_FOUND_MESSAGE);
     }
     return toReviewResponse(replied);
+  }
+
+  /**
+   * For reports (GEN-09): the author and the moderation of a review, or null
+   * when there is no such review. The caller decides who may see it. Not
+   * exposed by a controller.
+   */
+  async findSummary(id: string): Promise<ReviewSummary | null> {
+    const review = await this.reviews
+      .findById(id)
+      .select('userId moderation')
+      .lean()
+      .exec();
+    return review
+      ? { authorId: review.userId.toString(), moderation: review.moderation }
+      : null;
+  }
+
+  /**
+   * For the admin module (GEN-10): any review, hidden or not ("hidden content
+   * is visible only to its author and admins"), in the shape of its own
+   * module, or null when there is no such review. Not exposed by a
+   * controller.
+   */
+  async findForAdmin(
+    id: string,
+  ): Promise<{ hidden: boolean; review: ReviewResponseDto } | null> {
+    const review = await this.reviews.findById(id).lean().exec();
+    return review
+      ? {
+          hidden: review.moderation === ReviewModeration.Hidden,
+          review: toReviewResponse(review),
+        }
+      : null;
+  }
+
+  /** For the admin module (GEN-10): whether a review with this id exists. */
+  async existsById(id: string): Promise<boolean> {
+    // A count, not exists(), like PostsService.existsById.
+    return (await this.reviews.countDocuments({ _id: id }).exec()) > 0;
+  }
+
+  /**
+   * For the admin module (GEN-10): hides a review, or shows it again. One
+   * conditional update, so of two admins at the same moment only one changes
+   * it. It is not an edit by the author, so `updatedAt` stays. Only visible
+   * reviews make the hotel's rating (HTL-23), so after a change the hotel's
+   * count and average are recomputed from its visible reviews. Returns false
+   * when nothing changed: the review is missing or already in that state.
+   */
+  async setHidden(id: string, hidden: boolean): Promise<boolean> {
+    const changed = await this.reviews
+      .findOneAndUpdate(
+        {
+          _id: id,
+          moderation: hidden
+            ? ReviewModeration.Visible
+            : ReviewModeration.Hidden,
+        },
+        {
+          $set: {
+            moderation: hidden
+              ? ReviewModeration.Hidden
+              : ReviewModeration.Visible,
+          },
+        },
+        { timestamps: false },
+      )
+      .select('hotelId')
+      .lean()
+      .exec();
+    if (!changed) {
+      return false;
+    }
+    await this.refreshRating(changed.hotelId);
+    return true;
+  }
+
+  /**
+   * For the admin module (GEN-10): deletes exactly one review by id, whoever
+   * wrote it, and recomputes the hotel's rating. The stay can be reviewed
+   * again. `findOneAndDelete` returns the review as it was, so of two deletes
+   * at the same moment only one gets it. Returns false when there was no such
+   * review.
+   */
+  async removeByAdmin(id: string): Promise<boolean> {
+    const deleted = await this.reviews
+      .findByIdAndDelete(id)
+      .select('hotelId')
+      .lean()
+      .exec();
+    if (!deleted) {
+      return false;
+    }
+    await this.refreshRating(deleted.hotelId);
+    return true;
   }
 
   /** The count and the average of the hotel's visible reviews, read in one aggregation. */

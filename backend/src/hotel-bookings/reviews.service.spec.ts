@@ -66,6 +66,8 @@ function setup(
     booking?: unknown;
     exists?: boolean;
     created?: unknown;
+    /** What `findById` and `findByIdAndDelete` find: a stored review (the default), or null. */
+    found?: unknown;
     /** What each aggregation of the rating returns, in order. */
     ratings?: { count: number; average: number }[][];
   } = {},
@@ -88,6 +90,15 @@ function setup(
     findOneAndUpdate: jest.fn((..._args: unknown[]) =>
       query(storedReview({ rating: 2 })),
     ),
+    findById: jest.fn((..._args: unknown[]) =>
+      query(options.found === undefined ? storedReview() : options.found),
+    ),
+    findByIdAndDelete: jest.fn((..._args: unknown[]) =>
+      query(options.found === undefined ? storedReview() : options.found),
+    ),
+    countDocuments: jest.fn((..._args: unknown[]) => ({
+      exec: jest.fn(() => Promise.resolve(options.found === null ? 0 : 1)),
+    })),
     findOneAndDelete: jest.fn(() => query(storedReview())),
     aggregate: jest.fn(() => ({
       exec: jest.fn(() => Promise.resolve(ratings.shift() ?? lastRating)),
@@ -223,6 +234,153 @@ describe('ReviewsService.create (HTL-23)', () => {
     await expect(
       service.create(BOOKING_ID.toString(), USER_ID.toString(), { rating: 4 }),
     ).rejects.toBe(down);
+  });
+});
+
+describe('ReviewsService, for reports and the admin (GEN-09, GEN-10)', () => {
+  it('findSummary answers the author and the moderation, read by id, and null for a missing review', async () => {
+    const { service, reviews } = setup({
+      found: storedReview({ moderation: ReviewModeration.Hidden }),
+    });
+
+    await expect(service.findSummary(REVIEW_ID.toString())).resolves.toEqual({
+      authorId: USER_ID.toString(),
+      moderation: ReviewModeration.Hidden,
+    });
+    expect(reviews.findById).toHaveBeenCalledWith(REVIEW_ID.toString());
+
+    const missing = setup({ found: null });
+    await expect(
+      missing.service.findSummary(REVIEW_ID.toString()),
+    ).resolves.toBeNull();
+  });
+
+  it('findForAdmin answers any review in the shape of its module, hidden or not, and null for a missing one', async () => {
+    const hidden = setup({
+      found: storedReview({ moderation: ReviewModeration.Hidden }),
+    });
+    const visible = setup();
+    const missing = setup({ found: null });
+
+    const seen = await hidden.service.findForAdmin(REVIEW_ID.toString());
+    expect(seen?.hidden).toBe(true);
+    expect(seen?.review).toMatchObject({
+      id: REVIEW_ID.toString(),
+      hotelId: HOTEL_ID.toString(),
+      rating: 4,
+    });
+    expect(JSON.stringify(seen?.review)).not.toContain('moderation');
+    expect(
+      (await visible.service.findForAdmin(REVIEW_ID.toString()))?.hidden,
+    ).toBe(false);
+    await expect(
+      missing.service.findForAdmin(REVIEW_ID.toString()),
+    ).resolves.toBeNull();
+  });
+
+  it('existsById counts the review by id', async () => {
+    const found = setup();
+    const missing = setup({ found: null });
+
+    await expect(found.service.existsById(REVIEW_ID.toString())).resolves.toBe(
+      true,
+    );
+    expect(found.reviews.countDocuments).toHaveBeenCalledWith({
+      _id: REVIEW_ID.toString(),
+    });
+    await expect(
+      missing.service.existsById(REVIEW_ID.toString()),
+    ).resolves.toBe(false);
+  });
+
+  it('setHidden hides only a visible review, keeps updatedAt, and recomputes the hotel rating once', async () => {
+    const { service, reviews, hotels } = setup({
+      ratings: [[{ count: 2, average: 3 }]],
+    });
+    reviews.findOneAndUpdate.mockReturnValueOnce(query({ hotelId: HOTEL_ID }));
+
+    await expect(service.setHidden(REVIEW_ID.toString(), true)).resolves.toBe(
+      true,
+    );
+
+    expect(reviews.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: REVIEW_ID.toString(), moderation: ReviewModeration.Visible },
+      { $set: { moderation: ReviewModeration.Hidden } },
+      { timestamps: false },
+    );
+    expect(hotels.setRating).toHaveBeenCalledWith(HOTEL_ID, {
+      ratingCount: 2,
+      averageRating: 3,
+    });
+  });
+
+  it('setHidden(false) shows only a hidden review again, and recomputes the hotel rating', async () => {
+    const { service, reviews, hotels } = setup({
+      ratings: [[{ count: 3, average: 4 }]],
+    });
+    reviews.findOneAndUpdate.mockReturnValueOnce(query({ hotelId: HOTEL_ID }));
+
+    await expect(service.setHidden(REVIEW_ID.toString(), false)).resolves.toBe(
+      true,
+    );
+
+    expect(reviews.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: REVIEW_ID.toString(), moderation: ReviewModeration.Hidden },
+      { $set: { moderation: ReviewModeration.Visible } },
+      { timestamps: false },
+    );
+    expect(hotels.setRating).toHaveBeenCalledWith(HOTEL_ID, {
+      ratingCount: 3,
+      averageRating: 4,
+    });
+  });
+
+  it('setHidden answers false and recomputes nothing when the review is missing or already in that state', async () => {
+    const { service, reviews, hotels } = setup();
+    reviews.findOneAndUpdate.mockReturnValueOnce(query(null));
+
+    await expect(service.setHidden(REVIEW_ID.toString(), true)).resolves.toBe(
+      false,
+    );
+    expect(hotels.setRating).not.toHaveBeenCalled();
+  });
+
+  it('removeByAdmin deletes exactly one review by id, whoever wrote it, and recomputes the hotel rating', async () => {
+    const { service, reviews, hotels } = setup({
+      ratings: [[{ count: 1, average: 5 }]],
+    });
+
+    await expect(service.removeByAdmin(REVIEW_ID.toString())).resolves.toBe(
+      true,
+    );
+
+    expect(reviews.findByIdAndDelete).toHaveBeenCalledWith(
+      REVIEW_ID.toString(),
+    );
+    expect(hotels.setRating).toHaveBeenCalledWith(HOTEL_ID, {
+      ratingCount: 1,
+      averageRating: 5,
+    });
+  });
+
+  it('removeByAdmin answers false and recomputes nothing when there is no such review', async () => {
+    const { service, hotels } = setup({ found: null });
+
+    await expect(service.removeByAdmin(REVIEW_ID.toString())).resolves.toBe(
+      false,
+    );
+    expect(hotels.setRating).not.toHaveBeenCalled();
+  });
+
+  it('keeps the change when the hotel rating cannot be stored, and logs it', async () => {
+    const { service, reviews, hotels } = setup();
+    reviews.findOneAndUpdate.mockReturnValueOnce(query({ hotelId: HOTEL_ID }));
+    hotels.setRating.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(service.setHidden(REVIEW_ID.toString(), true)).resolves.toBe(
+      true,
+    );
+    expect(error).toHaveBeenCalledTimes(1);
   });
 });
 
