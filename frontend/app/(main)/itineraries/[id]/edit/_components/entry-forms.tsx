@@ -4,9 +4,11 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CITIES } from '@/lib/api/mocks/cities';
 import type { Schemas } from '@/lib/api/types';
+import { formatDate } from '@/lib/format-date';
 import { textOf } from '@/lib/use-api-form';
 import { FormDialog } from './form-dialog';
 import { BUDGET_CATEGORIES, type BudgetCategory } from './labels';
@@ -27,6 +29,13 @@ export function ActivityForm({
   dayId: string;
   activity?: Activity;
 }) {
+  // The API can change a cost but not remove it: an edit without a cost keeps
+  // the old one, and `null` is refused (ITN-07). So once there is a cost, the
+  // field is required.
+  const initialCost =
+    activity?.cost !== undefined && activity.currency
+      ? { amount: activity.cost, currency: activity.currency }
+      : null;
   return (
     <FormDialog
       trigger={activity ? 'Edit' : 'Add activity'}
@@ -37,6 +46,11 @@ export function ActivityForm({
       done={activity ? 'Activity saved' : 'Activity added'}
       send={(data) => {
         const cost = readMoney(data, 'cost');
+        if (initialCost && !cost) {
+          const message =
+            'Enter a cost. A cost can be changed but not removed.';
+          throw new ApiError(400, message, { cost: message });
+        }
         const body: Schemas['UpdateActivityDto'] = {
           name: textOf(data, 'name'),
           description: textOf(data, 'description'),
@@ -88,12 +102,11 @@ export function ActivityForm({
           <MoneyFields
             amountName="cost"
             amountLabel="Cost"
-            optional
-            initial={
-              activity?.cost !== undefined && activity.currency
-                ? { amount: activity.cost, currency: activity.currency }
-                : null
+            optional={!initialCost}
+            hint={
+              initialCost ? 'A cost can be changed but not removed.' : undefined
             }
+            initial={initialCost}
             errors={errors}
           />
         </>
@@ -240,7 +253,7 @@ export function TransportForm({
               <Select {...control} name="dayId" defaultValue={dayId}>
                 {days.map((day) => (
                   <option key={day.id} value={day.id}>
-                    Day {day.dayNumber} · {day.date}
+                    Day {day.dayNumber} · {formatDate(day.date)}
                   </option>
                 ))}
               </Select>
