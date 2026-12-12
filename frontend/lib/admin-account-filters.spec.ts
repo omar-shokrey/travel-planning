@@ -3,9 +3,72 @@ import { test } from 'node:test';
 import {
   adminAccountParams,
   adminAccountsHref,
+  assignedProviderIds,
+  canManageAccount,
   hasAccountFilters,
+  providerNames,
   readAdminAccountFilters,
 } from './admin-account-filters.ts';
+
+test('the admin manages users and moderators, never an admin, itself or a deactivated account', () => {
+  const me = { id: 'me' };
+  assert.equal(
+    canManageAccount({ id: 'a', role: 'user', status: 'active' }, me),
+    true,
+  );
+  assert.equal(
+    canManageAccount(
+      { id: 'b', role: 'hotel_moderator', status: 'active' },
+      me,
+    ),
+    true,
+  );
+  assert.equal(
+    canManageAccount(
+      { id: 'c', role: 'airline_moderator', status: 'active' },
+      me,
+    ),
+    true,
+  );
+  assert.equal(
+    canManageAccount({ id: 'd', role: 'admin', status: 'active' }, me),
+    false,
+  );
+  assert.equal(
+    canManageAccount({ id: 'me', role: 'admin', status: 'active' }, me),
+    false,
+  );
+  assert.equal(
+    canManageAccount({ id: 'e', role: 'user', status: 'deactivated' }, me),
+    false,
+  );
+  assert.equal(
+    canManageAccount({ id: 'f', role: 'user', status: 'suspended' }, me),
+    true,
+  );
+});
+
+test('only the providers of the moderators on the page are named', () => {
+  const wanted = assignedProviderIds([
+    { assignment: { providerId: 'h1' } },
+    {},
+    { assignment: { providerId: 'a1' } },
+    { assignment: { providerId: 'h1' } },
+  ]);
+  assert.deepEqual([...wanted].sort(), ['a1', 'h1']);
+  const names = providerNames(
+    [
+      { id: 'h1', name: 'Nile View' },
+      { id: 'h2', name: 'Other' },
+      { id: 'a1', name: 'EgyptAir' },
+    ],
+    wanted,
+  );
+  assert.deepEqual(Object.fromEntries(names), {
+    h1: 'Nile View',
+    a1: 'EgyptAir',
+  });
+});
 
 const NONE = { search: '', role: '', status: '' } as const;
 

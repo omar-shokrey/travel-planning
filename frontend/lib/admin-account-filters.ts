@@ -90,3 +90,45 @@ export function adminAccountsHref(
 export function hasAccountFilters(filters: AdminAccountFilters): boolean {
   return Object.values(filters).some(Boolean);
 }
+
+/**
+ * Whether the admin may act on the account (ACC-07a, ACC-15, ACC-16): never on
+ * an administrator, the admin's own account included, nor on an account its
+ * owner deactivated (ACC-12): the API refuses an admin, and answers 409 to
+ * suspending or reactivating a deactivated account.
+ */
+export function canManageAccount(
+  account: { id: string; role: Role; status: AccountStatus },
+  me: { id: string },
+): boolean {
+  return (
+    account.role !== 'admin' &&
+    account.id !== me.id &&
+    account.status !== 'deactivated'
+  );
+}
+
+type Provider = Pick<Schemas['ProviderListItemResponseDto'], 'id' | 'name'>;
+
+/** The provider ids of the moderators of a page, so their names can be found. */
+export function assignedProviderIds(
+  accounts: { assignment?: { providerId: string } }[],
+): Set<string> {
+  return new Set(
+    accounts.flatMap(({ assignment }) =>
+      assignment ? [assignment.providerId] : [],
+    ),
+  );
+}
+
+/** Provider id to name, for the ids that were asked for. */
+export function providerNames(
+  providers: Provider[],
+  wanted: Set<string>,
+): Map<string, string> {
+  return new Map(
+    providers
+      .filter(({ id }) => wanted.has(id))
+      .map(({ id, name }) => [id, name]),
+  );
+}
