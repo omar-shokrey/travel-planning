@@ -170,3 +170,7 @@ export const RETURN_BEFORE_DEPARTURE_MESSAGE =
 /** FLT-06: the answer when the flight can no longer be cancelled. */
 export const FLIGHT_NOT_CANCELLABLE_MESSAGE =
   'Only a scheduled flight that has not departed can be cancelled';
+
+/** FLT-05, FLT-06: the 403 answer when the airline of the list is not the moderator's own. */
+export const FOREIGN_AIRLINE_FLIGHTS_MESSAGE =
+  'You can only list the flights of your own airline';

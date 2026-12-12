@@ -12,6 +12,8 @@ import { Airline, AirlineSchema } from './models/airline.schema';
 import { Flight, FlightSchema } from './models/flight.schema';
 import { AirlinesService } from './airlines.service';
 import { AirlinesController } from './airlines.controller';
+import { AirlineFlightsController } from './airline-flights.controller';
+import { AirlineFlightsService } from './airline-flights.service';
 import { FlightCabinsController } from './flight-cabins.controller';
 import { FlightDetailsController } from './flight-details.controller';
 import { FlightDetailsService } from './flight-details.service';
@@ -49,6 +51,7 @@ import { FlightsService } from './flights.service';
     FlightSearchController,
     FlightDetailsController,
     AirlinesController,
+    AirlineFlightsController,
     FlightsController,
     FlightCabinsController,
     // FLT-29: after the search, like every /flights/:id route.
@@ -64,6 +67,7 @@ import { FlightsService } from './flights.service';
     FlightBookingLookup,
     FlightSeatHoldsService,
     FlightPassengersService,
+    AirlineFlightsService,
   ],
   // FlightResponsesService: flight responses with local times (GEN-06) for
   // the flight-bookings module (FLT-23, FLT-25, FLT-29). FlightSeatHoldsService:

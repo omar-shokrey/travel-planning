@@ -182,3 +182,10 @@ FlightSchema.index({
   departureDateLocal: 1,
   status: 1,
 });
+
+/**
+ * The list of an airline's flights (FLT-05, FLT-06), read by departure time in
+ * both directions. `_id` breaks ties, and is in the index so that MongoDB
+ * never has to sort the flights in memory.
+ */
+FlightSchema.index({ airlineId: 1, departureAt: 1, _id: 1 });

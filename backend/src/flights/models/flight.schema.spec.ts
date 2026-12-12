@@ -112,6 +112,13 @@ describe('FlightSchema (FLT-03)', () => {
     ]);
   });
 
+  it('has the index of the airline flights list, with the id that breaks ties (FLT-05)', () => {
+    expect(FlightSchema.indexes()).toContainEqual([
+      { airlineId: 1, departureAt: 1, _id: 1 },
+      expect.not.objectContaining({ unique: true }),
+    ]);
+  });
+
   it('is stored in the flights collection with timestamps', () => {
     expect(model().collection.collectionName).toBe('flights');
     expect(FlightSchema.path('createdAt')).toBeDefined();

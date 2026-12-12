@@ -4,6 +4,8 @@ import {
   MODULE_METADATA,
   PATH_METADATA,
 } from '@nestjs/common/constants';
+import { AirlineFlightsController } from './airline-flights.controller';
+import { AirlineFlightsService } from './airline-flights.service';
 import { FlightDetailsController } from './flight-details.controller';
 import { FlightPassengersController } from './flight-passengers.controller';
 import { FlightPassengersService } from './flight-passengers.service';
@@ -98,6 +100,13 @@ describe('FlightsModule', () => {
     expect(
       Reflect.getMetadata(MODULE_METADATA.PROVIDERS, FlightsModule),
     ).toContain(FlightPassengersService);
+  });
+
+  it('registers the flights list of an airline (FLT-05, FLT-06)', () => {
+    expect(controllers).toContain(AirlineFlightsController);
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.PROVIDERS, FlightsModule),
+    ).toContain(AirlineFlightsService);
   });
 
   it('exports FlightsService, for the cancellation by the airline (FLT-06)', () => {
