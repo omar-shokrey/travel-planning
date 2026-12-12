@@ -14,6 +14,7 @@ The admin console (`/api/admin/*`): account management, moderator accounts, prov
 | `POST /api/admin/moderators`                      | ACC-13         | Admin  |
 | `PATCH /api/admin/accounts/:id/suspend`           | ACC-15, ACC-16 | Admin  |
 | `PATCH /api/admin/accounts/:id/reactivate`        | ACC-15, ACC-16 | Admin  |
+| `GET /api/admin/providers`                        | ACC-15, ACC-13 | Admin  |
 | `PATCH /api/admin/providers/:type/:id/deactivate` | ACC-15         | Admin  |
 | `PATCH /api/admin/providers/:type/:id/reactivate` | ACC-15         | Admin  |
 | `GET /api/admin/reports`                          | GEN-10         | Admin  |
@@ -176,6 +177,18 @@ A bonus feature, approved by the team leader. The backend of the admin analytics
 - **Status rules.** Suspending a suspended account or reactivating an active one answers 409. A deactivated account (closed by its owner, ACC-12) answers 409 to both: an admin does not reopen it.
 - **Two admins at once.** `UsersService.changeStatus(id, from, to)` changes the status only if it still is `from`, in one `findOneAndUpdate`. The request that loses answers 409 ("changed by another request") and ends no session.
 - **Audit (GEN-07):** a suspension and a reactivation are each recorded after the status change (`suspend_user`, `reactivate_user`, target the account, note its role). A refused change (404, 403, 409) records nothing.
+
+## Provider list (ACC-15, ACC-13)
+
+`GET /api/admin/providers?page=1&limit=10&type=airline&active=false&search=nile`
+
+- **Every airline and hotel, active and deactivated, in one list, read only.** The admin console needs it to choose the provider of a new moderator (ACC-13) and to deactivate or reactivate one (ACC-15): those routes take an id, and no other route lists the deactivated providers.
+- **One aggregation with `$unionWith`, in `AdminProvidersService`.** One sorted page across two collections cannot be built from two separate paginated lists, so it follows the booking list (ACC-17): it starts from `airlines` and adds `hotels`, then `$sort`, then `$facet` gives the page and the total. With `type`, only that collection is read. The flights and hotels modules own the writes.
+- **Each side is filtered before the union**, so only matching providers are merged and sorted. No index covers this: `hotels` has `(cityId, active)`, which does not help without a city, and a "contains" search cannot use one. The two collections are small; an index is a later change for their owners if the list ever gets slow.
+- **`active` is `true` or `false` only**; anything else answers 400. `active=true` matches "not false", as in the flight search, because a provider stored before the field existed counts as active. The response says `active: true` for it.
+- **`search` matches part of the name, or of the code of an airline, in any letter case.** Admins know airlines by their code too. It is plain text: `containsKeyword` of the blog module escapes it and builds the `$regex` string form (see the account list above for why not a RegExp object). It is imported, not copied; moving it to `common/` is a shared-layer change of its own. A blank search means no search, and it is limited to 100 characters, the longest name.
+- **The order is the name, then the type, then `_id`**, so pages are stable when names are equal. The collation `{ locale: 'en', strength: 2 }` ignores the letter case of names; MongoDB applies it to the whole aggregation, the union included.
+- **The item** (`ProviderListItemResponseDto`): `type`, `id`, `name`, `active`, plus `code` for an airline or `cityId` and `countryCode` for a hotel. The fields of the other kind are left out. The logo, the address and the policies stay at the provider's own routes.
 
 ## Suspend moderators and deactivate providers (ACC-15)
 

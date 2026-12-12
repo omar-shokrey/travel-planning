@@ -35,6 +35,7 @@ import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { UserResponseDto } from '../users/dto/user-response.dto';
 import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminBookingsService } from './admin-bookings.service';
+import { AdminProvidersService } from './admin-providers.service';
 import { AdminService } from './admin.service';
 import { AdminBookingResponseDto } from './dto/admin-booking-response.dto';
 import { ListAdminBookingsQueryDto } from './dto/list-admin-bookings-query.dto';
@@ -43,6 +44,8 @@ import { ProviderAnalyticsResponseDto } from './dto/provider-analytics-response.
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { ListAccountsQueryDto } from './dto/list-accounts-query.dto';
 import { ListAuditLogsQueryDto } from './dto/list-audit-logs-query.dto';
+import { ListProvidersQueryDto } from './dto/list-providers-query.dto';
+import { ProviderListItemResponseDto } from './dto/provider-list-item-response.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ProviderStatusResponseDto } from './dto/provider-status-response.dto';
 import { PROVIDER_TYPE_MESSAGE } from './admin.constants';
@@ -65,6 +68,7 @@ export class AdminController {
     private readonly adminService: AdminService,
     private readonly adminBookingsService: AdminBookingsService,
     private readonly adminAnalyticsService: AdminAnalyticsService,
+    private readonly adminProvidersService: AdminProvidersService,
   ) {}
 
   @Get('accounts')
@@ -273,7 +277,27 @@ export class AdminController {
     return this.adminService.resetPassword(id, dto, adminId);
   }
 
-  // ---- Provider status (ACC-15) ----
+  // ---- Providers (ACC-15) ----
+
+  @Get('providers')
+  @ApiOperation({
+    summary: 'List all airlines and hotels (ACC-15, ACC-13)',
+    description:
+      'Admin only, read only. Every airline and hotel in one list, active and deactivated, by name (the letter case does not matter), then type, then id, 10 per page by default (GEN-05). Each item has the `type`, `id`, `name` and `active`, plus the `code` of an airline or the `cityId` and `countryCode` of a hotel. Use the `id` as `providerId` of POST /api/admin/moderators, or in PATCH /api/admin/providers/:type/:id/deactivate and /reactivate. `type` (airline or hotel) and `active` (true or false) filter; `search` matches part of the name, or of the code of an airline, in any letter case. All given filters must match. An empty result is `items: []`.',
+  })
+  @ApiPaginatedResponse(ProviderListItemResponseDto)
+  @ApiBadRequestResponse({
+    description:
+      '`page`, `limit`, `type`, `active` or `search` is invalid, or the query has a parameter that is not allowed',
+  })
+  @ApiForbiddenResponse({
+    description: 'The caller is not an administrator, or is suspended',
+  })
+  listProviders(
+    @Query() query: ListProvidersQueryDto,
+  ): Promise<PaginatedResponse<ProviderListItemResponseDto>> {
+    return this.adminProvidersService.list(query);
+  }
 
   @Patch('providers/:type/:id/deactivate')
   @ApiOperation({
