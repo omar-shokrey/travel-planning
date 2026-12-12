@@ -15,6 +15,15 @@ export interface FlightSearchForm {
   sortOrder: string;
 }
 
+/**
+ * The flights picked in the two lists of a round trip (FLT-12). They are in the
+ * address, next to the search. A new search or filter starts without them.
+ */
+export interface RoundTripPick {
+  outboundFlightId: string;
+  returnFlightId: string;
+}
+
 export type SearchQuery = Record<string, string | string[] | undefined>;
 
 export interface FlightSearch {
@@ -111,10 +120,19 @@ export function readFlightSearch(query: SearchQuery): FlightSearch {
   return { form, params: ready ? params : null, page, errors };
 }
 
+/** The picked flights in the address of `/flights`, '' where there is none. */
+export function readRoundTripPick(query: SearchQuery): RoundTripPick {
+  return {
+    outboundFlightId: one(query.outboundFlightId),
+    returnFlightId: one(query.returnFlightId),
+  };
+}
+
 /** The address of `/flights` with the form's values, empty ones left out. */
 export function flightSearchHref(
   form: FlightSearchForm,
-  changes: Partial<FlightSearchForm> & { page?: number } = {},
+  changes: Partial<FlightSearchForm> &
+    Partial<RoundTripPick> & { page?: number } = {},
 ): string {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries({ ...form, ...changes })) {
