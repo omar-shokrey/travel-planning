@@ -181,6 +181,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List all airlines and hotels (ACC-15, ACC-13)
+         * @description Admin only, read only. Every airline and hotel in one list, active and deactivated, by name (the letter case does not matter), then type, then id, 10 per page by default (GEN-05). Each item has the `type`, `id`, `name` and `active`, plus the `code` of an airline or the `cityId` and `countryCode` of a hotel. Use the `id` as `providerId` of POST /api/admin/moderators, or in PATCH /api/admin/providers/:type/:id/deactivate and /reactivate. `type` (airline or hotel) and `active` (true or false) filter; `search` matches part of the name, or of the code of an airline, in any letter case. All given filters must match. An empty result is `items: []`.
+         */
+        get: operations["AdminController_listProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/providers/{type}/{id}/deactivate": {
         parameters: {
             query?: never;
@@ -1695,6 +1715,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/airlines/{id}/flights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the flights of my airline (FLT-05, FLT-06)
+         * @description The airline moderator assigned to this airline only. Every flight of the airline, or only those with the `status` asked for, 10 per page by default (GEN-05). Upcoming flights come first, soonest first; then the past ones, latest first. A cancelled flight is placed by its departure time like any other.
+         *
+         *     `departed` is computed, not stored (FLT-30): once its departure time has passed, a scheduled flight is listed as `departed` and no longer as `scheduled`; a cancelled flight stays `cancelled`. Each flight has its local times (GEN-06) and, per cabin, `totalSeats` and `availableSeats` (total - booked - held).
+         */
+        get: operations["AirlineFlightsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/flights": {
         parameters: {
             query?: never;
@@ -2773,6 +2815,37 @@ export interface components {
              * @example Temp0rary1
              */
             temporaryPassword: string;
+        };
+        ProviderListItemResponseDto: {
+            /** @example hotel */
+            type: components["schemas"]["ProviderType"];
+            /**
+             * @description The id to link a moderator to it (`providerId`), or to deactivate or reactivate it
+             * @example 6740f1c2a4b5c6d7e8f90abc
+             */
+            id: string;
+            /** @example Nile View Hotel */
+            name: string;
+            /**
+             * @description false: deactivated, so hidden from search and cannot be booked; existing confirmed bookings remain valid
+             * @example true
+             */
+            active: boolean;
+            /**
+             * @description The airline code. Airlines only; left out for a hotel.
+             * @example MS
+             */
+            code?: string;
+            /**
+             * @description The id of the city of the hotel. Hotels only; left out for an airline.
+             * @example city_001
+             */
+            cityId?: string;
+            /**
+             * @description The country code of the hotel. Hotels only; left out for an airline.
+             * @example EG
+             */
+            countryCode?: string;
         };
         ProviderStatusResponseDto: {
             /**
@@ -5169,33 +5242,6 @@ export interface components {
              */
             maxExtraBags: number;
         };
-        CreateFlightDto: {
-            /**
-             * @description Flight number: 2 to 10 letters or digits. Outer spaces are removed and letters are uppercased, so " ms123 " is MS123. Unique per airline and departure date.
-             * @example MS123
-             */
-            flightNumber: string;
-            /**
-             * @description IATA code of the departure airport, from GET /api/airports (FLT-02). Uppercased.
-             * @example CAI
-             */
-            departureAirport: string;
-            /**
-             * @description IATA code of the arrival airport, from GET /api/airports (FLT-02). Must differ from the departure airport. Uppercased.
-             * @example JFK
-             */
-            arrivalAirport: string;
-            /**
-             * @description Departure date-time in the departure airport's local time, YYYY-MM-DDTHH:mm (seconds optional), with no Z and no offset. Stored in UTC. Must be in the future, and must exist in that time zone (not inside a clock change that skips it).
-             * @example 2027-06-15T14:30
-             */
-            departureLocal: string;
-            /**
-             * @description Arrival date-time in the arrival airport's local time, YYYY-MM-DDTHH:mm (seconds optional), with no Z and no offset. Stored in UTC. Must be after the departure, compared in UTC, and must exist in that time zone.
-             * @example 2027-06-15T18:30
-             */
-            arrivalLocal: string;
-        };
         CabinResponseDto: {
             /**
              * @description Cabin id, the `cabinId` of PATCH /api/flights/{id}/cabins/{cabinId}
@@ -5340,6 +5386,33 @@ export interface components {
              * @example 2026-11-18T10:00:00.000Z
              */
             updatedAt: string;
+        };
+        CreateFlightDto: {
+            /**
+             * @description Flight number: 2 to 10 letters or digits. Outer spaces are removed and letters are uppercased, so " ms123 " is MS123. Unique per airline and departure date.
+             * @example MS123
+             */
+            flightNumber: string;
+            /**
+             * @description IATA code of the departure airport, from GET /api/airports (FLT-02). Uppercased.
+             * @example CAI
+             */
+            departureAirport: string;
+            /**
+             * @description IATA code of the arrival airport, from GET /api/airports (FLT-02). Must differ from the departure airport. Uppercased.
+             * @example JFK
+             */
+            arrivalAirport: string;
+            /**
+             * @description Departure date-time in the departure airport's local time, YYYY-MM-DDTHH:mm (seconds optional), with no Z and no offset. Stored in UTC. Must be in the future, and must exist in that time zone (not inside a clock change that skips it).
+             * @example 2027-06-15T14:30
+             */
+            departureLocal: string;
+            /**
+             * @description Arrival date-time in the arrival airport's local time, YYYY-MM-DDTHH:mm (seconds optional), with no Z and no offset. Stored in UTC. Must be after the departure, compared in UTC, and must exist in that time zone.
+             * @example 2027-06-15T18:30
+             */
+            arrivalLocal: string;
         };
         UpdateFlightDto: {
             /**
@@ -7500,6 +7573,60 @@ export interface operations {
             };
             /** @description Account not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_listProviders: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Items per page */
+                limit?: number;
+                /** @description Only airlines or only hotels */
+                type?: components["schemas"]["ProviderType"];
+                /** @description true: only active providers; false: only deactivated ones. Leave it out for both. */
+                active?: boolean;
+                /** @description Part of the name, or of the code of an airline, in any letter case. Outer spaces are ignored. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ProviderListItemResponseDto"][];
+                        meta: components["schemas"]["PaginationMeta"];
+                    };
+                };
+            };
+            /** @description `page`, `limit`, `type`, `active` or `search` is invalid, or the query has a parameter that is not allowed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not logged in, or the access token is invalid or expired */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller is not an administrator, or is suspended */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12348,6 +12475,65 @@ export interface operations {
                 content?: never;
             };
             /** @description Airline not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AirlineFlightsController_list: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Items per page */
+                limit?: number;
+                /** @description Only the flights with this status now (FLT-30): a flight whose departure time has passed is `departed`, not `scheduled`, and a cancelled flight stays `cancelled`. Leave it out for every flight. */
+                status?: components["schemas"]["FlightStatus"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["FlightResponseDto"][];
+                        meta: components["schemas"]["PaginationMeta"];
+                    };
+                };
+            };
+            /** @description The airline id is not a valid id, `status` is not one of scheduled, cancelled or departed, `page` or `limit` is out of range, or a parameter is not allowed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an airline moderator, "You are not assigned to an airline", or "You can only list the flights of your own airline" (also for an id that no airline has) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description "Airline not found": the airline the moderator is assigned to no longer exists */
             404: {
                 headers: {
                     [name: string]: unknown;
