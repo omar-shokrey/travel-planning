@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  describeStayTiers,
   hasStayDates,
   hotelBookingHref,
   hotelDetailsHref,
@@ -87,24 +86,6 @@ test('the running total adds the chosen rooms only', () => {
     total: 0,
     capacity: 0,
   });
-});
-
-test('the cancellation tiers in words, before check-in', () => {
-  assert.deepEqual(describeStayTiers([]), ['No refund if you cancel.']);
-  assert.deepEqual(
-    describeStayTiers([
-      { daysBefore: 7, refundPercent: 50 },
-      { daysBefore: 30, refundPercent: 100 },
-    ]),
-    [
-      'Cancel 30 days or more before check-in: 100% refund.',
-      'Cancel 7 to 29 days before check-in: 50% refund.',
-      'Cancel less than 7 days before check-in: no refund.',
-    ],
-  );
-  assert.deepEqual(describeStayTiers([{ daysBefore: 0, refundPercent: 20 }]), [
-    'Cancel any time before check-in: 20% refund.',
-  ]);
 });
 
 test('a search card keeps one guest and one room in the hotel address', () => {

@@ -101,39 +101,3 @@ export function selectionSummary(
     capacity: chosen.reduce((sum, room) => sum + room.maxOccupancy, 0),
   };
 }
-
-function days(count: number): string {
-  return count === 1 ? '1 day' : `${count} days`;
-}
-
-/**
- * A hotel's cancellation tiers in words (HTL-10): the tier with the highest
- * threshold that does not exceed the days left before check-in applies; with
- * none, there is no refund.
- */
-export function describeStayTiers(
-  tiers: { daysBefore: number; refundPercent: number }[],
-): string[] {
-  if (tiers.length === 0) return ['No refund if you cancel.'];
-  const sorted = [...tiers].sort((a, b) => b.daysBefore - a.daysBefore);
-  const lines = sorted.map(({ daysBefore, refundPercent }, index) => {
-    const refund =
-      refundPercent === 0 ? 'no refund' : `${refundPercent}% refund`;
-    if (index === 0)
-      return daysBefore === 0
-        ? `Cancel any time before check-in: ${refund}.`
-        : `Cancel ${days(daysBefore)} or more before check-in: ${refund}.`;
-    const below = sorted[index - 1].daysBefore - 1;
-    return below === daysBefore
-      ? `Cancel ${days(daysBefore)} before check-in: ${refund}.`
-      : `Cancel ${daysBefore} to ${days(below)} before check-in: ${refund}.`;
-  });
-  const lowest = sorted[sorted.length - 1].daysBefore;
-  if (lowest > 0)
-    lines.push(
-      lowest === 1
-        ? 'Cancel on the day of check-in: no refund.'
-        : `Cancel less than ${days(lowest)} before check-in: no refund.`,
-    );
-  return lines;
-}

@@ -9,13 +9,13 @@ import { Notice } from '@/components/ui/notice';
 import { useToast } from '@/components/ui/toast';
 import {
   airlineTierErrors,
-  describeAirlineTiers,
   MAX_AIRLINE_TIERS,
   toAirlineTiers,
 } from '@/lib/airline-console';
 import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
+import { describeCancellationTiers } from '@/lib/cancellation-tiers';
 import { useApiForm } from '@/lib/use-api-form';
 
 type SavedTier = Schemas['CancellationTierResponseDto'];
@@ -189,9 +189,11 @@ export function CancellationForm({
         <h3 className="text-card-title">What travellers will read</h3>
         {complete ? (
           <ul className="list-disc pl-5 text-small">
-            {describeAirlineTiers(toAirlineTiers(tiers)).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
+            {describeCancellationTiers(toAirlineTiers(tiers), 'departure').map(
+              (line) => (
+                <li key={line}>{line}</li>
+              ),
+            )}
           </ul>
         ) : (
           <p className="text-small text-text-2">

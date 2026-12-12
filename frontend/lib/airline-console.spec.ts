@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   airlineTierErrors,
-  describeAirlineTiers,
   LOGO_MAX_BYTES,
   logoError,
   toAirlineTiers,
@@ -78,46 +77,6 @@ test('tiers are sent as numbers, highest threshold first', () => {
       { daysBefore: 30, refundPercent: 100 },
       { daysBefore: 7, refundPercent: 50 },
       { daysBefore: 1, refundPercent: 25 },
-    ],
-  );
-});
-
-test('no tier is no refund', () => {
-  assert.deepEqual(describeAirlineTiers([]), ['No refund if you cancel.']);
-});
-
-test('the policy in words follows the highest tier that applies', () => {
-  assert.deepEqual(
-    describeAirlineTiers([
-      { daysBefore: 7, refundPercent: 50 },
-      { daysBefore: 30, refundPercent: 100 },
-      { daysBefore: 6, refundPercent: 0 },
-    ]),
-    [
-      'Cancel 30 days or more before departure: 100% refund.',
-      'Cancel 7 to 29 days before departure: 50% refund.',
-      'Cancel 6 days before departure: no refund.',
-      'Cancel less than 6 days before departure: no refund.',
-    ],
-  );
-});
-
-test('a tier at 0 days covers the day of departure', () => {
-  assert.deepEqual(
-    describeAirlineTiers([
-      { daysBefore: 2, refundPercent: 80 },
-      { daysBefore: 0, refundPercent: 10 },
-    ]),
-    [
-      'Cancel 2 days or more before departure: 80% refund.',
-      'Cancel 0 to 1 day before departure: 10% refund.',
-    ],
-  );
-  assert.deepEqual(
-    describeAirlineTiers([{ daysBefore: 1, refundPercent: 40 }]),
-    [
-      'Cancel 1 day or more before departure: 40% refund.',
-      'Cancel on the day of departure: no refund.',
     ],
   );
 });

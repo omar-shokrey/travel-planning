@@ -66,38 +66,3 @@ export function toAirlineTiers(
     }))
     .sort((a, b) => b.daysBefore - a.daysBefore);
 }
-
-function days(count: number): string {
-  return count === 1 ? '1 day' : `${count} days`;
-}
-
-/**
- * The policy in words, as a traveller reads it. The refund is the tier with
- * the highest threshold that does not exceed the days left; none is 0%.
- */
-export function describeAirlineTiers(
-  tiers: { daysBefore: number; refundPercent: number }[],
-): string[] {
-  if (tiers.length === 0) return ['No refund if you cancel.'];
-  const sorted = [...tiers].sort((a, b) => b.daysBefore - a.daysBefore);
-  const lines = sorted.map(({ daysBefore, refundPercent }, index) => {
-    const refund =
-      refundPercent === 0 ? 'no refund' : `${refundPercent}% refund`;
-    if (index === 0)
-      return daysBefore === 0
-        ? `Cancel any time before departure: ${refund}.`
-        : `Cancel ${days(daysBefore)} or more before departure: ${refund}.`;
-    const below = sorted[index - 1].daysBefore - 1;
-    return below === daysBefore
-      ? `Cancel ${days(daysBefore)} before departure: ${refund}.`
-      : `Cancel ${daysBefore} to ${days(below)} before departure: ${refund}.`;
-  });
-  const lowest = sorted[sorted.length - 1].daysBefore;
-  if (lowest > 0)
-    lines.push(
-      lowest === 1
-        ? 'Cancel on the day of departure: no refund.'
-        : `Cancel less than ${days(lowest)} before departure: no refund.`,
-    );
-  return lines;
-}
