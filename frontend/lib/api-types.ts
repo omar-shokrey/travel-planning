@@ -603,6 +603,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/posts/mine/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one of my posts, in any status (BLG-04)
+         * @description Registered users only. One of your own posts with its body, whatever its status: a draft, a published post, or a post an admin hid (GEN-10), for example to open it in the editor. It is the same answer as `PATCH /api/posts/{id}`. `GET /api/posts/{id}` still answers only for published posts that are not hidden. Another user’s post answers 403, as on every route that changes a post.
+         */
+        get: operations["PostsController_findMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/posts/{id}": {
         parameters: {
             query?: never;
@@ -8688,6 +8708,56 @@ export interface operations {
             };
             /** @description The caller is not a registered user (moderators and admins have no posts), or the account is suspended */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_findMine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The post, with its body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostResponseDto"];
+                };
+            };
+            /** @description The post id is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not logged in, or the access token is invalid or expired */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller is not a registered user (moderators and admins have no posts), the account is suspended, or the post belongs to another user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The requested post does not exist. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
