@@ -10,8 +10,8 @@ export interface NotificationLink {
 /**
  * The page that a notification is about, from its `linkType` and `linkId`
  * (GEN-01), or `null` when no page exists for it yet. A booking has no page of
- * its own: its list on the trips page is where the reader finds it. Flights
- * and hotels have no page by id yet, so they get no link.
+ * its own: its list on the trips page is where the reader finds it. Hotels
+ * have no page by id yet, so they get no link.
  */
 export function notificationLink(
   linkType: LinkType | null,
@@ -24,6 +24,10 @@ export function notificationLink(
     case 'hotel_booking':
       return { href: '/trips#hotels', label: 'See your hotel bookings' };
     case 'flight':
+      return {
+        href: `/flights/${encodeURIComponent(linkId)}`,
+        label: 'See the flight',
+      };
     case 'hotel':
       return null;
   }

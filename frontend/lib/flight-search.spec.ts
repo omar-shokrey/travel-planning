@@ -4,6 +4,7 @@ import {
   flightSearchHref,
   formatDuration,
   readFlightSearch,
+  readRoundTripPick,
 } from './flight-search.ts';
 
 const HOME = {
@@ -92,6 +93,22 @@ test('the address keeps the search and changes one value', () => {
     flightSearchHref(form, { sortBy: '' }),
     '/flights?from=CAI&to=JFK&departureDate=2027-06-15&passengers=2',
   );
+});
+
+test('the picked flights of a round trip stay in the address', () => {
+  const { form } = readFlightSearch({ ...HOME, returnDate: '2027-06-20' });
+  const href = flightSearchHref(form, {
+    outboundFlightId: 'a1',
+    returnFlightId: '',
+    page: 2,
+  });
+  const query = Object.fromEntries(new URLSearchParams(href.split('?')[1]));
+  assert.equal(query.page, '2');
+  assert.equal('returnFlightId' in query, false);
+  assert.deepEqual(readRoundTripPick(query), {
+    outboundFlightId: 'a1',
+    returnFlightId: '',
+  });
 });
 
 test('the duration of a flight', () => {
