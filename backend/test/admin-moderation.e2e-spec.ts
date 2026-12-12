@@ -374,7 +374,7 @@ describe('Admin report handling and moderation (e2e, GEN-10)', () => {
 
     it.each([
       ['status=closed', 'status'],
-      ['targetType=review', 'targetType'],
+      ['targetType=booking', 'targetType'],
       ['limit=51', 'limit'],
       ['reporterId=x', 'reporterId'],
     ])('answers 400 for %s', async (query, field) => {
@@ -714,12 +714,12 @@ describe('Admin report handling and moderation (e2e, GEN-10)', () => {
     });
 
     it('answers 400 for an unknown content type or a bad id', async () => {
-      const badType = await moderate('review', id('pDismiss'), {
+      const badType = await moderate('booking', id('pDismiss'), {
         moderation: 'hidden',
       });
       expect(badType.status).toBe(400);
       expect(badType.body.message).toBe(
-        'type must be one of: post, itinerary, comment',
+        'type must be one of: post, itinerary, comment, review',
       );
 
       expect((await remove('post', 'abc')).status).toBe(400);
