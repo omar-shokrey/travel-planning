@@ -63,6 +63,16 @@ describe('ItineraryFlightsQueryDto (ITN-26)', () => {
     expect(dto.returnDate).toBeUndefined();
   });
 
+  it.each([
+    [{}, 0],
+    [{ page: '3', limit: '20' }, 40],
+  ])(
+    'computes the skip of the page %p, which OmitType does not copy',
+    async (paging, skip) => {
+      expect((await parse({ ...VALID, ...paging })).skip).toBe(skip);
+    },
+  );
+
   it('trims and uppercases the origin', async () => {
     expect(
       (await parse({ ...VALID, originAirport: ' cai ' })).originAirport,
