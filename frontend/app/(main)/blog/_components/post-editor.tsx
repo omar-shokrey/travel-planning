@@ -41,7 +41,7 @@ const UPLOAD_TIMEOUT_MS = 120_000;
  * post is created on its first save and stays in this editor afterwards,
  * because the API cannot read a draft back yet.
  *
- * TODO(backend): #<issue> (BLG-04) GET /api/posts/:id returns only published
+ * TODO(backend): #318 (BLG-04) GET /api/posts/:id returns only published
  * posts and GET /api/posts/mine has no body, so a draft cannot be opened here
  * again. When a route returns the author's own post in any status with its
  * body, load drafts with it and drop the warning before "Move to drafts".
