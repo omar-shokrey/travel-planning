@@ -13,7 +13,7 @@ import {
   readFlightSearch,
 } from '@/lib/flight-search';
 import { AirportFields } from '../_components/airport-fields';
-import { FlightCard } from './_components/flight-card';
+import { FlightCard } from '@/components/flight-card';
 import { FlightFilters } from './_components/flight-filters';
 
 export const metadata: Metadata = { title: 'Flights' };
