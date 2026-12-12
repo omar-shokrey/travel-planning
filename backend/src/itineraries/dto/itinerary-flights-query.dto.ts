@@ -8,6 +8,7 @@ import {
   IsString,
   Matches,
 } from 'class-validator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { SearchFlightsQueryDto } from '../../flights/dto/search-flights-query.dto';
 import {
   AIRPORT_CODE_PATTERN,
@@ -95,3 +96,13 @@ export class ItineraryFlightsQueryDto extends OmitType(SearchFlightsQueryDto, [
   )
   returnDate?: string;
 }
+
+// OmitType copies the fields and their rules, not accessors, so `skip` would
+// be undefined and MongoDB would refuse the search (a 500). The accessor of
+// PaginationQueryDto is put back as it is, instead of a second copy of its
+// code: the getter computes it, and the setter keeps a sent `?skip=5` a 400.
+Object.defineProperty(
+  ItineraryFlightsQueryDto.prototype,
+  'skip',
+  Object.getOwnPropertyDescriptor(PaginationQueryDto.prototype, 'skip')!,
+);

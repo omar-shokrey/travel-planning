@@ -2292,3 +2292,17 @@ Claude made the dialog close only when the press and the release are both on the
 Accepted, changed, or rejected:
 Accepted: the four fixes. Changed: the timeout check of the browser is not a committed test, because frontend/ has no browser tests yet. Rejected: nothing. Then the smaller findings: formMessage (lib/form-message.ts, with a unit test) keeps for the whole form an API error about a field the form does not have; Skeleton got a shape prop, the Log in button uses px-4! and cn explains how to override (no merge package, AGENTS.md asks for no new packages); the root layout and global-error share Inter from app/fonts.ts; proxy.ts passes the requested path in the x-request-path header, so the console login comes back to the page with its query. Changed: the review said global-error fell back to a serif font; in Chrome it fell back to the system sans-serif font, so only the shared Inter was added, no CSS fallback. All checks passed again in Chrome (17 in all) and with format, lint, typecheck, build and npm test (30 tests).
 ================================================
+
+================================================
+Date: 2026-12-12
+Student: Ali Ahmed
+Tool: Claude Code (Claude Opus 5.5)
+Branch / Issue: fix/ITN-26-itinerary-flights-skip / no open issue (bug in #80, found while testing #302), PR #327
+Related Requirement: ITN-26
+Prompt:
+GET /api/itineraries/:id/flights answered 500 for every valid request (MongoDB: "Expected a number in: $skip: null"). Claude Code found this while testing #302 and passed the fix to a second Claude Code session: fix it inside the itineraries module, keep ?skip=5 a 400, check whether other DTOs built with OmitType or PickType from a pagination DTO have the same problem, and add regression tests. I then approved the commit and the pull request.
+How the output was used:
+Claude put the skip accessor of PaginationQueryDto back on ItineraryFlightsQueryDto, because OmitType does not copy accessors, added two DTO test cases and test/itinerary-flights.e2e-spec.ts (both pages, page 2, one way, ?skip=5, 401 and 403), and updated the itineraries README. No other DTO has the problem. The tests for the bug failed before the fix. All backend checks passed, with the e2e tests on a throwaway local MongoDB.
+Accepted, changed, or rejected:
+Accepted: the fix, the tests and the README update. Changed: a code comment that gave a wrong reason (a TypeScript error that does not happen) was corrected by Claude after it compiled the alternative. Not done: a manual check in Swagger UI.
+================================================
