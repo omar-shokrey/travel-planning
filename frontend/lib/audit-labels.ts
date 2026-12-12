@@ -32,19 +32,47 @@ export const AUDIT_TARGET_LABELS: Record<AuditTargetType, string> = {
   itinerary: 'Itinerary',
 };
 
+interface TargetPage {
+  href: (id: string) => string;
+  /** The actions after which the page answers 404, so they get no link. */
+  closedBy: readonly AuditAction[];
+}
+
 /**
- * The console pages that can open a record by its id. None can yet:
+ * The pages that open a record by its id. The other types have none yet:
  * - `user`: the search of `/admin/accounts` matches names and emails, not ids;
- * - `report`: `/admin/reports/[id]` does not exist yet (#314).
+ * - `report`: `/admin/reports/[id]` does not exist yet (#314);
+ * - `airline`: no page shows one airline;
+ * - `comment` and `review`: they show on the page of their post or hotel, and
+ *   the record does not say which one.
  * Add a type here once its page works, and its target becomes a link.
  */
-const TARGET_PAGES: Partial<Record<AuditTargetType, (id: string) => string>> =
-  {};
+const TARGET_PAGES: Partial<Record<AuditTargetType, TargetPage>> = {
+  post: {
+    href: (id) => `/blog/${encodeURIComponent(id)}`,
+    closedBy: ['hide_content', 'delete_content'],
+  },
+  itinerary: {
+    href: (id) => `/itineraries/${encodeURIComponent(id)}`,
+    closedBy: ['hide_content', 'delete_content'],
+  },
+  hotel: {
+    href: (id) => `/hotels/${encodeURIComponent(id)}`,
+    closedBy: ['deactivate_provider'],
+  },
+};
 
-/** The page of the record an action touched, or `null` when none opens it. */
+/**
+ * The page of the record an action touched, or `null` when none opens it or
+ * the action itself closed it. A later change can still make a linked page
+ * answer 404, for example a post that was hidden after it was shown again: the
+ * record says what happened then, not how the target is now.
+ */
 export function auditTargetHref(
+  action: AuditAction,
   type: AuditTargetType,
   id: string,
 ): string | null {
-  return TARGET_PAGES[type]?.(id) ?? null;
+  const page = TARGET_PAGES[type];
+  return page && !page.closedBy.includes(action) ? page.href(id) : null;
 }

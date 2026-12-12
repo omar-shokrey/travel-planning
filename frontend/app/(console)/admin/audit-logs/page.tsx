@@ -141,6 +141,7 @@ export default async function AdminAuditLogsPage({
               <tbody>
                 {results.items.map((log) => {
                   const targetHref = auditTargetHref(
+                    log.action,
                     log.targetType,
                     log.targetId,
                   );
