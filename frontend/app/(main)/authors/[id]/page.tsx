@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Pagination } from '@/components/ui/pagination';
 import { Tag } from '@/components/ui/tag';
 import { toApiError } from '@/lib/api/api-error';
+import { countryName } from '@/lib/api/mocks/countries';
 import { apiServer } from '@/lib/api/server';
 import type { Schemas } from '@/lib/api/types';
 import { formatDate } from '@/lib/format-date';
@@ -76,7 +77,11 @@ export default async function AuthorPage({
           Posts ({author.posts.meta.total})
         </h2>
         {author.posts.items.length === 0 ? (
-          <p className="text-text-2">No published posts yet.</p>
+          <p className="text-text-2">
+            {author.posts.meta.total === 0
+              ? 'No published posts yet.'
+              : 'No posts on this page.'}
+          </p>
         ) : (
           <ul className="flex flex-col gap-4">
             {author.posts.items.map((post) => (
@@ -126,18 +131,26 @@ export default async function AuthorPage({
           Public itineraries ({author.itineraries.meta.total})
         </h2>
         {author.itineraries.items.length === 0 ? (
-          <p className="text-text-2">No public itineraries yet.</p>
+          <p className="text-text-2">
+            {author.itineraries.meta.total === 0
+              ? 'No public itineraries yet.'
+              : 'No itineraries on this page.'}
+          </p>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {author.itineraries.items.map((itinerary) => (
               <li key={itinerary.id}>
-                {/* No link yet: the public itinerary page is built with the itineraries. */}
                 <Card className="flex h-full flex-col gap-1">
                   <h3 className="text-card-title break-words">
-                    {itinerary.title}
+                    <Link
+                      href={`/itineraries/${itinerary.id}`}
+                      className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {itinerary.title}
+                    </Link>
                   </h3>
                   <p className="text-text-2">
-                    {itinerary.countries.join(', ')}
+                    {itinerary.countries.map(countryName).join(', ')}
                   </p>
                   <p className="text-small text-text-2">
                     Starts{' '}
