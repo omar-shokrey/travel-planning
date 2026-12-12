@@ -17,12 +17,15 @@ export function MoneyFields({
   amountName,
   amountLabel,
   optional = false,
+  hint,
   initial,
   errors,
 }: {
   amountName: string;
   amountLabel: string;
   optional?: boolean;
+  /** Shown under the amount. */
+  hint?: string;
   initial?: { amount: number; currency: string } | null;
   errors: Record<string, string>;
 }) {
@@ -30,7 +33,12 @@ export function MoneyFields({
 
   return (
     <div className="grid grid-cols-[1fr_8rem] gap-3">
-      <Field label={amountLabel} optional={optional} error={errors[amountName]}>
+      <Field
+        label={amountLabel}
+        optional={optional}
+        hint={hint}
+        error={errors[amountName]}
+      >
         {(control) => (
           <Input
             {...control}

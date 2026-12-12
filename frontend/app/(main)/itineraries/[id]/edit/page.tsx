@@ -17,6 +17,7 @@ import { BudgetSummary } from './_components/budget-summary';
 import { DayCard } from './_components/day-card';
 import { cityName } from './_components/labels';
 import { SettingsForm } from './_components/settings-form';
+import { FlightSearch, HotelSearch } from './_components/trip-search';
 
 export const metadata: Metadata = { title: 'Edit itinerary' };
 
@@ -170,6 +171,30 @@ export default async function EditItineraryPage({
           <Notice>An itinerary has {MAX_DAYS} days at most.</Notice>
         )}
       </section>
+
+      <Section id="stays" title="Hotels for a stay">
+        {cityGroups.length === 0 ? (
+          <p className="text-text-2">
+            Add a day first: the hotels are for the nights in one city.
+          </p>
+        ) : (
+          <HotelSearch itineraryId={itinerary.id} cityGroups={cityGroups} />
+        )}
+      </Section>
+
+      <Section id="flights" title="Flights to the first city">
+        {lastDay ? (
+          <FlightSearch
+            itineraryId={itinerary.id}
+            startDate={itinerary.startDate}
+            lastDate={lastDay.date}
+          />
+        ) : (
+          <p className="text-text-2">
+            Add a day first: the flights go to the city of the first day.
+          </p>
+        )}
+      </Section>
 
       <Section id="budget" title="Budget">
         <BudgetSummary summary={summary} />

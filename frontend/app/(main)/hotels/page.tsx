@@ -5,7 +5,8 @@ import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
 import { SearchField, SearchPill } from '@/components/ui/search-pill';
 import { type ApiError, toApiError } from '@/lib/api/api-error';
-import { CITIES, COUNTRIES } from '@/lib/api/mocks/cities';
+import { CITIES } from '@/lib/api/mocks/cities';
+import { COUNTRIES } from '@/lib/api/mocks/countries';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import {
@@ -13,7 +14,7 @@ import {
   hotelSearchHref,
   readHotelSearch,
 } from '@/lib/hotel-search';
-import { HotelCard } from './_components/hotel-card';
+import { HotelCard } from '@/components/hotel-card';
 import { HotelFilters } from './_components/hotel-filters';
 import { WhereFields } from './_components/where-fields';
 
