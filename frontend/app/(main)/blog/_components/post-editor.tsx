@@ -33,6 +33,9 @@ export interface EditablePost {
 const MAX_TAGS = 5;
 const MAX_IMAGES = 5;
 
+/** Five photos of 5 MB take longer than the usual limit of a call. */
+const UPLOAD_TIMEOUT_MS = 120_000;
+
 /**
  * BLG-01 (write), BLG-04 (edit), BLG-08 (tags) and BLG-10 (images). A new
  * post is created on its first save and stays in this editor afterwards,
@@ -139,6 +142,7 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
               <Button
                 variant="secondary"
                 loading={save.pending && clicked === 'draft'}
+                disabled={save.pending}
                 onClick={() => setConfirmingDraft(true)}
               >
                 Move to drafts
@@ -146,6 +150,7 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
               <Button
                 type="submit"
                 loading={save.pending && clicked === 'published'}
+                disabled={save.pending}
                 onClick={() => choose('published')}
               >
                 Save changes
@@ -157,6 +162,7 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
                 type="submit"
                 variant="secondary"
                 loading={save.pending && clicked === 'draft'}
+                disabled={save.pending}
                 onClick={() => choose('draft')}
               >
                 Save draft
@@ -164,6 +170,7 @@ export function PostEditor({ initial }: { initial: EditablePost | null }) {
               <Button
                 type="submit"
                 loading={save.pending && clicked === 'published'}
+                disabled={save.pending}
                 onClick={() => choose('published')}
               >
                 Publish
@@ -250,6 +257,7 @@ function PostImages({
     const { data: saved } = await api.post<Schemas['PostResponseDto']>(
       path,
       data,
+      { timeout: UPLOAD_TIMEOUT_MS },
     );
     onChange(saved);
     setRound((now) => now + 1);
