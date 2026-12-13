@@ -2,6 +2,7 @@ import { Star } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { SaveFavourite } from '@/components/save-favourite';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/link-button';
@@ -14,6 +15,7 @@ import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
 import { getUser } from '@/lib/auth/server';
 import { describeCancellationTiers } from '@/lib/cancellation-tiers';
+import { canSaveFavourites, loadSavedState } from '@/lib/favourites';
 import { formatLocalTime } from '@/lib/format-date';
 import {
   hasStayDates,
@@ -67,8 +69,8 @@ export async function generateMetadata({
 
 /**
  * HTL-02 (profile, policies, rooms with dates), HTL-15 (choose the free rooms),
- * HTL-24 (rating and reviews) and GEN-09 (report a review). Public: guests see
- * everything.
+ * HTL-24 (rating and reviews), GEN-09 (report a review) and BON-02 (save the
+ * hotel). Public: guests see everything.
  */
 export default async function HotelDetailsPage({
   params,
@@ -112,12 +114,10 @@ export default async function HotelDetailsPage({
   } catch {
     reviews = null;
   }
-  const ownReviewIds = await loadOwnReviewIds(
-    api,
-    user,
-    hotel.id,
-    reviews?.items ?? [],
-  );
+  const [ownReviewIds, savedState] = await Promise.all([
+    loadOwnReviewIds(api, user, hotel.id, reviews?.items ?? []),
+    loadSavedState(api, user, 'hotel', hotel.id),
+  ]);
 
   const stayErrors = roomsFailure?.fieldErrors ?? {};
   const otherStayErrors = Object.entries(stayErrors)
@@ -135,7 +135,24 @@ export default async function HotelDetailsPage({
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-8">
           <header className="flex flex-col gap-2">
-            <h1 className="text-page-title">{hotel.name}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="min-w-0 text-page-title break-words">
+                {hotel.name}
+              </h1>
+              {canSaveFavourites(user) && (
+                <SaveFavourite
+                  {...savedState}
+                  targetType="hotel"
+                  targetId={hotel.id}
+                  itemName={hotel.name}
+                  path={hotelDetailsHref(hotel.id, stay, {
+                    roomsPage,
+                    reviewPage,
+                  })}
+                  signedIn={user !== null}
+                />
+              )}
+            </div>
             <p className="text-text-2">
               {hotel.starClass}-star hotel · {place}
             </p>

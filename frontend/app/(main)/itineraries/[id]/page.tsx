@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ReportButton } from '@/components/report-button';
+import { SaveFavourite } from '@/components/save-favourite';
 import { Card } from '@/components/ui/card';
 import { Price } from '@/components/ui/price';
 import { toApiError } from '@/lib/api/api-error';
@@ -10,6 +11,7 @@ import { apiServer } from '@/lib/api/server';
 import type { Schemas } from '@/lib/api/types';
 import { imageUrl } from '@/lib/api-url';
 import { getUser } from '@/lib/auth/server';
+import { canSaveFavourites, loadSavedState } from '@/lib/favourites';
 import { formatDate } from '@/lib/format-date';
 import { BUDGET_CATEGORIES, cityName } from './edit/_components/labels';
 import { CloneButton } from './_components/clone-button';
@@ -33,7 +35,7 @@ function Amounts({ amounts }: { amounts: Money[] }) {
   );
 }
 
-/** ITN-21 and GEN-09: a public itinerary, read-only, to copy or report. */
+/** ITN-21, GEN-09 and BON-02: a public itinerary, to copy, report or save. */
 export default async function PublicItineraryPage({
   params,
 }: PageProps<'/itineraries/[id]'>) {
@@ -54,11 +56,26 @@ export default async function PublicItineraryPage({
 
   const path = `/itineraries/${itinerary.id}`;
   const mine = user?.id === itinerary.ownerId;
+  const savedState = await loadSavedState(api, user, 'itinerary', itinerary.id);
 
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-gutter py-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-page-title break-words">{itinerary.title}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 text-page-title break-words">
+            {itinerary.title}
+          </h1>
+          {canSaveFavourites(user) && (
+            <SaveFavourite
+              {...savedState}
+              targetType="itinerary"
+              targetId={itinerary.id}
+              itemName={itinerary.title}
+              path={path}
+              signedIn={user !== null}
+            />
+          )}
+        </div>
         <p className="text-text-2">
           By {itinerary.author.name} ·{' '}
           {itinerary.countries.map(countryName).join(', ')}
