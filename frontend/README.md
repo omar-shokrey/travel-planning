@@ -179,7 +179,7 @@ Good to know:
 - **Slow calls.** A call stops after 15 seconds (`API_TIMEOUT_MS`) with the "did not answer" error. An upload may take longer: give it its own limit, `api.post(url, form, { timeout: 120_000 })`.
 - **Session.** An expired login, a suspended account and a temporary password are handled in one place, `lib/api/create-api.ts`. A page does nothing for them. Only a request that the visitor did not ask for, such as the unread count in the header, needs `{ background: true }`: it never sends anyone to the login page.
 - **Money** is whole cents plus a currency. Always show it with `Price`.
-- **Photos.** The API returns a path. `ListingCard` and `imageUrl()` add the host.
+- **Photos.** The API returns a path. `ListingCard` and `imageUrl()` add the host. A photo of our own is a file in `public/images/`: import it and pass it as `photo` to `ListingCard`, or as `image` to `EmptyState` and `StatusPage`. It is used as it is and wins over `photoUrl`. Never use one for a hotel or other data from the API.
 - **Delete, cancel, suspend** always ask first, with `ConfirmDialog`. The button names the action.
 - **Roles.** `RoleGate` hides a button that a role cannot use. It does not protect anything.
 
