@@ -122,18 +122,15 @@ export default async function MyPostsPage({
                   <td className="tabular-nums">{post.commentCount}</td>
                   <td>
                     <div className="flex flex-col items-start gap-1">
-                      {readable ? (
-                        <LinkButton
-                          href={`/blog/${post.id}/edit`}
-                          variant="ghost"
-                          size="sm"
-                        >
-                          Edit<span className="sr-only"> {post.title}</span>
-                        </LinkButton>
-                      ) : (
-                        !published && (
-                          <PublishDraft id={post.id} title={post.title} />
-                        )
+                      <LinkButton
+                        href={`/blog/${post.id}/edit`}
+                        variant="ghost"
+                        size="sm"
+                      >
+                        Edit<span className="sr-only"> {post.title}</span>
+                      </LinkButton>
+                      {!published && (
+                        <PublishDraft id={post.id} title={post.title} />
                       )}
                       <DeletePost id={post.id} title={post.title} />
                     </div>

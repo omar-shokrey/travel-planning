@@ -276,7 +276,7 @@ export interface paths {
         head?: never;
         /**
          * Resolve a report (GEN-10)
-         * @description Admin only. Resolves an open report with `action`: `dismiss` (the content stays as it is), `hide` (only its author and admins still see it) or `delete` (the content and its images are deleted). The report gets the status `dismissed`, `hidden` or `deleted`, with the admin as `resolvedBy` and the time as `resolvedAt`. `hide` and `delete` also resolve the other open reports of the same content the same way. Deleting content that its author already deleted just closes the report.
+         * @description Admin only. Resolves an open report with `action`: `dismiss` (the content stays as it is), `hide` (only its author and admins still see it) or `delete` (the content and its images are deleted). The report gets the status `dismissed`, `hidden` or `deleted`, with the admin as `resolvedBy` and the time as `resolvedAt`. `hide` and `delete` also resolve the other open reports of the same content the same way. Deleting content that its author already deleted just closes the report. Hiding or deleting a hotel review also recomputes the `averageRating` and `ratingCount` of the hotel.
          */
         patch: operations["AdminModerationController_resolveReport"];
         trace?: never;
@@ -289,22 +289,22 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * View a post, a comment or an itinerary (GEN-10)
-         * @description Admin only. Any post (a draft too), comment or itinerary, whoever wrote it and hidden or not: hidden content is visible only to its author and admins. Use it to read reported content (`targetType` and `targetId` of a report) before resolving the report. `moderation` says whether it is hidden; exactly one of `post`, `comment` and `itinerary` is set.
+         * View a post, a comment, a hotel review or an itinerary (GEN-10)
+         * @description Admin only. Any post (a draft too), comment, hotel review or itinerary, whoever wrote it and hidden or not: hidden content is visible only to its author and admins. Use it to read reported content (`targetType` and `targetId` of a report) before resolving the report. `moderation` says whether it is hidden; exactly one of `post`, `comment`, `review` and `itinerary` is set.
          */
         get: operations["AdminModerationController_viewContent"];
         put?: never;
         post?: never;
         /**
-         * Delete a post, a comment or an itinerary (GEN-10)
-         * @description Admin only. Deletes any post, comment or itinerary and its image files, whoever wrote it. Deleting a visible comment lowers the `commentCount` of the post by one. Its open reports are resolved as `deleted`; reports are kept as history. Clones of a deleted itinerary are not affected.
+         * Delete a post, a comment, a hotel review or an itinerary (GEN-10)
+         * @description Admin only. Deletes any post, comment, hotel review or itinerary and its image files, whoever wrote it. Deleting a visible comment lowers the `commentCount` of the post by one. Deleting a review also deletes the reply of the hotel and recomputes the `averageRating` and `ratingCount` of the hotel. Its open reports are resolved as `deleted`; reports are kept as history. Clones of a deleted itinerary are not affected.
          */
         delete: operations["AdminModerationController_deleteContent"];
         options?: never;
         head?: never;
         /**
-         * Hide or show a post, a comment or an itinerary (GEN-10)
-         * @description Admin only. `moderation: hidden` hides the content from everyone but its author and admins, and resolves its open reports as `hidden`. `moderation: visible` shows it again (to undo a mistaken hide); resolved reports stay resolved. A hidden comment is left out of the comment list of its post for everyone and out of the `commentCount` of the post; its author can still edit or delete it. Section 8 of the project description has no route for this, so it follows the `DELETE` route below.
+         * Hide or show a post, a comment, a hotel review or an itinerary (GEN-10)
+         * @description Admin only. `moderation: hidden` hides the content from everyone but its author and admins, and resolves its open reports as `hidden`. `moderation: visible` shows it again (to undo a mistaken hide); resolved reports stay resolved. A hidden comment is left out of the comment list of its post for everyone and out of the `commentCount` of the post; its author can still edit or delete it. A hidden review is left out of the public reviews of its hotel, and the `averageRating` and `ratingCount` of the hotel are recomputed without it; its author still sees it in their reservation. Section 8 of the project description has no route for this, so it follows the `DELETE` route below.
          */
         patch: operations["AdminModerationController_moderateContent"];
         trace?: never;
@@ -2343,8 +2343,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Report a post, a comment or an itinerary (GEN-09)
-         * @description Registered users only. Send `targetType` (`post`, `comment` or `itinerary`), the `targetId` and a `reason` (1 to 500 characters after trimming); all three are required. A post must be published, a comment must be one you can see (not hidden, on a published post that is not hidden) and an itinerary must be one you can see (public, or your own). You cannot report your own content, and you can report each item only once. The reporter, the status (`open`) and the dates are set by the server; an admin handles the report later (GEN-10).
+         * Report a post, a comment, a hotel review or an itinerary (GEN-09)
+         * @description Registered users only. Send `targetType` (`post`, `comment`, `review` or `itinerary`), the `targetId` and a `reason` (1 to 500 characters after trimming); all three are required. A post must be published, a comment must be one you can see (not hidden, on a published post that is not hidden), a review must be one in the public list of its hotel (not hidden, of an active hotel) and an itinerary must be one you can see (public, or your own). You cannot report your own content, and you can report each item only once. The reporter, the status (`open`) and the dates are set by the server; an admin handles the report later (GEN-10).
          */
         post: operations["ReportsController_create"];
         delete?: never;
@@ -2887,7 +2887,7 @@ export interface components {
             /** @example 6745a1b2c3d4e5f6a7b8c9d1 */
             id: string;
             /** @enum {string} */
-            targetType: "post" | "itinerary" | "comment";
+            targetType: "post" | "itinerary" | "comment" | "review";
             /** @example 6745a1b2c3d4e5f6a7b8c9d0 */
             targetId: string;
             /** @example This post contains spam links. */
@@ -2922,7 +2922,7 @@ export interface components {
         /** @enum {string} */
         ReportStatus: "open" | "dismissed" | "hidden" | "deleted";
         /** @enum {string} */
-        ReportTargetType: "post" | "itinerary" | "comment";
+        ReportTargetType: "post" | "itinerary" | "comment" | "review";
         /**
          * @description Required. `dismiss` leaves the content as it is; `hide` hides it from everyone but its author and admins; `delete` deletes it. Hiding or deleting also resolves the other open reports of the same content.
          * @enum {string}
@@ -3002,6 +3002,51 @@ export interface components {
              * @example 2026-11-15T10:00:00.000Z
              */
             updatedAt: string;
+        };
+        ReviewReplyResponseDto: {
+            /** @example Thank you for staying with us. We hope to welcome you again. */
+            text: string;
+            /**
+             * @description When the hotel replied (UTC)
+             * @example 2027-06-22T09:15:00.000Z
+             */
+            repliedAt: string;
+        };
+        /**
+         * @description GEN-10: `hidden` when an admin hid the review
+         * @enum {string}
+         */
+        ReviewModeration: "visible" | "hidden";
+        AdminReviewResponseDto: {
+            /** @example 6740f1c2a4b5c6d7e8f90abc */
+            id: string;
+            /** @example 6740f1c2a4b5c6d7e8f90123 */
+            hotelId: string;
+            /** @example 6740f1c2a4b5c6d7e8f90456 */
+            bookingId: string;
+            /** @example 4 */
+            rating: number;
+            /** @example Quiet rooms and a friendly reception. */
+            text: string | null;
+            /** @description The hotel moderator's reply (HTL-26); `null` until there is one */
+            reply: components["schemas"]["ReviewReplyResponseDto"] | null;
+            /** @example 2027-06-20T10:00:00.000Z */
+            createdAt: string;
+            /**
+             * @description The author's last change; a reply does not change it (UTC)
+             * @example 2027-06-21T08:30:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description The user who wrote the review
+             * @example 6740f1c2a4b5c6d7e8f90789
+             */
+            authorId: string;
+            /**
+             * @description GEN-10: `hidden` when an admin hid the review
+             * @example visible
+             */
+            moderation: components["schemas"]["ReviewModeration"];
         };
         ActivityImageResponseDto: {
             /**
@@ -3302,7 +3347,7 @@ export interface components {
              * @example comment
              * @enum {string}
              */
-            type: "post" | "itinerary" | "comment";
+            type: "post" | "itinerary" | "comment" | "review";
             /** @example 6745a1b2c3d4e5f6a7b8c9d0 */
             id: string;
             /**
@@ -3315,6 +3360,8 @@ export interface components {
             post?: components["schemas"]["PostResponseDto"];
             /** @description Set when `type` is `comment` */
             comment?: components["schemas"]["CommentResponseDto"];
+            /** @description Set when `type` is `review`: a hotel review with its author, its hotel and the hotel's reply */
+            review?: components["schemas"]["AdminReviewResponseDto"];
             /** @description Set when `type` is `itinerary`, with its days, private or public */
             itinerary?: components["schemas"]["ItineraryDetailResponseDto"];
         };
@@ -3335,7 +3382,7 @@ export interface components {
              * @example post
              * @enum {string}
              */
-            type: "post" | "itinerary" | "comment";
+            type: "post" | "itinerary" | "comment" | "review";
             /** @example 6745a1b2c3d4e5f6a7b8c9d0 */
             id: string;
             /**
@@ -6756,15 +6803,6 @@ export interface components {
             /** @example upcoming */
             group: components["schemas"]["ReservationGroup"];
         };
-        ReviewReplyResponseDto: {
-            /** @example Thank you for staying with us. We hope to welcome you again. */
-            text: string;
-            /**
-             * @description When the hotel replied (UTC)
-             * @example 2027-06-22T09:15:00.000Z
-             */
-            repliedAt: string;
-        };
         ReviewResponseDto: {
             /** @example 6740f1c2a4b5c6d7e8f90abc */
             id: string;
@@ -6869,13 +6907,13 @@ export interface components {
         };
         CreateReportDto: {
             /**
-             * @description Required. What is reported: a blog post, a comment on a post, or an itinerary.
+             * @description Required. What is reported: a blog post, a comment on a post, a hotel review, or an itinerary.
              * @example post
              * @enum {string}
              */
-            targetType: "post" | "itinerary" | "comment";
+            targetType: "post" | "itinerary" | "comment" | "review";
             /**
-             * @description Required. The id of the post, comment or itinerary.
+             * @description Required. The id of the post, comment, review or itinerary.
              * @example 6745a1b2c3d4e5f6a7b8c9d0
              */
             targetId: string;
@@ -6889,7 +6927,7 @@ export interface components {
             /** @example 6745a1b2c3d4e5f6a7b8c9d1 */
             id: string;
             /** @enum {string} */
-            targetType: "post" | "itinerary" | "comment";
+            targetType: "post" | "itinerary" | "comment" | "review";
             /** @example 6745a1b2c3d4e5f6a7b8c9d0 */
             targetId: string;
             /** @example This post contains spam links. */
@@ -7894,8 +7932,8 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The kind of content */
-                type: "post" | "itinerary" | "comment";
-                /** @description The id of the post, comment or itinerary */
+                type: "post" | "itinerary" | "comment" | "review";
+                /** @description The id of the post, comment, review or itinerary */
                 id: string;
             };
             cookie?: never;
@@ -7910,7 +7948,7 @@ export interface operations {
                     "application/json": components["schemas"]["AdminContentResponseDto"];
                 };
             };
-            /** @description `type` is not `post`, `itinerary` or `comment`, or the id is not a valid id */
+            /** @description `type` is not `post`, `itinerary`, `comment` or `review`, or the id is not a valid id */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7931,7 +7969,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Post not found, comment not found, or itinerary not found */
+            /** @description Post not found, comment not found, review not found, or itinerary not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7946,8 +7984,8 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The kind of content */
-                type: "post" | "itinerary" | "comment";
-                /** @description The id of the post, comment or itinerary */
+                type: "post" | "itinerary" | "comment" | "review";
+                /** @description The id of the post, comment, review or itinerary */
                 id: string;
             };
             cookie?: never;
@@ -7961,7 +7999,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `type` is not `post`, `itinerary` or `comment`, or the id is not a valid id */
+            /** @description `type` is not `post`, `itinerary`, `comment` or `review`, or the id is not a valid id */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7982,7 +8020,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Post not found, comment not found, or itinerary not found */
+            /** @description Post not found, comment not found, review not found, or itinerary not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7997,8 +8035,8 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The kind of content */
-                type: "post" | "itinerary" | "comment";
-                /** @description The id of the post, comment or itinerary */
+                type: "post" | "itinerary" | "comment" | "review";
+                /** @description The id of the post, comment, review or itinerary */
                 id: string;
             };
             cookie?: never;
@@ -8018,7 +8056,7 @@ export interface operations {
                     "application/json": components["schemas"]["ContentModerationResponseDto"];
                 };
             };
-            /** @description `type` is not `post`, `itinerary` or `comment`, the id is not a valid id, `moderation` is missing, `null` or unknown, or the body has a field that is not allowed */
+            /** @description `type` is not `post`, `itinerary`, `comment` or `review`, the id is not a valid id, `moderation` is missing, `null` or unknown, or the body has a field that is not allowed */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8039,7 +8077,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Post not found, comment not found, or itinerary not found */
+            /** @description Post not found, comment not found, review not found, or itinerary not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14271,7 +14309,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description No such post, comment or itinerary, or one you cannot see (a draft or hidden post, a hidden comment or one on a draft or hidden post, or an itinerary that is private, hidden or of a deactivated author) */
+            /** @description No such post, comment, review or itinerary, or one you cannot see (a draft or hidden post, a hidden comment or one on a draft or hidden post, a hidden review or one of a deactivated hotel, or an itinerary that is private, hidden or of a deactivated author) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14802,9 +14840,9 @@ type ReadonlyArray<T> = [
 export const pathsApiAdminBookingsGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/bookings"]["get"]["parameters"]["query"]["status"]> = ["pending_payment", "confirmed", "completed", "expired", "cancelled"];
 export const pathsApiAdminProvidersTypeIdDeactivatePatchParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/providers/{type}/{id}/deactivate"]["patch"]["parameters"]["path"]["type"]> = ["hotel", "airline"];
 export const pathsApiAdminProvidersTypeIdReactivatePatchParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/providers/{type}/{id}/reactivate"]["patch"]["parameters"]["path"]["type"]> = ["hotel", "airline"];
-export const pathsApiAdminContentTypeIdGetParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["get"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment"];
-export const pathsApiAdminContentTypeIdDeleteParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["delete"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment"];
-export const pathsApiAdminContentTypeIdPatchParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["patch"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment"];
+export const pathsApiAdminContentTypeIdGetParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["get"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment", "review"];
+export const pathsApiAdminContentTypeIdDeleteParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["delete"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment", "review"];
+export const pathsApiAdminContentTypeIdPatchParametersPathTypeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/admin/content/{type}/{id}"]["patch"]["parameters"]["path"]["type"]> = ["post", "itinerary", "comment", "review"];
 export const pathsApiItinerariesIdFlightsGetParametersQuerySortByValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/itineraries/{id}/flights"]["get"]["parameters"]["query"]["sortBy"]> = ["price", "duration", "departureTime"];
 export const pathsApiItinerariesIdFlightsGetParametersQuerySortOrderValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/itineraries/{id}/flights"]["get"]["parameters"]["query"]["sortOrder"]> = ["asc", "desc"];
 export const pathsApiHotelsSearchGetParametersQuerySortByValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/hotels/search"]["get"]["parameters"]["query"]["sortBy"]> = ["name", "price", "rating"];
@@ -14821,21 +14859,22 @@ export const auditActionValues: ReadonlyArray<FlattenedDeepRequired<components>[
 export const auditTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AuditTargetType"]> = ["user", "airline", "hotel", "report", "post", "comment", "review", "itinerary"];
 export const createModeratorDtoRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateModeratorDto"]["role"]> = ["airline_moderator", "hotel_moderator"];
 export const providerStatusResponseDtoTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ProviderStatusResponseDto"]["type"]> = ["hotel", "airline"];
-export const adminReportResponseDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminReportResponseDto"]["targetType"]> = ["post", "itinerary", "comment"];
+export const adminReportResponseDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminReportResponseDto"]["targetType"]> = ["post", "itinerary", "comment", "review"];
 export const adminReportResponseDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminReportResponseDto"]["status"]> = ["open", "dismissed", "hidden", "deleted"];
 export const reportStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportStatus"]> = ["open", "dismissed", "hidden", "deleted"];
-export const reportTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportTargetType"]> = ["post", "itinerary", "comment"];
+export const reportTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportTargetType"]> = ["post", "itinerary", "comment", "review"];
 export const reportActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportAction"]> = ["dismiss", "hide", "delete"];
 export const postResponseDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PostResponseDto"]["status"]> = ["draft", "published"];
 export const commentModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CommentModeration"]> = ["visible", "hidden"];
+export const reviewModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReviewModeration"]> = ["visible", "hidden"];
 export const budgetEntryResponseDtoCategoryValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BudgetEntryResponseDto"]["category"]> = ["food", "accommodation", "local_transport", "activities"];
 export const linkedBookingResponseDtoBookingTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LinkedBookingResponseDto"]["bookingType"]> = ["flight", "hotel"];
 export const itineraryDetailResponseDtoVisibilityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ItineraryDetailResponseDto"]["visibility"]> = ["private", "public"];
 export const itineraryDetailResponseDtoModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ItineraryDetailResponseDto"]["moderation"]> = ["visible", "hidden"];
-export const adminContentResponseDtoTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminContentResponseDto"]["type"]> = ["post", "itinerary", "comment"];
+export const adminContentResponseDtoTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminContentResponseDto"]["type"]> = ["post", "itinerary", "comment", "review"];
 export const adminContentResponseDtoModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AdminContentResponseDto"]["moderation"]> = ["visible", "hidden"];
 export const contentModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContentModeration"]> = ["visible", "hidden"];
-export const contentModerationResponseDtoTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContentModerationResponseDto"]["type"]> = ["post", "itinerary", "comment"];
+export const contentModerationResponseDtoTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContentModerationResponseDto"]["type"]> = ["post", "itinerary", "comment", "review"];
 export const contentModerationResponseDtoModerationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContentModerationResponseDto"]["moderation"]> = ["visible", "hidden"];
 export const createPostDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreatePostDto"]["status"]> = ["draft", "published"];
 export const myPostResponseDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MyPostResponseDto"]["status"]> = ["draft", "published"];
@@ -14872,8 +14911,8 @@ export const bookingTypeValues: ReadonlyArray<FlattenedDeepRequired<components>[
 export const refundReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RefundReason"]> = ["user_cancellation", "flight_cancelled", "late_payment", "fare_difference"];
 export const hotelBookingStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HotelBookingStatus"]> = ["pending_payment", "confirmed", "completed", "expired", "cancelled"];
 export const reservationGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReservationGroup"]> = ["upcoming", "past", "cancelled"];
-export const createReportDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateReportDto"]["targetType"]> = ["post", "itinerary", "comment"];
-export const reportResponseDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportResponseDto"]["targetType"]> = ["post", "itinerary", "comment"];
+export const createReportDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateReportDto"]["targetType"]> = ["post", "itinerary", "comment", "review"];
+export const reportResponseDtoTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportResponseDto"]["targetType"]> = ["post", "itinerary", "comment", "review"];
 export const reportResponseDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportResponseDto"]["status"]> = ["open", "dismissed", "hidden", "deleted"];
 export const favouriteTargetTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteTargetType"]> = ["hotel", "itinerary"];
 export const bookingPoliciesResponseDtoStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BookingPoliciesResponseDto"]["status"]> = ["pending_payment", "confirmed", "completed", "expired", "cancelled"];

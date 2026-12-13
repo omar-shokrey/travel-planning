@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ReportButton } from '@/components/report-button';
 import { Card } from '@/components/ui/card';
 import { LinkButton } from '@/components/ui/link-button';
 import { Pagination } from '@/components/ui/pagination';
@@ -15,7 +16,6 @@ import { authorHref } from '@/lib/author-link';
 import { formatDate } from '@/lib/format-date';
 import { CommentForm, CommentItem } from './_components/comments';
 import { LikeButton } from './_components/like-button';
-import { ReportButton } from './_components/report-button';
 
 export const metadata: Metadata = { title: 'Blog post' };
 

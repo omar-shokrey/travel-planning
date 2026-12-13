@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ReportButton } from '@/components/report-button';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Field } from '@/components/ui/field';
@@ -17,7 +18,6 @@ import { loginPath } from '@/lib/auth/next-path';
 import { authorHref } from '@/lib/author-link';
 import { formatDate } from '@/lib/format-date';
 import { textOf, useApiForm } from '@/lib/use-api-form';
-import { ReportButton } from './report-button';
 
 type Comment = Schemas['PostCommentResponseDto'];
 

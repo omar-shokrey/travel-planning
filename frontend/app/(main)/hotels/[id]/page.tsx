@@ -12,6 +12,7 @@ import { CITIES } from '@/lib/api/mocks/cities';
 import { countryName } from '@/lib/api/mocks/countries';
 import { apiServer } from '@/lib/api/server';
 import type { Paginated, Schemas } from '@/lib/api/types';
+import { getUser } from '@/lib/auth/server';
 import { describeCancellationTiers } from '@/lib/cancellation-tiers';
 import { formatLocalTime } from '@/lib/format-date';
 import {
@@ -20,6 +21,7 @@ import {
   hotelSearchBackHref,
   readHotelDetailsQuery,
 } from '@/lib/hotel-details';
+import { loadOwnReviewIds } from './_components/load-own-review-ids';
 import { PhotoGallery } from './_components/photo-gallery';
 import { ReviewList } from './_components/review-list';
 import { RoomPicker } from './_components/room-picker';
@@ -64,8 +66,9 @@ export async function generateMetadata({
 }
 
 /**
- * HTL-02 (profile, policies, rooms with dates), HTL-15 (choose the free rooms)
- * and HTL-24 (rating and reviews). Public: guests see everything.
+ * HTL-02 (profile, policies, rooms with dates), HTL-15 (choose the free rooms),
+ * HTL-24 (rating and reviews) and GEN-09 (report a review). Public: guests see
+ * everything.
  */
 export default async function HotelDetailsPage({
   params,
@@ -75,7 +78,7 @@ export default async function HotelDetailsPage({
   const { stay, roomsPage, reviewPage } = readHotelDetailsQuery(
     await searchParams,
   );
-  const api = await apiServer();
+  const [api, user] = await Promise.all([apiServer(), getUser()]);
   const hotel = await loadHotel(api, id);
 
   // The free rooms, in pages of 10 (HTL-15). A wrong date is shown in the form.
@@ -109,6 +112,12 @@ export default async function HotelDetailsPage({
   } catch {
     reviews = null;
   }
+  const ownReviewIds = await loadOwnReviewIds(
+    api,
+    user,
+    hotel.id,
+    reviews?.items ?? [],
+  );
 
   const stayErrors = roomsFailure?.fieldErrors ?? {};
   const otherStayErrors = Object.entries(stayErrors)
@@ -276,7 +285,12 @@ export default async function HotelDetailsPage({
             ) : (
               <>
                 <p className="text-small text-text-2">Newest first.</p>
-                <ReviewList reviews={reviews.items} />
+                <ReviewList
+                  reviews={reviews.items}
+                  ownIds={ownReviewIds}
+                  path={`${hotelDetailsHref(hotel.id, stay, { roomsPage, reviewPage })}#reviews`}
+                  signedIn={user !== null}
+                />
                 <Pagination
                   page={reviews.meta.page}
                   totalPages={reviews.meta.totalPages}
