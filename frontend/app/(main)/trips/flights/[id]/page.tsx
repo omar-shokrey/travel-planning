@@ -13,9 +13,9 @@ import { canCancelFlight, flightBookingPageHref } from '@/lib/booking-details';
 import { PASSENGER_TYPE_LABELS } from '@/lib/flight-booking';
 import { BookingHeader } from '../../_components/booking-header';
 import { CancelBooking } from '../../_components/cancel-booking';
+import { DownloadETicket } from '../../_components/download-e-ticket';
 import { RefundPanel } from '../../_components/refund-panel';
 import { BookedFlight } from './_components/booked-flight';
-import { DownloadETicket } from './_components/download-e-ticket';
 
 type Booking = Omit<Schemas['FlightBookingDetailsResponseDto'], 'flights'> & {
   // Swagger says it in words only: `null` for a flight that no longer exists.
