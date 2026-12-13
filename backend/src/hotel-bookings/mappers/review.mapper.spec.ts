@@ -1,6 +1,10 @@
 import { Types } from 'mongoose';
 import { ReviewModeration } from '../enums/review-moderation.enum';
-import { toReviewResponse, type ReviewSource } from './review.mapper';
+import {
+  toAdminReviewResponse,
+  toReviewResponse,
+  type ReviewSource,
+} from './review.mapper';
 
 const ID = new Types.ObjectId();
 const HOTEL_ID = new Types.ObjectId();
@@ -41,6 +45,29 @@ describe('toReviewResponse (HTL-23)', () => {
     const text = JSON.stringify(response);
     expect(text).not.toContain(USER_ID.toString());
     expect(text).not.toContain('moderation');
+  });
+});
+
+describe('toAdminReviewResponse (GEN-10)', () => {
+  it('adds the author and the moderation to what the author sees, never the moderator who replied', () => {
+    const moderatorId = new Types.ObjectId();
+    const review = stored({
+      moderation: ReviewModeration.Hidden,
+      reply: {
+        text: 'Thank you.',
+        repliedAt: new Date('2027-06-22T09:15:00.000Z'),
+        moderatorId,
+      },
+    });
+
+    const response = toAdminReviewResponse(review);
+
+    expect(response).toEqual({
+      ...toReviewResponse(review),
+      authorId: USER_ID.toString(),
+      moderation: 'hidden',
+    });
+    expect(JSON.stringify(response)).not.toContain(moderatorId.toString());
   });
 });
 

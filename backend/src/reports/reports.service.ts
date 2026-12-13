@@ -10,6 +10,8 @@ import { CommentsService } from '../blog/comments.service';
 import { CommentModeration } from '../blog/models/comment-moderation.enum';
 import { PostModeration } from '../blog/models/post-moderation.enum';
 import { PostsService } from '../blog/posts.service';
+import { REVIEW_NOT_FOUND_MESSAGE } from '../hotel-bookings/hotel-bookings.constants';
+import { ReviewsService } from '../hotel-bookings/reviews.service';
 import { ItinerariesService } from '../itineraries/itineraries.service';
 import type { CreateReportDto } from './dto/create-report.dto';
 import type { ReportResponseDto } from './dto/report-response.dto';
@@ -32,12 +34,14 @@ export class ReportsService {
     private readonly posts: PostsService,
     private readonly itineraries: ItinerariesService,
     private readonly comments: CommentsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   /**
-   * GEN-09: a registered user reports a post, a comment or an itinerary with
-   * a reason, at most once per item. The target must be visible to the
-   * reporter (404 otherwise) and must not be the reporter's own (400).
+   * GEN-09: a registered user reports a post, a comment, a hotel review or
+   * an itinerary with a reason, at most once per item. The target must be
+   * visible to the reporter (404 otherwise) and must not be the reporter's
+   * own (400).
    */
   async create(
     dto: CreateReportDto,
@@ -200,6 +204,9 @@ export class ReportsService {
     if (targetType === ReportTargetType.Comment) {
       return this.findVisibleCommentAuthorOrThrow(targetId, reporterId);
     }
+    if (targetType === ReportTargetType.Review) {
+      return this.findVisibleReviewAuthorOrThrow(targetId, reporterId);
+    }
     if (targetType === ReportTargetType.Post) {
       // A draft answers like a missing post (BLG-01, BLG-02), and so does a
       // post an admin hid (GEN-10) or a post whose author deactivated their
@@ -249,6 +256,26 @@ export class ReportsService {
       throw new NotFoundException('Comment not found');
     }
     return comment.authorId;
+  }
+
+  /**
+   * The author of a hotel review the reporter may see, or 404. Other users see
+   * a review only in the public list of its hotel (HTL-24); one an admin hid
+   * (GEN-10) or one of a deactivated hotel (ACC-15) answers like a missing
+   * review, except to its author, so nothing hidden is revealed.
+   */
+  private async findVisibleReviewAuthorOrThrow(
+    reviewId: string,
+    reporterId: string,
+  ): Promise<string> {
+    const review = await this.reviews.findSummary(reviewId);
+    const visibleToReporter =
+      review !== null &&
+      (review.publiclyVisible || review.authorId === reporterId);
+    if (!visibleToReporter) {
+      throw new NotFoundException(REVIEW_NOT_FOUND_MESSAGE);
+    }
+    return review.authorId;
   }
 }
 

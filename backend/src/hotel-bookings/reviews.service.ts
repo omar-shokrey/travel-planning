@@ -8,6 +8,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Types, type Model } from 'mongoose';
 import { HotelsService } from '../hotels/hotels.service';
+import type { AdminReviewResponseDto } from './dto/admin-review-response.dto';
 import type { CreateReviewReplyDto } from './dto/create-review-reply.dto';
 import type { CreateReviewDto } from './dto/create-review.dto';
 import type { ReviewResponseDto } from './dto/review-response.dto';
@@ -23,7 +24,10 @@ import {
   REVIEW_UPDATE_EMPTY_MESSAGE,
 } from './hotel-bookings.constants';
 import { BOOKING_NOT_FOUND_MESSAGE } from './hotel-bookings.service';
-import { toReviewResponse } from './mappers/review.mapper';
+import {
+  toAdminReviewResponse,
+  toReviewResponse,
+} from './mappers/review.mapper';
 import { HotelBooking } from './models/hotel-booking.schema';
 import { Review } from './models/review.schema';
 
@@ -40,6 +44,13 @@ export interface HotelRating {
   averageRating: number;
 }
 
+/** What the reports module needs to know about a review (GEN-09). */
+export interface ReviewSummary {
+  authorId: string;
+  /** Not hidden by an admin (GEN-10), and its hotel is active (ACC-15). */
+  publiclyVisible: boolean;
+}
+
 /**
  * HTL-23: a registered user rates a completed stay (1 to 5, with an optional
  * text of at most 1000 characters), once per reservation whatever the number
@@ -47,6 +58,9 @@ export interface HotelRating {
  * `averageRating` are recomputed after every change from all the visible
  * reviews of the hotel, never added to, so a race cannot make them drift;
  * a failed store is corrected by the next change to that hotel's reviews.
+ *
+ * GEN-10: it also hides, shows and deletes a review for the admin module, and
+ * recomputes the rating the same way.
  */
 @Injectable()
 export class ReviewsService {
@@ -130,7 +144,8 @@ export class ReviewsService {
   /**
    * PATCH /api/reviews/:id: the author changes the rating, the text, or both;
    * an empty text removes it. Another user's review is the same 404 as one
-   * that does not exist.
+   * that does not exist. The moderation is not touched, so a review an admin
+   * hid (GEN-10) stays hidden and out of the rating after an edit.
    */
   async update(
     id: string,
@@ -236,12 +251,98 @@ export class ReviewsService {
         : new NotFoundException(REVIEW_NOT_FOUND_MESSAGE);
     }
 
-    const replied = await this.reviews.findById(id).lean().exec();
+    // Visible only: a moderator never reads a review that was hidden in
+    // between (GEN-10).
+    const replied = await this.reviews.findOne(visible).lean().exec();
     if (!replied) {
-      // Deleted by its author right after the reply.
+      // Deleted or hidden right after the reply.
       throw new NotFoundException(REVIEW_NOT_FOUND_MESSAGE);
     }
     return toReviewResponse(replied);
+  }
+
+  /**
+   * For the reports module (GEN-09): the author of a review and whether other
+   * users can see it, or null when there is no such review. Other users see a
+   * review only in the public list of its hotel (HTL-24), which leaves out
+   * hidden reviews and answers 404 for a deactivated hotel. The caller decides
+   * what to answer. Not exposed by a controller.
+   */
+  async findSummary(id: string): Promise<ReviewSummary | null> {
+    const review = await this.reviews
+      .findById(id)
+      .select('userId hotelId moderation')
+      .lean()
+      .exec();
+    if (!review) {
+      return null;
+    }
+    const publiclyVisible =
+      review.moderation === ReviewModeration.Visible &&
+      (await this.hotels.findPublicSummaries([review.hotelId])).size > 0;
+    return { authorId: review.userId.toString(), publiclyVisible };
+  }
+
+  /**
+   * For the admin module (GEN-10): any review, hidden or not ("hidden content
+   * is visible only to its author and admins"); null when there is no such
+   * review. Not exposed by a controller of this module.
+   */
+  async findForAdmin(id: string): Promise<AdminReviewResponseDto | null> {
+    const review = await this.reviews.findById(id).lean().exec();
+    return review ? toAdminReviewResponse(review) : null;
+  }
+
+  /** For the admin module (GEN-10): whether a review with this id exists. */
+  async existsById(id: string): Promise<boolean> {
+    // A count, not exists(), like PostsService.existsById.
+    return (await this.reviews.countDocuments({ _id: id }).exec()) > 0;
+  }
+
+  /**
+   * For the admin module (GEN-10): hides a review, or shows it again, and
+   * recomputes the hotel's rating. One conditional update, so of two admins
+   * at the same moment only one changes it. Returns false when nothing
+   * changed: the review is missing or already in that state.
+   */
+  async setHidden(id: string, hidden: boolean): Promise<boolean> {
+    const [from, to] = hidden
+      ? [ReviewModeration.Visible, ReviewModeration.Hidden]
+      : [ReviewModeration.Hidden, ReviewModeration.Visible];
+    const review = await this.reviews
+      .findOneAndUpdate(
+        { _id: id, moderation: from },
+        { $set: { moderation: to } },
+        // Not an edit by the author, so `updatedAt` stays.
+        { timestamps: false },
+      )
+      .select('hotelId')
+      .lean()
+      .exec();
+    if (!review) {
+      return false;
+    }
+    await this.refreshRating(review.hotelId);
+    return true;
+  }
+
+  /**
+   * For the admin module (GEN-10): deletes exactly one review by id, whoever
+   * wrote it, and recomputes the hotel's rating. The hotel's reply (HTL-26) is
+   * a field of the review, so it is deleted with it. Returns false when there
+   * was no such review.
+   */
+  async removeByAdmin(id: string): Promise<boolean> {
+    const deleted = await this.reviews
+      .findByIdAndDelete(id)
+      .select('hotelId')
+      .lean()
+      .exec();
+    if (!deleted) {
+      return false;
+    }
+    await this.refreshRating(deleted.hotelId);
+    return true;
   }
 
   /** The count and the average of the hotel's visible reviews, read in one aggregation. */

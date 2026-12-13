@@ -8,6 +8,7 @@ import type { CommentsService } from '../blog/comments.service';
 import { CommentModeration } from '../blog/models/comment-moderation.enum';
 import { PostModeration } from '../blog/models/post-moderation.enum';
 import type { PostsService } from '../blog/posts.service';
+import type { ReviewsService } from '../hotel-bookings/reviews.service';
 import type { ItinerariesService } from '../itineraries/itineraries.service';
 import { ReportStatus } from './enums/report-status.enum';
 import { ReportTargetType } from './enums/report-target-type.enum';
@@ -51,6 +52,12 @@ function setup() {
       moderation: CommentModeration.Visible,
     }),
   };
+  // The hotel-bookings module decides whether other users see a review.
+  const reviews = {
+    findSummary: jest
+      .fn()
+      .mockResolvedValue({ authorId: AUTHOR, publiclyVisible: true }),
+  };
   // The itineraries module applies ITN-21's "publicly visible" rule.
   const itineraries = {
     findOwnerAndVisibilityOrThrow: jest
@@ -62,8 +69,17 @@ function setup() {
     posts as unknown as PostsService,
     itineraries as unknown as ItinerariesService,
     comments as unknown as CommentsService,
+    reviews as unknown as ReviewsService,
   );
-  return { service, reports, posts, itineraries, comments, reportId };
+  return {
+    service,
+    reports,
+    posts,
+    itineraries,
+    comments,
+    reviews,
+    reportId,
+  };
 }
 
 const postDto = {
@@ -73,6 +89,7 @@ const postDto = {
 };
 const itineraryDto = { ...postDto, targetType: ReportTargetType.Itinerary };
 const commentDto = { ...postDto, targetType: ReportTargetType.Comment };
+const reviewDto = { ...postDto, targetType: ReportTargetType.Review };
 
 describe('ReportsService (GEN-09)', () => {
   describe('a report that is saved', () => {
@@ -127,6 +144,22 @@ describe('ReportsService (GEN-09)', () => {
         reason: 'Spam links',
       });
       expect(result).toMatchObject({ targetType: 'comment', status: 'open' });
+    });
+
+    it('reports a visible hotel review of someone else', async () => {
+      const { service, reports, reviews, comments } = setup();
+
+      const result = await service.create(reviewDto, REPORTER);
+
+      expect(reviews.findSummary).toHaveBeenCalledWith(TARGET);
+      expect(comments.findSummary).not.toHaveBeenCalled();
+      expect(reports.create).toHaveBeenCalledWith({
+        reporterId: new Types.ObjectId(REPORTER),
+        targetType: ReportTargetType.Review,
+        targetId: new Types.ObjectId(TARGET),
+        reason: 'Spam links',
+      });
+      expect(result).toMatchObject({ targetType: 'review', status: 'open' });
     });
 
     it('saves the reporter, the target and the reason, with no read first', async () => {
@@ -242,7 +275,41 @@ describe('ReportsService (GEN-09)', () => {
     });
   });
 
+  describe('a hotel review that is not visible', () => {
+    it.each([
+      ['a missing review', null],
+      [
+        'a review of someone else that an admin hid (GEN-10) or of a deactivated hotel (ACC-15)',
+        { authorId: AUTHOR, publiclyVisible: false },
+      ],
+    ])('answers the same 404 for %s', async (_label, summary) => {
+      const { service, reports, reviews } = setup();
+      reviews.findSummary.mockResolvedValue(summary);
+
+      await expect(service.create(reviewDto, REPORTER)).rejects.toThrow(
+        new NotFoundException('Review not found'),
+      );
+      expect(reports.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe('own content', () => {
+    it.each([true, false])(
+      'refuses my own hotel review with 400, even a hidden one (publicly visible: %s)',
+      async (publiclyVisible) => {
+        const { service, reports, reviews } = setup();
+        reviews.findSummary.mockResolvedValue({
+          authorId: REPORTER,
+          publiclyVisible,
+        });
+
+        await expect(service.create(reviewDto, REPORTER)).rejects.toThrow(
+          new BadRequestException(OWN_CONTENT_MESSAGE),
+        );
+        expect(reports.create).not.toHaveBeenCalled();
+      },
+    );
+
     it('refuses my own comment with 400, even a hidden one: its author still sees it', async () => {
       const { service, reports, comments } = setup();
       comments.findSummary.mockResolvedValue({
@@ -320,6 +387,17 @@ describe('ReportsService (GEN-09)', () => {
       );
     });
 
+    it('answers 409 to a second report of the same hotel review', async () => {
+      const { service, reports } = setup();
+      reports.create.mockRejectedValue(
+        Object.assign(new Error('E11000 duplicate key'), { code: 11000 }),
+      );
+
+      await expect(service.create(reviewDto, REPORTER)).rejects.toThrow(
+        new ConflictException(ALREADY_REPORTED_MESSAGE),
+      );
+    });
+
     it('passes on any other database error', async () => {
       const { service, reports } = setup();
       const failure = new Error('connection lost');
@@ -350,6 +428,7 @@ describe('ReportsService, admin methods (GEN-10)', () => {
       {} as unknown as PostsService,
       {} as unknown as ItinerariesService,
       {} as unknown as CommentsService,
+      {} as unknown as ReviewsService,
     );
   }
 

@@ -20,14 +20,14 @@ export class CreateReportDto {
     enum: ReportTargetType,
     example: ReportTargetType.Post,
     description:
-      'Required. What is reported: a blog post, a comment on a post, or an itinerary.',
+      'Required. What is reported: a blog post, a comment on a post, a hotel review, or an itinerary.',
   })
   @IsEnum(ReportTargetType)
   targetType: ReportTargetType;
 
   @ApiProperty({
     example: '6745a1b2c3d4e5f6a7b8c9d0',
-    description: 'Required. The id of the post, comment or itinerary.',
+    description: 'Required. The id of the post, comment, review or itinerary.',
   })
   @IsMongoId()
   targetId: string;

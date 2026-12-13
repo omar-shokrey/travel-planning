@@ -108,6 +108,23 @@ describe('HotelReviewLookup.listVisibleForHotel (HTL-24)', () => {
     expect(result).toEqual({ items: page, total: 12 });
   });
 
+  it('asks for visible reviews only, for the page and for the total, so a review an admin hid is in neither (GEN-10)', async () => {
+    const { lookup, collection } = build();
+
+    await lookup.listVisibleForHotel(HOTEL_ID, { skip: 0, limit: 10 });
+
+    const onlyVisible = expect.objectContaining({
+      moderation: ReviewModeration.Visible,
+    });
+    expect(collection.find).toHaveBeenCalledTimes(1);
+    expect(collection.find).toHaveBeenCalledWith(
+      onlyVisible,
+      expect.anything(),
+    );
+    expect(collection.countDocuments).toHaveBeenCalledTimes(1);
+    expect(collection.countDocuments).toHaveBeenCalledWith(onlyVisible);
+  });
+
   it("reads only the listed fields: the reply's text and time but no booking id, moderation, update time or reply moderator id", async () => {
     const { lookup, collection } = build();
 

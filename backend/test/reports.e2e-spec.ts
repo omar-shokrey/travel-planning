@@ -399,7 +399,7 @@ describe('POST /api/reports (e2e, GEN-09)', () => {
 
     it.each([
       ['targetType', null],
-      ['targetType', 'review'],
+      ['targetType', 'hotel'],
       ['targetType', undefined],
       ['targetId', null],
       ['targetId', 'abc'],
@@ -497,6 +497,7 @@ describe('POST /api/reports (e2e, GEN-09)', () => {
         'post',
         'itinerary',
         'comment',
+        'review',
       ]);
       expect(
         response.body.components.schemas.ReportResponseDto.properties,
