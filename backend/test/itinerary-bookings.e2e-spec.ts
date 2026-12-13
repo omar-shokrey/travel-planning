@@ -26,7 +26,6 @@ import { User } from './../src/users/models/user.schema';
 import { deleteSessionsOf } from './support/delete-sessions';
 import {
   createItineraryFixture,
-  FIXTURE_CURRENCY,
   type FixtureUser,
   type ItineraryFixture,
 } from './support/itinerary-fixture';
@@ -546,17 +545,8 @@ describe('Bookings linked to itinerary days (e2e, ITN-27)', () => {
     });
 
     it('converts a linked booking like any other budget amount when the owner prefers another currency (ITN-18)', async () => {
-      // A budget entry of the same amount and currency, converted by the same
-      // rule: the link must get the same converted amount.
-      await http()
-        .post(`/api/itineraries/${itineraryId}/days/${dayIds[0]}/budgets`)
-        .set('Cookie', owner.cookie)
-        .send({
-          category: 'food',
-          amount: FLIGHT_TOTAL,
-          currency: PLATFORM_CURRENCY,
-        })
-        .expect(201);
+      // The link is in the platform currency (EGP); the owner prefers USD,
+      // so it is converted at the day's rate like a budget entry would be.
       await prefer('USD');
       try {
         const response = await http()
@@ -565,12 +555,13 @@ describe('Bookings linked to itinerary days (e2e, ITN-27)', () => {
           .expect(200);
         const [day] = (response.body as DetailBody).days;
 
-        expect(day.linkedBookings[0].converted?.currency).toBe('USD');
-        expect(day.linkedBookings[0].converted).toEqual(
-          day.budgetEntries[0].converted,
-        );
+        expect(day.linkedBookings[0].converted).toEqual({
+          amount: Math.round(FLIGHT_TOTAL / RATES.EGP),
+          currency: 'USD',
+        });
         // The amount as copied stays as it is.
         expect(day.linkedBookings[0].amount).toBe(FLIGHT_TOTAL);
+        expect(day.linkedBookings[0].currency).toBe(PLATFORM_CURRENCY);
       } finally {
         await prefer(null);
       }
