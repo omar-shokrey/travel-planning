@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ReportButton } from '@/components/report-button';
 import { Card } from '@/components/ui/card';
 import { Price } from '@/components/ui/price';
 import { toApiError } from '@/lib/api/api-error';
@@ -12,7 +13,6 @@ import { getUser } from '@/lib/auth/server';
 import { formatDate } from '@/lib/format-date';
 import { BUDGET_CATEGORIES, cityName } from './edit/_components/labels';
 import { CloneButton } from './_components/clone-button';
-import { ReportItinerary } from './_components/report-itinerary';
 
 export const metadata: Metadata = { title: 'Itinerary' };
 
@@ -87,10 +87,13 @@ export default async function PublicItineraryPage({
                 path={path}
                 signedIn={user !== null}
               />
-              <ReportItinerary
-                itineraryId={itinerary.id}
+              <ReportButton
+                targetType="itinerary"
+                targetId={itinerary.id}
+                label="Report itinerary"
                 path={path}
                 signedIn={user !== null}
+                size="md"
               />
             </>
           )}

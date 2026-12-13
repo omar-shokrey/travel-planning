@@ -1,11 +1,27 @@
 import { Star } from 'lucide-react';
+import { ReportButton } from '@/components/report-button';
 import type { Schemas } from '@/lib/api/types';
 import { formatDate } from '@/lib/format-date';
 
 type Review = Schemas['HotelReviewResponseDto'];
 
-/** HTL-24, GEN-09: the reviews of one page, newest first, with the hotel's reply. */
-export function ReviewList({ reviews }: { reviews: Review[] }) {
+/**
+ * HTL-24, GEN-09: the reviews of one page, newest first, with the hotel's reply
+ * and a button to report each one. The visitor's own reviews have no button.
+ */
+export function ReviewList({
+  reviews,
+  ownIds,
+  path,
+  signedIn,
+}: {
+  reviews: Review[];
+  /** The reviews the visitor wrote. */
+  ownIds: ReadonlySet<string>;
+  /** This page, to come back to after the login. */
+  path: string;
+  signedIn: boolean;
+}) {
   return (
     <ul className="flex flex-col divide-y divide-border-soft">
       {reviews.map((review) => (
@@ -32,8 +48,6 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
           ) : (
             <p className="text-small text-text-2">No written review.</p>
           )}
-          {/* TODO(backend): #321. Report the review (GEN-09) here once
-              POST /api/reports accepts reviews. */}
           {review.reply && (
             <div className="ml-4 flex flex-col gap-1 border-l-2 border-border pl-4">
               <p className="text-small font-semibold">
@@ -45,6 +59,17 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
               <p className="whitespace-pre-line text-small">
                 {review.reply.text}
               </p>
+            </div>
+          )}
+          {!ownIds.has(review.id) && (
+            <div>
+              <ReportButton
+                targetType="review"
+                targetId={review.id}
+                label="Report review"
+                path={path}
+                signedIn={signedIn}
+              />
             </div>
           )}
         </li>

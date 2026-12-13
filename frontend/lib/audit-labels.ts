@@ -41,7 +41,6 @@ interface TargetPage {
 /**
  * The pages that open a record by its id. The other types have none yet:
  * - `user`: the search of `/admin/accounts` matches names and emails, not ids;
- * - `report`: `/admin/reports/[id]` does not exist yet (#314);
  * - `airline`: no page shows one airline;
  * - `comment` and `review`: they show on the page of their post or hotel, and
  *   the record does not say which one.
@@ -59,6 +58,11 @@ const TARGET_PAGES: Partial<Record<AuditTargetType, TargetPage>> = {
   hotel: {
     href: (id) => `/hotels/${encodeURIComponent(id)}`,
     closedBy: ['deactivate_provider'],
+  },
+  // A report stays as history, so no action closes its page.
+  report: {
+    href: (id) => `/admin/reports/${encodeURIComponent(id)}`,
+    closedBy: [],
   },
 };
 

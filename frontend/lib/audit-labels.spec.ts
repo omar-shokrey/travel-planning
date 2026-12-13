@@ -39,6 +39,15 @@ test('a post, an itinerary and a hotel link to their public page, with the id en
   );
 });
 
+test('a report links to its page in the console after every action', () => {
+  for (const action of auditActionValues)
+    assert.equal(
+      auditTargetHref(action, 'report', 'a/b'),
+      '/admin/reports/a%2Fb',
+      action,
+    );
+});
+
 test('an action that makes the page answer 404 gives no link', () => {
   for (const action of ['hide_content', 'delete_content'] as const) {
     assert.equal(auditTargetHref(action, 'post', ID), null, action);
@@ -48,13 +57,7 @@ test('an action that makes the page answer 404 gives no link', () => {
 });
 
 test('a type with no page that opens it by id is never a link', () => {
-  for (const type of [
-    'user',
-    'airline',
-    'report',
-    'comment',
-    'review',
-  ] as const)
+  for (const type of ['user', 'airline', 'comment', 'review'] as const)
     for (const action of auditActionValues)
       assert.equal(
         auditTargetHref(action, type, ID),

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import type { ButtonSize } from '@/components/ui/button-styles';
 import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
@@ -13,15 +14,24 @@ import type { Schemas } from '@/lib/api/types';
 import { loginPath } from '@/lib/auth/next-path';
 import { textOf, useApiForm } from '@/lib/use-api-form';
 
-/** GEN-09: report the itinerary once, with a reason. */
-export function ReportItinerary({
-  itineraryId,
+/**
+ * GEN-09: report a post, a comment, a hotel review or an itinerary once, with
+ * a reason. A guest goes to the login page and comes back to `path`.
+ */
+export function ReportButton({
+  targetType,
+  targetId,
+  label,
   path,
   signedIn,
+  size = 'sm',
 }: {
-  itineraryId: string;
+  targetType: Schemas['CreateReportDto']['targetType'];
+  targetId: string;
+  label: string;
   path: string;
   signedIn: boolean;
+  size?: ButtonSize;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -29,8 +39,8 @@ export function ReportItinerary({
 
   const { onSubmit, pending, error, fieldErrors } = useApiForm(async (data) => {
     const body: Schemas['CreateReportDto'] = {
-      targetType: 'itinerary',
-      targetId: itineraryId,
+      targetType,
+      targetId,
       reason: textOf(data, 'reason'),
     };
     await api.post('/reports', body);
@@ -42,17 +52,18 @@ export function ReportItinerary({
     <>
       <Button
         variant="ghost"
+        size={size}
         onClick={() =>
           signedIn ? setOpen(true) : router.push(loginPath(path))
         }
       >
-        Report itinerary
+        {label}
       </Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Report itinerary"
-        description="Tell the administrators what is wrong. You can report each itinerary once."
+        title={label}
+        description="Tell the administrators what is wrong. You can report each item once."
         dismissible={!pending}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
