@@ -226,7 +226,7 @@ describe('Hotel search (e2e, HTL-11, HTL-12)', () => {
       cityId: CITY,
       freeRooms: 2,
       lowestPricePerNight: 9000,
-      currency: 'USD',
+      currency: 'EGP',
     });
     // Echo: the room with the expired hold is free; the held room is not.
     expect(body.items[1]).toMatchObject({

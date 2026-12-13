@@ -135,7 +135,7 @@ describe('Seat selection (e2e, FLT-28)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   const send = (
@@ -229,7 +229,7 @@ describe('Seat selection (e2e, FLT-28)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -333,7 +333,7 @@ describe('Seat selection (e2e, FLT-28)', () => {
         id: `re_${fx.run}_${++counter}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );

@@ -318,7 +318,7 @@ describe('Book hotel rooms and hold them for payment (e2e, HTL-16, HTL-18)', () 
       nights: 3,
       status: 'pending_payment',
       holdExpiresAt: expect.stringMatching(/Z$/),
-      currency: 'USD',
+      currency: 'EGP',
       // 3 nights x (12500 + 20000)
       total: 97500,
       rooms: [

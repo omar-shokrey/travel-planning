@@ -426,7 +426,7 @@ describe('Flight change (e2e, FLT-27)', () => {
         newSegmentTotal: PRICE + 4200,
         difference: 4200,
         newTotal: PRICE + 4200,
-        currency: 'USD',
+        currency: 'EGP',
         holdExpiresAt: null,
         payment: null,
         refund: null,

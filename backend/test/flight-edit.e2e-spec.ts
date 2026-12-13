@@ -131,7 +131,7 @@ describe('Flight edit (e2e, FLT-05)', () => {
       userId: new Types.ObjectId(userId),
       status,
       holdExpiresAt: new Date(now.getTime() + 10 * 60_000),
-      currency: 'USD',
+      currency: 'EGP',
       fareTotal: 10000,
       baggageTotal: 4500,
       total: 14500,

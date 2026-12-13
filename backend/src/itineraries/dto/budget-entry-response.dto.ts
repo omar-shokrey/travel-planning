@@ -20,8 +20,8 @@ export class BudgetEntryResponseDto {
     type: MoneyResponseDto,
     nullable: true,
     description:
-      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same amount in your preferred currency (USD when you have none), at the rates in `conversion`. `null` when the currency has no rate.',
-    example: { amount: 4500, currency: 'USD' },
+      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same amount in your preferred currency (EGP when you have none), at the rates in `conversion`. `null` when the currency has no rate.',
+    example: { amount: 4500, currency: 'EGP' },
   })
   converted?: MoneyResponseDto | null;
 }

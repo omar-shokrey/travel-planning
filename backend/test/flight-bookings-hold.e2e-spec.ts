@@ -123,7 +123,7 @@ describe('Flight seat hold (e2e, FLT-22, FLT-19)', () => {
       userId: new Types.ObjectId(fx.user.id),
       status: FlightBookingStatus.PendingPayment,
       holdExpiresAt: new Date(Date.now() - MINUTE_MS),
-      currency: 'USD',
+      currency: 'EGP',
       fareTotal: 10000 * seats,
       total: 10000 * seats,
       segments: [
@@ -191,7 +191,7 @@ describe('Flight seat hold (e2e, FLT-22, FLT-19)', () => {
       const expiresAt = new Date(body.holdExpiresAt).getTime();
       expect(expiresAt).toBeGreaterThanOrEqual(before + HOLD_MS);
       expect(expiresAt).toBeLessThanOrEqual(after + HOLD_MS);
-      expect(body.currency).toBe('USD');
+      expect(body.currency).toBe('EGP');
       // 2 seats at 10005 cents, the infant at round(1000.5) = 1001 cents.
       expect(body.fareTotal).toBe(2 * 10005 + 1001);
       expect(body.baggageTotal).toBe(0);

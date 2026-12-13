@@ -103,7 +103,7 @@ describe('Refunds (e2e, PAY-03)', () => {
       userId: new Types.ObjectId(fx.user.id),
       stripePaymentIntentId: intentId,
       amount: 25100,
-      currency: 'USD',
+      currency: 'EGP',
       status: PaymentStatus.Succeeded,
       holdExpiresAt: new Date(Date.now() - MINUTE_MS),
       ...fields,
@@ -289,7 +289,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         bookingId,
         paymentId,
         amount: 12550,
-        currency: 'USD',
+        currency: 'EGP',
         refundPercent: 50,
         reason: 'user_cancellation',
         status: 'pending',
@@ -461,7 +461,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         amount: 25100,
         refundPercent: 100,
         reason: RefundReason.LatePayment,
-        currency: 'USD',
+        currency: 'EGP',
       });
       if (stored) refundIds.add(stored._id.toString());
       expect(

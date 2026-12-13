@@ -80,7 +80,7 @@ class FakeFlightChangePort implements FlightChangePaymentPort {
       }
       return Promise.resolve<FlightChangePayable>({
         amount: change.amount,
-        currency: 'USD',
+        currency: 'EGP',
         holdExpiresAt: change.holdExpiresAt,
       });
     },
@@ -149,7 +149,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /** A change the fake port knows, waiting for payment, owned by `owner`. */
@@ -195,7 +195,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
           object: 'payment_intent',
           amount,
           amount_received: type === 'payment_intent.succeeded' ? amount : 0,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -223,7 +223,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
       userId: new Types.ObjectId(owner.id),
       stripePaymentIntentId: `pi_${next()}`,
       amount,
-      currency: 'USD',
+      currency: 'EGP',
       status: PaymentStatus.Succeeded,
       holdExpiresAt: new Date(Date.now() - MINUTE_MS),
     });
@@ -288,7 +288,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
         id: `re_${next()}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );
@@ -347,7 +347,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
         bookingType: 'flight_change',
         bookingId: changeId,
         amount: 4200,
-        currency: 'USD',
+        currency: 'EGP',
         status: 'requires_payment',
       });
       expect(port.findPayable).toHaveBeenLastCalledWith(
@@ -358,7 +358,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
       expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
         {
           amount: 4200,
-          currency: 'USD',
+          currency: 'EGP',
           bookingType: 'flight_change',
           bookingId: changeId,
         },
@@ -720,7 +720,7 @@ describe('Payments and refunds of a flight change (e2e, FLT-27 with PAY-01, PAY-
             object: 'refund',
             status: 'succeeded',
             amount: 1500,
-            currency: 'usd',
+            currency: 'egp',
             payment_intent: 'pi_any',
           },
         },

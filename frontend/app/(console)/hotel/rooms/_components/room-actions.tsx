@@ -156,7 +156,7 @@ export function RoomActions({
             </Field>
           </div>
           <Field
-            label="Price per night (USD)"
+            label="Price per night (EGP)"
             optional
             error={edit.fieldErrors.pricePerNight}
           >

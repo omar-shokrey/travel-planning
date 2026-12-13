@@ -100,7 +100,7 @@ export class FlightChangeResponseDto {
   })
   newTotal: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({
@@ -162,7 +162,7 @@ export class FlightChangeSummaryDto {
   })
   difference: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({

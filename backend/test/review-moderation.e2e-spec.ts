@@ -163,7 +163,7 @@ describe('Reporting and moderating hotel reviews (e2e, GEN-09, GEN-10)', () => {
       checkOut: day(-8),
       nights: 2,
       status: HotelBookingStatus.Completed,
-      currency: 'USD',
+      currency: 'EGP',
       total: 25000,
       rooms: [
         {

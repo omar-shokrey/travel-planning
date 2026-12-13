@@ -59,7 +59,7 @@ export class FlightBaggagePolicyDto {
   })
   maxExtraBags: number;
 
-  @ApiProperty({ description: 'The platform currency', example: 'USD' })
+  @ApiProperty({ description: 'The platform currency', example: 'EGP' })
   currency: string;
 }
 

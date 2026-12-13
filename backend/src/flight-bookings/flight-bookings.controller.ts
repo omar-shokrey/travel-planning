@@ -264,7 +264,7 @@ export class FlightBookingsController {
   @ApiOperation({
     summary: 'Show the full details of one of my flight bookings (FLT-25)',
     description:
-      'Registered users only, their own booking, in any status. Everything the hold returned (each passenger with the passport number and extra bags, the fares and totals in USD cents), the full flight of each segment with its local times (GEN-06), when the policies were accepted (PAY-02) and, once cancelled, when, by whom (`user` or `provider`), the refund percent and the refund (PAY-03).',
+      'Registered users only, their own booking, in any status. Everything the hold returned (each passenger with the passport number and extra bags, the fares and totals in EGP minor units), the full flight of each segment with its local times (GEN-06), when the policies were accepted (PAY-02) and, once cancelled, when, by whom (`user` or `provider`), the refund percent and the refund (PAY-03).',
   })
   @ApiOkResponse({ type: FlightBookingDetailsResponseDto })
   @ApiBadRequestResponse({ description: 'The id is not a valid id' })
@@ -285,7 +285,7 @@ export class FlightBookingsController {
   @ApiOperation({
     summary: 'Download the e-ticket of a confirmed booking (FLT-23)',
     description:
-      'Registered users only, for their own booking, once it is confirmed (after the payment succeeded, PAY-01). A PDF with the booking reference, each flight (airline, flight number, route, local departure and arrival with the time zones), the cabin and seats, each passenger with their type and a masked passport number (last 3 characters), the baggage, and the total paid in USD. The file name carries the reference.',
+      'Registered users only, for their own booking, once it is confirmed (after the payment succeeded, PAY-01). A PDF with the booking reference, each flight (airline, flight number, route, local departure and arrival with the time zones), the cabin and seats, each passenger with their type and a masked passport number (last 3 characters), the baggage, and the total paid in EGP. The file name carries the reference.',
   })
   @ApiProduces('application/pdf')
   @ApiOkResponse({

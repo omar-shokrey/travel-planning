@@ -195,7 +195,7 @@ describe('Booking completion jobs (e2e, GEN-11)', () => {
       checkOut,
       nights: 2,
       status,
-      currency: 'USD',
+      currency: 'EGP',
       total: 2 * PRICE,
       rooms: [
         {

@@ -37,7 +37,7 @@ export class HotelBookingCancellationPreviewDto {
   })
   refundAmount: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 }
 

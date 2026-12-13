@@ -115,7 +115,7 @@ export class FlightBookingResponseDto {
   })
   holdExpiresAt: string | null;
 
-  @ApiProperty({ description: 'The platform currency', example: 'USD' })
+  @ApiProperty({ description: 'The platform currency', example: 'EGP' })
   currency: string;
 
   @ApiProperty({

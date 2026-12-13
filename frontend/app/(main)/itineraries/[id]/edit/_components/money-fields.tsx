@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { PLATFORM_CURRENCY } from '@/lib/airline-flights';
 import { ApiError } from '@/lib/api/api-error';
 import { CURRENCIES } from '@/lib/api/mocks/currencies';
 import { fromMinorUnits, inputStep, toMinorUnits } from '@/lib/money-input';
@@ -29,7 +30,9 @@ export function MoneyFields({
   initial?: { amount: number; currency: string } | null;
   errors: Record<string, string>;
 }) {
-  const [currency, setCurrency] = useState(initial?.currency ?? 'USD');
+  const [currency, setCurrency] = useState(
+    initial?.currency ?? PLATFORM_CURRENCY,
+  );
 
   return (
     <div className="grid grid-cols-[1fr_8rem] gap-3">

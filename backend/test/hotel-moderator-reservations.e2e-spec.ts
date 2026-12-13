@@ -127,7 +127,7 @@ describe('Moderator hotel reservations (e2e, HTL-22)', () => {
       status,
       holdExpiresAt: new Date(Date.now() + 10 * 60_000),
       policyAcceptedAt: new Date(),
-      currency: 'USD',
+      currency: 'EGP',
       total: 45000,
       rooms: [
         {

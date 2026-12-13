@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/choice';
 import { LinkButton } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
+import { PLATFORM_CURRENCY } from '@/lib/airline-flights';
 import type { Schemas } from '@/lib/api/types';
 import {
   type HotelStay,
@@ -35,7 +36,7 @@ export function RoomPicker({
 }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const summary = selectionSummary(rooms, selected);
-  const currency = rooms[0]?.currency ?? 'USD';
+  const currency = rooms[0]?.currency ?? PLATFORM_CURRENCY;
   const guests = Number(stay.guests);
 
   function toggle(id: string, on: boolean) {

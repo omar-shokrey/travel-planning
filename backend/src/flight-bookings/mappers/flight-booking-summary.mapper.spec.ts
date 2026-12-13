@@ -94,7 +94,7 @@ describe('toFlightBookingSummary (FLT-21)', () => {
         maxExtraBags: 2,
       },
       returnTrip: null,
-      currency: 'USD',
+      currency: 'EGP',
       fareTotal: 27500,
       baggageTotal: 9000,
       total: 36500,

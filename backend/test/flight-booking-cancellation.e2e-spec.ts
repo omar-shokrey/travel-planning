@@ -321,7 +321,7 @@ describe('Flight booking cancellation (e2e, FLT-26)', () => {
       refundPercent: 100,
       total: PRICE,
       refundAmount: PRICE,
-      currency: 'USD',
+      currency: 'EGP',
     });
     // The fixture flight departs in 30 days, less the seconds this test took.
     expect(body.daysRemaining).toBeGreaterThanOrEqual(29);
@@ -352,7 +352,7 @@ describe('Flight booking cancellation (e2e, FLT-26)', () => {
       refund: {
         status: RefundStatus.Pending,
         amount: PRICE,
-        currency: 'USD',
+        currency: 'EGP',
         refundPercent: 100,
       },
     });

@@ -68,7 +68,7 @@ describe('toFlightResponse (FLT-03, FLT-04, FLT-30, GEN-06)', () => {
           totalSeats: 30,
           availableSeats: 15,
           price: 150000,
-          currency: 'USD',
+          currency: 'EGP',
           freeBags: 2,
           maxBagKg: 32,
         },
@@ -199,12 +199,12 @@ describe('toCabinResponse (FLT-04)', () => {
     ).toBe(0);
   });
 
-  it('gives the price in whole minor units of the platform currency, USD', () => {
+  it('gives the price in whole minor units of the platform currency, EGP', () => {
     const response = toCabinResponse(storedCabin);
 
     expect(response.price).toBe(150000);
     expect(Number.isInteger(response.price)).toBe(true);
-    expect(response.currency).toBe('USD');
+    expect(response.currency).toBe('EGP');
   });
 
   it('never returns the seat counters or the stored _id', () => {

@@ -184,7 +184,7 @@ describe('Airline extra baggage rule (e2e, FLT-08)', () => {
     expect(response.body).toMatchObject({
       id: airlineId,
       ...RULE,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
     });
     expect(response.body).not.toHaveProperty('policy');
     expect(await storedPolicy(airlineId)).toMatchObject(RULE);
@@ -516,7 +516,7 @@ describe('Airline extra baggage rule (e2e, FLT-08)', () => {
       expect(airline[field].description).toContain('maxBagKg');
       expect(airline[field].example).toBeDefined();
     }
-    expect(airline.extraBagCurrency.example).toBe('USD');
+    expect(airline.extraBagCurrency.example).toBe('EGP');
     expect(airline.extraBagCurrency.description).toBeDefined();
     expect(schemas.CabinResponseDto.properties.maxBagKg.description).toContain(
       'extra bag',

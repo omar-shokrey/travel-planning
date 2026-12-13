@@ -16,7 +16,7 @@ import {
 
 /** ITN-18: the currency to show the summary in, and the rates to use. */
 export interface SummaryConversion {
-  /** The user's preferred currency, or USD. */
+  /** The user's preferred currency, or EGP (the platform currency). */
   currency: string;
   /** The rates in use, or `null` when none were ever fetched. */
   rates: {

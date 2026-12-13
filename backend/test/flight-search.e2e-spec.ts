@@ -165,7 +165,7 @@ describe('Flight search (e2e, FLT-11)', () => {
           id: cabin._id.toString(),
           cabin: cabin.cabin,
           price: cabin.price,
-          currency: 'USD',
+          currency: 'EGP',
           availableSeats:
             cabin.totalSeats - cabin.bookedSeats - cabin.heldSeats,
           freeBags: cabin.freeBags,

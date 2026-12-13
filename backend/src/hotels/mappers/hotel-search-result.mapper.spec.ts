@@ -46,7 +46,7 @@ describe('toHotelSearchResult (HTL-11)', () => {
       updatedAt: '2026-11-02T10:00:00.000Z',
       freeRooms: 3,
       lowestPricePerNight: 9500,
-      currency: 'USD',
+      currency: 'EGP',
     });
   });
 });

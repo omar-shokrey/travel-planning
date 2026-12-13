@@ -8,7 +8,7 @@ export type Airport = Schemas['AirportResponseDto'];
 export type FlightStatus = Schemas['FlightStatus'];
 
 /** Every price is in the platform currency (PAY-04). */
-export const PLATFORM_CURRENCY = 'USD';
+export const PLATFORM_CURRENCY = 'EGP';
 
 /** The limits of a cabin, as the API has them (flights.constants.ts). */
 export const CABIN_SEATS_MAX = 1000;

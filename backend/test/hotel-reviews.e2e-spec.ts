@@ -134,7 +134,7 @@ describe('Hotel ratings and reviews (e2e, HTL-23)', () => {
       checkOut: past ? day(-8) : day(12),
       nights: 2,
       status,
-      currency: 'USD',
+      currency: 'EGP',
       total: 50000,
       rooms: [
         {

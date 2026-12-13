@@ -6,14 +6,14 @@ const PER_CURRENCY =
   'One amount per currency, in whole minor units, sorted by currency code. These are the amounts as entered; `converted` is the same total in your currency (ITN-18).';
 
 const CONVERTED =
-  'ITN-18: the same total in your preferred currency (ACC-09, USD when you have none), in whole minor units, at the rates of `conversion.rateDate`. Each currency is converted and rounded on its own, then added, so converted lines can differ from the converted total by a few minor units. `null` when there are no rates or a currency has no rate (see `conversion.missingCurrencies`).';
+  'ITN-18: the same total in your preferred currency (ACC-09, EGP when you have none), in whole minor units, at the rates of `conversion.rateDate`. Each currency is converted and rounded on its own, then added, so converted lines can differ from the converted total by a few minor units. `null` when there are no rates or a currency has no rate (see `conversion.missingCurrencies`).';
 
 /** ITN-18: which rates converted the summary. */
 export class BudgetConversionResponseDto {
   @ApiProperty({
     example: 'EGP',
     description:
-      'Your preferred currency (ACC-09), or USD when you have not chosen one',
+      'Your preferred currency (ACC-09), or EGP when you have not chosen one',
   })
   currency: string;
 
@@ -109,7 +109,7 @@ export class BudgetSummaryResponseDto {
     description: PER_CURRENCY,
     example: [
       { amount: 120000, currency: 'EGP' },
-      { amount: 4500, currency: 'USD' },
+      { amount: 4500, currency: 'EGP' },
     ],
   })
   total: MoneyResponseDto[];

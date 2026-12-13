@@ -140,7 +140,7 @@ describe('My hotel reservations (e2e, HTL-20)', () => {
       status,
       holdExpiresAt: new Date(Date.now() + 10 * 60_000),
       policyAcceptedAt: new Date(),
-      currency: 'USD',
+      currency: 'EGP',
       total: 45000,
       rooms: [
         {
@@ -259,7 +259,7 @@ describe('My hotel reservations (e2e, HTL-20)', () => {
       paymentId: new Types.ObjectId(),
       userId: new Types.ObjectId(user),
       amount: 45000,
-      currency: 'USD',
+      currency: 'EGP',
       refundPercent: 100,
       reason: RefundReason.UserCancellation,
       status: RefundStatus.Refunded,
@@ -338,7 +338,7 @@ describe('My hotel reservations (e2e, HTL-20)', () => {
         nights: 2,
         guests: { adults: 3, children: 1 },
         total: 45000,
-        currency: 'USD',
+        currency: 'EGP',
         status: HotelBookingStatus.Confirmed,
         group: ReservationGroup.Upcoming,
       });
@@ -417,7 +417,7 @@ describe('My hotel reservations (e2e, HTL-20)', () => {
           id: refundIds[0],
           status: RefundStatus.Refunded,
           amount: 45000,
-          currency: 'USD',
+          currency: 'EGP',
           refundPercent: 100,
         },
       });
