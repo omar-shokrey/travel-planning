@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { imageUrl } from '@/lib/api-url';
@@ -24,6 +24,8 @@ interface ListingCardProps {
   title: string;
   /** The path the API returns, or `null` to show a tint. */
   photoUrl: string | null;
+  /** A photo from `public/`, imported by the page. It wins over `photoUrl`. */
+  photo?: StaticImageData;
   /** One or two short lines, such as the city and the rating. */
   meta?: ReactNode;
   /** Usually a `Price`. */
@@ -44,23 +46,27 @@ export function ListingCard({
   href,
   title,
   photoUrl,
+  photo,
   meta,
   price,
   badge,
   action,
   className,
 }: ListingCardProps) {
+  const src = photo ?? (photoUrl && imageUrl(photoUrl));
+
   return (
     <article className={cn('group relative flex flex-col gap-3', className)}>
       <div
         className={cn(
           'relative aspect-[4/3] overflow-hidden rounded-t-card rounded-b-photo-bottom',
-          !photoUrl && placeholderFor(title),
+          !src && placeholderFor(title),
         )}
       >
-        {photoUrl && (
+        {src && (
           <Image
-            src={imageUrl(photoUrl)}
+            src={src}
+            placeholder={photo ? 'blur' : 'empty'}
             // The title next to it says what the photo shows.
             alt=""
             fill
