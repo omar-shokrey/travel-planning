@@ -8,6 +8,8 @@ Next.js (App Router, TypeScript, Tailwind CSS) for Milestone 2. It talks to the 
 2. Copy `.env.example` to `.env.local` in this folder.
 3. Run `npm ci`, then `npm run dev`. Open `http://localhost:3000`.
 
+Payment page (`/payments/...`): put the publishable key of your Stripe test account in `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` of `.env.local` (a `pk_test_...` key; a live key is ignored). A booking is confirmed by the Stripe webhook, so also run the Stripe CLI while you test: `stripe listen --forward-to localhost:3001/api/payments/webhook`, and put the `whsec_` secret it prints in `STRIPE_WEBHOOK_SECRET` of `backend/.env`. Use the test card `4242 4242 4242 4242`, or `4000 0000 0000 0002` for a declined one.
+
 Use `localhost`, not `127.0.0.1`: the API accepts requests with cookies from `http://localhost:3000` only. Safari also needs `COOKIE_SECURE=false` in `backend/.env`.
 
 ## Commands
