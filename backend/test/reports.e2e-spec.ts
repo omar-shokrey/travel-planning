@@ -497,6 +497,7 @@ describe('POST /api/reports (e2e, GEN-09)', () => {
         'post',
         'itinerary',
         'comment',
+        'review',
       ]);
       expect(
         response.body.components.schemas.ReportResponseDto.properties,
