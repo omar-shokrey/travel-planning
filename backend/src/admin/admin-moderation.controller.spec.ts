@@ -134,22 +134,52 @@ describe('AdminModerationController (GEN-10)', () => {
     );
   });
 
-  describe('CONTENT_TYPE_PIPE', () => {
-    it.each(['post', 'itinerary', 'comment'])('accepts %s', async (type) => {
-      expect(
-        await CONTENT_TYPE_PIPE.transform(type, {
-          type: 'param',
-          data: 'type',
-        }),
-      ).toBe(type);
-    });
+  it('passes a hotel review to view, hide and delete to the service', async () => {
+    const { service, controller } = setup();
+    const { Review } = ReportTargetType;
 
-    it.each(['review', 'POST', ''])('refuses %p with 400', async (type) => {
+    await controller.viewContent(Review, 'r1');
+    await controller.moderateContent(
+      Review,
+      'r1',
+      { moderation: ContentModeration.Hidden },
+      'admin-1',
+    );
+    await controller.deleteContent(Review, 'r1', 'admin-1');
+
+    expect(service.viewContent).toHaveBeenCalledWith('review', 'r1');
+    expect(service.moderateContent).toHaveBeenCalledWith(
+      'review',
+      'r1',
+      ContentModeration.Hidden,
+      'admin-1',
+    );
+    expect(service.deleteContent).toHaveBeenCalledWith(
+      'review',
+      'r1',
+      'admin-1',
+    );
+  });
+
+  describe('CONTENT_TYPE_PIPE', () => {
+    it.each(['post', 'itinerary', 'comment', 'review'])(
+      'accepts %s',
+      async (type) => {
+        expect(
+          await CONTENT_TYPE_PIPE.transform(type, {
+            type: 'param',
+            data: 'type',
+          }),
+        ).toBe(type);
+      },
+    );
+
+    it.each(['hotel', 'POST', ''])('refuses %p with 400', async (type) => {
       await expect(
         CONTENT_TYPE_PIPE.transform(type, { type: 'param', data: 'type' }),
       ).rejects.toThrow(
         new BadRequestException(
-          'type must be one of: post, itinerary, comment',
+          'type must be one of: post, itinerary, comment, review',
         ),
       );
     });

@@ -1,4 +1,5 @@
 import type { Types } from 'mongoose';
+import type { AdminReviewResponseDto } from '../dto/admin-review-response.dto';
 import type { ReviewResponseDto } from '../dto/review-response.dto';
 import type { Review } from '../models/review.schema';
 
@@ -24,5 +25,19 @@ export function toReviewResponse(review: ReviewSource): ReviewResponseDto {
       : null,
     createdAt: review.createdAt.toISOString(),
     updatedAt: review.updatedAt.toISOString(),
+  };
+}
+
+/**
+ * GEN-10: a review as an admin sees it: also its author and its moderation.
+ * The moderator who replied stays inside here too.
+ */
+export function toAdminReviewResponse(
+  review: ReviewSource,
+): AdminReviewResponseDto {
+  return {
+    ...toReviewResponse(review),
+    authorId: review.userId.toString(),
+    moderation: review.moderation,
   };
 }

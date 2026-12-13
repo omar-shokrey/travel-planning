@@ -43,9 +43,10 @@ import { AdminService } from './admin.service';
   // FlightsModule and HotelsModule to check that a new moderator's airline
   // or hotel exists (ACC-13), and to deactivate it (ACC-15). Neither imports
   // AdminModule.
-  // GEN-10 (report handling): ReportsModule, BlogModule and ItinerariesModule
-  // own the reports, posts, comments and itineraries, and UploadsModule
-  // deletes the images of deleted content. None of them imports AdminModule.
+  // GEN-10 (report handling): ReportsModule, BlogModule, HotelBookingsModule
+  // and ItinerariesModule own the reports, posts, comments, hotel reviews and
+  // itineraries, and UploadsModule deletes the images of deleted content. None
+  // of them imports AdminModule.
   // AuditModule to record admin actions and read the audit log (GEN-07).
   imports: [
     // ACC-17: the admin list of all bookings reads these collections, read

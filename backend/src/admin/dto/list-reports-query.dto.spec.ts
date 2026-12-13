@@ -54,6 +54,14 @@ describe('ListReportsQueryDto (GEN-10)', () => {
     expect(dto.skip).toBe(0);
   });
 
+  it('accepts the reports of hotel reviews', async () => {
+    const dto = await parse(ListReportsQueryDto, 'query', {
+      targetType: 'review',
+    });
+
+    expect(dto.targetType).toBe(ReportTargetType.Review);
+  });
+
   it('reads the status, the target type and the page from the query string', async () => {
     const dto = await parse(ListReportsQueryDto, 'query', {
       page: '2',
@@ -74,7 +82,7 @@ describe('ListReportsQueryDto (GEN-10)', () => {
   it.each([
     ['an unknown status', { status: 'closed' }, ['status']],
     ['an empty status', { status: '' }, ['status']],
-    ['an unknown target type', { targetType: 'review' }, ['targetType']],
+    ['an unknown target type', { targetType: 'hotel' }, ['targetType']],
     ['a page size over 50', { limit: '51' }, ['limit']],
     ['page 0', { page: '0' }, ['page']],
     ['a parameter that is not allowed', { reporterId: 'x' }, ['reporterId']],

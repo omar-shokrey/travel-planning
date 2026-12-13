@@ -49,6 +49,16 @@ describe('CreateReportDto (GEN-09)', () => {
     ).toEqual({ ...valid, targetType: 'itinerary' });
   });
 
+  it.each([ReportTargetType.Comment, ReportTargetType.Review])(
+    'accepts a %s report',
+    async (targetType) => {
+      expect(await parse({ ...valid, targetType })).toEqual({
+        ...valid,
+        targetType,
+      });
+    },
+  );
+
   it('trims the reason', async () => {
     const dto = await parse({ ...valid, reason: '  Spam links  ' });
 
@@ -64,7 +74,7 @@ describe('CreateReportDto (GEN-09)', () => {
   it.each([
     ['targetType', undefined],
     ['targetType', null],
-    ['targetType', 'review'],
+    ['targetType', 'hotel'],
     ['targetId', undefined],
     ['targetId', null],
     ['targetId', 'not-an-id'],

@@ -4,6 +4,7 @@ import { Types } from 'mongoose';
 import type { CommentsService } from '../blog/comments.service';
 import type { PostsService } from '../blog/posts.service';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import type { ReviewsService } from '../hotel-bookings/reviews.service';
 import type { ItinerariesService } from '../itineraries/itineraries.service';
 import { ReportAction } from '../reports/enums/report-action.enum';
 import { ReportStatus } from '../reports/enums/report-status.enum';
@@ -77,6 +78,13 @@ function setup(targetType = ReportTargetType.Post) {
     setHidden: jest.fn().mockResolvedValue(true),
     removeByAdmin: jest.fn().mockResolvedValue(true),
   };
+  // The same for a hotel review.
+  const reviews = {
+    findForAdmin: jest.fn().mockResolvedValue(null),
+    existsById: jest.fn().mockResolvedValue(true),
+    setHidden: jest.fn().mockResolvedValue(true),
+    removeByAdmin: jest.fn().mockResolvedValue(true),
+  };
   const uploads = { deleteImage: jest.fn().mockResolvedValue(undefined) };
   // GEN-07: `record` never throws.
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
@@ -87,8 +95,18 @@ function setup(targetType = ReportTargetType.Post) {
     uploads as unknown as UploadsService,
     audit as unknown as AuditService,
     comments as unknown as CommentsService,
+    reviews as unknown as ReviewsService,
   );
-  return { service, reports, posts, itineraries, comments, uploads, audit };
+  return {
+    service,
+    reports,
+    posts,
+    itineraries,
+    comments,
+    reviews,
+    uploads,
+    audit,
+  };
 }
 
 describe('AdminModerationService (GEN-10)', () => {
@@ -655,6 +673,7 @@ describe('AdminModerationService (GEN-10)', () => {
     it.each([
       [ReportTargetType.Post, 'Post not found'],
       [ReportTargetType.Comment, 'Comment not found'],
+      [ReportTargetType.Review, 'Review not found'],
       [ReportTargetType.Itinerary, 'Itinerary not found'],
     ])('answers 404 for a missing %s', async (type, message) => {
       const { service } = setup();
@@ -820,6 +839,237 @@ describe('AdminModerationService (GEN-10)', () => {
       expect(result.status).toBe(ReportStatus.Deleted);
       expect(comments.removeByAdmin).toHaveBeenCalledWith(COMMENT);
       expect(uploads.deleteImage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hotel reviews (GEN-10)', () => {
+    const REVIEW = TARGET.toString();
+
+    it('shows the admin a review with its own moderation', async () => {
+      const { service, reviews } = setup();
+      const review = { id: REVIEW, rating: 1, moderation: 'hidden' };
+      reviews.findForAdmin.mockResolvedValue(review);
+
+      expect(
+        await service.viewContent(ReportTargetType.Review, REVIEW),
+      ).toEqual({
+        type: ReportTargetType.Review,
+        id: REVIEW,
+        moderation: ContentModeration.Hidden,
+        review,
+      });
+      expect(reviews.findForAdmin).toHaveBeenCalledWith(REVIEW);
+    });
+
+    it('dismisses a report of a review and leaves the review alone', async () => {
+      const { service, reviews, reports, audit } = setup(
+        ReportTargetType.Review,
+      );
+
+      const result = await service.resolveReport(
+        REPORT_ID.toString(),
+        ReportAction.Dismiss,
+        ADMIN,
+      );
+
+      expect(result.status).toBe(ReportStatus.Dismissed);
+      expect(reviews.setHidden).not.toHaveBeenCalled();
+      expect(reviews.removeByAdmin).not.toHaveBeenCalled();
+      expect(reports.resolveOpenOfTarget).not.toHaveBeenCalled();
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'dismiss_report',
+        targetType: 'report',
+        targetId: REPORT_ID.toString(),
+        details: `review ${REVIEW}`,
+      });
+    });
+
+    it('resolves a report of a review with hide, its other open reports too, and audits it', async () => {
+      const { service, reviews, reports, audit } = setup(
+        ReportTargetType.Review,
+      );
+
+      const result = await service.resolveReport(
+        REPORT_ID.toString(),
+        ReportAction.Hide,
+        ADMIN,
+      );
+
+      expect(result.status).toBe(ReportStatus.Hidden);
+      expect(reviews.setHidden).toHaveBeenCalledWith(REVIEW, true);
+      expect(reviews.removeByAdmin).not.toHaveBeenCalled();
+      expect(reports.resolveOpenOfTarget).toHaveBeenCalledWith(
+        ReportTargetType.Review,
+        REVIEW,
+        ReportStatus.Hidden,
+        ADMIN,
+        expect.any(Date),
+      );
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'hide_content',
+        targetType: 'review',
+        targetId: REVIEW,
+        details: `report ${REPORT_ID.toString()}`,
+      });
+    });
+
+    it('resolves a report of a review with delete, its other open reports too, and audits it; there is no image to delete', async () => {
+      const { service, reviews, reports, audit, uploads } = setup(
+        ReportTargetType.Review,
+      );
+
+      const result = await service.resolveReport(
+        REPORT_ID.toString(),
+        ReportAction.Delete,
+        ADMIN,
+      );
+
+      expect(result.status).toBe(ReportStatus.Deleted);
+      expect(reviews.removeByAdmin).toHaveBeenCalledWith(REVIEW);
+      expect(reviews.setHidden).not.toHaveBeenCalled();
+      expect(reports.resolveOpenOfTarget).toHaveBeenCalledWith(
+        ReportTargetType.Review,
+        REVIEW,
+        ReportStatus.Deleted,
+        ADMIN,
+        expect.any(Date),
+      );
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'delete_content',
+        targetType: 'review',
+        targetId: REVIEW,
+        details: `report ${REPORT_ID.toString()}`,
+      });
+      expect(uploads.deleteImage).not.toHaveBeenCalled();
+    });
+
+    it('a review its author already deleted cannot be hidden (409); a delete closes the report and audits nothing', async () => {
+      const { service, reviews, reports, audit } = setup(
+        ReportTargetType.Review,
+      );
+      reviews.existsById.mockResolvedValue(false);
+      reviews.removeByAdmin.mockResolvedValue(false);
+
+      await expect(
+        service.resolveReport(REPORT_ID.toString(), ReportAction.Hide, ADMIN),
+      ).rejects.toThrow(
+        new ConflictException(
+          reportedContentGoneMessage(ReportTargetType.Review),
+        ),
+      );
+      expect(reports.resolve).not.toHaveBeenCalled();
+
+      const result = await service.resolveReport(
+        REPORT_ID.toString(),
+        ReportAction.Delete,
+        ADMIN,
+      );
+      expect(result.status).toBe(ReportStatus.Deleted);
+      expect(audit.record).not.toHaveBeenCalled();
+    });
+
+    it('hides a review directly, resolves its open reports as hidden and audits it', async () => {
+      const { service, reviews, reports, audit } = setup();
+
+      expect(
+        await service.moderateContent(
+          ReportTargetType.Review,
+          REVIEW,
+          ContentModeration.Hidden,
+          ADMIN,
+        ),
+      ).toEqual({ type: 'review', id: REVIEW, moderation: 'hidden' });
+      expect(reviews.setHidden).toHaveBeenCalledWith(REVIEW, true);
+      expect(reports.resolveOpenOfTarget).toHaveBeenCalledWith(
+        ReportTargetType.Review,
+        REVIEW,
+        ReportStatus.Hidden,
+        ADMIN,
+        expect.any(Date),
+      );
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'hide_content',
+        targetType: 'review',
+        targetId: REVIEW,
+      });
+    });
+
+    it('shows a hidden review again, leaves the reports alone and audits show_content', async () => {
+      const { service, reviews, reports, audit } = setup();
+
+      await service.moderateContent(
+        ReportTargetType.Review,
+        REVIEW,
+        ContentModeration.Visible,
+        ADMIN,
+      );
+
+      expect(reviews.setHidden).toHaveBeenCalledWith(REVIEW, false);
+      expect(reports.resolveOpenOfTarget).not.toHaveBeenCalled();
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'show_content',
+        targetType: 'review',
+        targetId: REVIEW,
+      });
+    });
+
+    it('answers 409 when the review is already hidden, 404 when it does not exist', async () => {
+      const { service, reviews, audit } = setup();
+      const hide = () =>
+        service.moderateContent(
+          ReportTargetType.Review,
+          REVIEW,
+          ContentModeration.Hidden,
+          ADMIN,
+        );
+      reviews.setHidden.mockResolvedValue(false);
+
+      await expect(hide()).rejects.toThrow(
+        new ConflictException('The review is already hidden'),
+      );
+      reviews.existsById.mockResolvedValue(false);
+      await expect(hide()).rejects.toThrow(
+        new NotFoundException('Review not found'),
+      );
+      expect(audit.record).not.toHaveBeenCalled();
+    });
+
+    it('deletes a review directly, resolves its open reports as deleted and audits it', async () => {
+      const { service, reviews, reports, audit, uploads } = setup();
+
+      await service.deleteContent(ReportTargetType.Review, REVIEW, ADMIN);
+
+      expect(reviews.removeByAdmin).toHaveBeenCalledWith(REVIEW);
+      expect(reports.resolveOpenOfTarget).toHaveBeenCalledWith(
+        ReportTargetType.Review,
+        REVIEW,
+        ReportStatus.Deleted,
+        ADMIN,
+        expect.any(Date),
+      );
+      expect(audit.record).toHaveBeenCalledWith({
+        adminId: ADMIN,
+        action: 'delete_content',
+        targetType: 'review',
+        targetId: REVIEW,
+      });
+      expect(uploads.deleteImage).not.toHaveBeenCalled();
+    });
+
+    it('answers 404 to a delete of a review that does not exist, and records nothing', async () => {
+      const { service, reviews, reports, audit } = setup();
+      reviews.removeByAdmin.mockResolvedValue(false);
+
+      await expect(
+        service.deleteContent(ReportTargetType.Review, REVIEW, ADMIN),
+      ).rejects.toThrow(new NotFoundException('Review not found'));
+      expect(reports.resolveOpenOfTarget).not.toHaveBeenCalled();
+      expect(audit.record).not.toHaveBeenCalled();
     });
   });
 });

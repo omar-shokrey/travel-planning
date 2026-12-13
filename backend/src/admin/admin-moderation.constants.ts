@@ -1,9 +1,10 @@
+import { REVIEW_NOT_FOUND_MESSAGE } from '../hotel-bookings/hotel-bookings.constants';
 import { ReportTargetType } from '../reports/enums/report-target-type.enum';
 import type { ContentModeration } from './enums/content-moderation.enum';
 
 /**
  * `:type` of the content routes (GEN-10) is not one of the `ReportTargetType`
- * values: `post`, `itinerary` or `comment`.
+ * values: `post`, `itinerary`, `comment` or `review`.
  */
 export const CONTENT_TYPE_MESSAGE = `type must be one of: ${Object.values(
   ReportTargetType,
@@ -18,6 +19,7 @@ export const CONTENT_NOT_FOUND_MESSAGE: Record<ReportTargetType, string> = {
   [ReportTargetType.Post]: 'Post not found',
   [ReportTargetType.Itinerary]: 'Itinerary not found',
   [ReportTargetType.Comment]: 'Comment not found',
+  [ReportTargetType.Review]: REVIEW_NOT_FOUND_MESSAGE,
 };
 
 /** GEN-10: hiding a report's content that its author has deleted since. */

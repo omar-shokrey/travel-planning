@@ -69,6 +69,9 @@ import { ReviewsService } from './reviews.service';
   // HotelBookingsService: the owner lookup and the policy acceptance for the
   // payments module (PAY-02). The payments module imports this one, never the
   // other way round.
-  exports: [HotelBookingsService],
+  // ReviewsService: the reports module checks a reported review (GEN-09) and
+  // the admin module hides and deletes reviews (GEN-10). Neither is imported
+  // here, so there is no cycle.
+  exports: [HotelBookingsService, ReviewsService],
 })
 export class HotelBookingsModule {}
