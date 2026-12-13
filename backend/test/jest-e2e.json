@@ -4,7 +4,12 @@
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "testTimeout": 30000,
-  "setupFiles": ["<rootDir>/support/test-database.ts"],
+  "setupFiles": [
+    "<rootDir>/support/test-database.ts",
+    "<rootDir>/support/fxrates-env.ts",
+    "<rootDir>/support/stripe-env.ts",
+    "<rootDir>/support/smtp-env.ts"
+  ],
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { databaseOptions } from './config/database.config';
@@ -10,6 +11,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { BlogModule } from './blog/blog.module';
 import { ExchangeRatesModule } from './exchange-rates/exchange-rates.module';
+import { FavouritesModule } from './favourites/favourites.module';
 import { FlightBookingsModule } from './flight-bookings/flight-bookings.module';
 import { FlightsModule } from './flights/flights.module';
 import { HotelBookingsModule } from './hotel-bookings/hotel-bookings.module';
@@ -33,11 +35,14 @@ import { UsersModule } from './users/users.module';
       inject: [ConfigService],
       useFactory: databaseOptions,
     }),
+    ScheduleModule.forRoot(),
     AdminModule,
     AuditModule,
     AuthModule,
     BlogModule,
     ExchangeRatesModule,
+    // BON-02: favourites of hotels and public itineraries.
+    FavouritesModule,
     FlightBookingsModule,
     FlightsModule,
     HotelBookingsModule,

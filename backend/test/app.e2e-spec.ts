@@ -5,12 +5,15 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
 import { configureApp, setupSwagger } from './../src/app.setup';
+import { Public } from './../src/common/decorators/public.decorator';
 import { PaginationQueryDto } from './../src/common/dto/pagination-query.dto';
 
 /**
  * Throwaway routes that exercise the global setup. No real route has a query
- * DTO or reads cookies yet.
+ * DTO or reads cookies yet. They are public, because every route needs a
+ * logged-in user unless it says otherwise (ACC-04).
  */
+@Public()
 @Controller('probe')
 class ProbeController {
   @Get()
@@ -131,6 +134,19 @@ describe('App setup (e2e)', () => {
 
     expect(response.headers['access-control-allow-origin']).toBe(frontendUrl);
     expect(response.headers['access-control-allow-credentials']).toBe('true');
+  });
+
+  it('does not let Swagger UI persist the authorization in the browser (ACC-19)', async () => {
+    // Nest writes the Swagger UI options into this script. With
+    // persistAuthorization, Swagger UI would keep what is typed into
+    // Authorize in localStorage and as a cookie JavaScript can read.
+    const response = await request(app.getHttpServer())
+      .get('/api/docs/swagger-ui-init.js')
+      .expect(200);
+
+    expect(response.text).toContain('SwaggerUIBundle(swaggerOptions)');
+    expect(response.text).toContain('"customOptions"');
+    expect(response.text).not.toContain('persistAuthorization');
   });
 
   it('publishes the Swagger document with cookie authentication', async () => {
