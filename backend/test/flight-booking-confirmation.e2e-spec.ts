@@ -88,7 +88,7 @@ describe('Flight booking confirmation (e2e, FLT-23)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /** A booking held through the real route, with its policies accepted. */
@@ -150,7 +150,7 @@ describe('Flight booking confirmation (e2e, FLT-23)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -248,7 +248,7 @@ describe('Flight booking confirmation (e2e, FLT-23)', () => {
           id: `re_test_${fx.run}_${++counter}`,
           status: 'succeeded',
           amount: refund.amount,
-          currency: 'usd',
+          currency: 'egp',
           paymentIntentId: refund.paymentIntentId,
         }),
       );

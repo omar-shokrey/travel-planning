@@ -197,7 +197,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         id: `re_${next()}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );
@@ -410,7 +410,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         object: 'refund',
         status: 'succeeded',
         amount: 25100,
-        currency: 'usd',
+        currency: 'egp',
         payment_intent: payment.intentId,
       };
       const notifiedBefore = await refundNotificationsOf(fx.user.id);
@@ -444,7 +444,7 @@ describe('Refunds (e2e, PAY-03)', () => {
           object: 'payment_intent',
           amount: 25100,
           amount_received: 25100,
-          currency: 'usd',
+          currency: 'egp',
         };
 
         const first = await sendEvent('payment_intent.succeeded', intent);

@@ -101,7 +101,7 @@ describe('Flight booking cancellation (e2e, FLT-26)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /** A booking held through the real route, with its policies accepted. */
@@ -163,7 +163,7 @@ describe('Flight booking cancellation (e2e, FLT-26)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -255,7 +255,7 @@ describe('Flight booking cancellation (e2e, FLT-26)', () => {
         id: `re_${fx.run}_${++counter}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );

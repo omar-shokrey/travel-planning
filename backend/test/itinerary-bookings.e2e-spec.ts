@@ -554,10 +554,10 @@ describe('Bookings linked to itinerary days (e2e, ITN-27)', () => {
         .send({
           category: 'food',
           amount: FLIGHT_TOTAL,
-          currency: FIXTURE_CURRENCY,
+          currency: PLATFORM_CURRENCY,
         })
         .expect(201);
-      await prefer('EGP');
+      await prefer('USD');
       try {
         const response = await http()
           .get(`/api/itineraries/${itineraryId}`)
@@ -565,7 +565,7 @@ describe('Bookings linked to itinerary days (e2e, ITN-27)', () => {
           .expect(200);
         const [day] = (response.body as DetailBody).days;
 
-        expect(day.linkedBookings[0].converted?.currency).toBe('EGP');
+        expect(day.linkedBookings[0].converted?.currency).toBe('USD');
         expect(day.linkedBookings[0].converted).toEqual(
           day.budgetEntries[0].converted,
         );
