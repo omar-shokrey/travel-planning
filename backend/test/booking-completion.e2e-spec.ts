@@ -71,7 +71,7 @@ describe('Booking completion jobs (e2e, GEN-11)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /** A booking held through the real route, with its policies accepted. */
@@ -130,7 +130,7 @@ describe('Booking completion jobs (e2e, GEN-11)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -195,7 +195,7 @@ describe('Booking completion jobs (e2e, GEN-11)', () => {
       checkOut,
       nights: 2,
       status,
-      currency: 'USD',
+      currency: 'EGP',
       total: 2 * PRICE,
       rooms: [
         {

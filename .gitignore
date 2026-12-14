@@ -31,3 +31,6 @@ Thumbs.db
 # Claude Code personal files
 .claude/settings.local.json
 CLAUDE.local.md
+
+# evaluation seed: local settings, progress and output (accounts, ids)
+backend/eval-seed/*.local.*

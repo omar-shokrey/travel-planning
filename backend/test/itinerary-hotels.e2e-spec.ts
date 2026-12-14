@@ -258,7 +258,7 @@ describe('Hotels for a city group (e2e, ITN-25)', () => {
         cityId: A,
         freeRooms: 2,
         lowestPricePerNight: 9000,
-        currency: 'USD',
+        currency: 'EGP',
         checkIn: '2099-03-10',
         checkOut: '2099-03-12',
       });

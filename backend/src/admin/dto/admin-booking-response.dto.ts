@@ -119,7 +119,7 @@ export class AdminBookingResponseDto {
   })
   amount: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({

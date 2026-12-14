@@ -37,8 +37,8 @@ const ItineraryModel = mongoose.model(Itinerary.name, ItinerarySchema);
 
 const ownerId = new Types.ObjectId().toString();
 const otherUserId = new Types.ObjectId().toString();
-const SUPPORTED = ['EGP', 'USD'];
-const food = { category: BudgetCategory.Food, amount: 45000, currency: 'EGP' };
+const SUPPORTED = ['USD', 'EGP'];
+const food = { category: BudgetCategory.Food, amount: 45000, currency: 'USD' };
 
 describe('BudgetsService (ITN-14)', () => {
   let service: BudgetsService;
@@ -59,7 +59,7 @@ describe('BudgetsService (ITN-14)', () => {
         {
           cityId: 'cairo',
           budgetEntries: [
-            { category: BudgetCategory.Food, amount: 2000, currency: 'EGP' },
+            { category: BudgetCategory.Food, amount: 2000, currency: 'USD' },
           ],
         },
       ],
@@ -101,7 +101,7 @@ describe('BudgetsService (ITN-14)', () => {
     Promise.resolve({
       rateDate: '2026-11-18',
       fetchedAt: new Date('2026-11-19T06:00:00.000Z'),
-      rates: { USD: 1, EGP: 50 },
+      rates: { EGP: 1, USD: 50 },
     } as RateSet | null),
   );
 
@@ -323,7 +323,7 @@ describe('BudgetsService (ITN-14)', () => {
           id: entryId,
           category: BudgetCategory.Food,
           amount: 2500,
-          currency: 'EGP',
+          currency: 'USD',
         },
       ]);
     });
@@ -333,14 +333,14 @@ describe('BudgetsService (ITN-14)', () => {
 
       const response = await service.update(
         entryId,
-        { category: BudgetCategory.Accommodation, currency: 'USD' },
+        { category: BudgetCategory.Accommodation, currency: 'EGP' },
         ownerId,
       );
 
       expect(response.days[1].budgetEntries[0]).toMatchObject({
         category: BudgetCategory.Accommodation,
         amount: 2000,
-        currency: 'USD',
+        currency: 'EGP',
       });
     });
 
@@ -352,7 +352,7 @@ describe('BudgetsService (ITN-14)', () => {
       expect(response.days[1].budgetEntries[0]).toMatchObject({
         category: BudgetCategory.Food,
         amount: 2000,
-        currency: 'EGP',
+        currency: 'USD',
       });
     });
 
@@ -441,7 +441,7 @@ describe('BudgetsService (ITN-14)', () => {
   describe('findOneConverted (ITN-18)', () => {
     it('gives your itinerary with each budget amount in your currency', async () => {
       const { itinerary } = stored();
-      preferredCurrency = 'USD';
+      preferredCurrency = 'EGP';
 
       const detail = await service.findOneConverted(
         itinerary.id as string,
@@ -449,17 +449,17 @@ describe('BudgetsService (ITN-14)', () => {
       );
 
       expect(findUser).toHaveBeenCalledWith(ownerId);
-      // EGP 20.00 at 50 per dollar is USD 0.40.
+      // USD 20.00 at 50 per dollar is EGP 0.40.
       expect(detail.days[1].budgetEntries[0].converted).toEqual({
         amount: 40,
-        currency: 'USD',
+        currency: 'EGP',
       });
       expect(detail.cityGroups[0].budgetSubtotalConverted).toEqual({
         amount: 40,
-        currency: 'USD',
+        currency: 'EGP',
       });
       expect(detail.conversion).toMatchObject({
-        currency: 'USD',
+        currency: 'EGP',
         rateDate: '2026-11-18',
       });
     });
@@ -481,48 +481,48 @@ describe('BudgetsService (ITN-14)', () => {
       const summary = await service.summary(itinerary.id as string, ownerId);
 
       expect(summary.itineraryId).toBe(itinerary.id);
-      expect(summary.total).toEqual([{ amount: 2000, currency: 'EGP' }]);
+      expect(summary.total).toEqual([{ amount: 2000, currency: 'USD' }]);
       expect(
         summary.byCategory.find(
           (line) => line.category === BudgetSummaryCategory.Food,
         )?.total,
-      ).toEqual([{ amount: 2000, currency: 'EGP' }]);
+      ).toEqual([{ amount: 2000, currency: 'USD' }]);
     });
 
     it('converts the totals to your preferred currency (ITN-18)', async () => {
       const { itinerary } = stored();
-      preferredCurrency = 'USD';
+      preferredCurrency = 'EGP';
 
       const summary = await service.summary(itinerary.id as string, ownerId);
 
       expect(findUser).toHaveBeenCalledWith(ownerId);
       expect(latestRates).toHaveBeenCalledTimes(1);
-      // EGP 20.00 at 50 per dollar is USD 0.40.
-      expect(summary.converted).toEqual({ amount: 40, currency: 'USD' });
+      // USD 20.00 at 50 per dollar is EGP 0.40.
+      expect(summary.converted).toEqual({ amount: 40, currency: 'EGP' });
       expect(summary.conversion).toEqual({
-        currency: 'USD',
+        currency: 'EGP',
         rateDate: '2026-11-18',
         fetchedAt: '2026-11-19T06:00:00.000Z',
         missingCurrencies: [],
       });
     });
 
-    it('converts to USD when you have no preferred currency (PAY-04)', async () => {
+    it('converts to EGP when you have no preferred currency (PAY-04)', async () => {
       const { itinerary } = stored();
 
       const summary = await service.summary(itinerary.id as string, ownerId);
 
-      expect(summary.conversion?.currency).toBe('USD');
+      expect(summary.conversion?.currency).toBe('EGP');
     });
 
     it('still answers, without converted totals, when there are no rates', async () => {
       const { itinerary } = stored();
-      preferredCurrency = 'EGP';
+      preferredCurrency = 'USD';
       latestRates.mockResolvedValueOnce(null);
 
       const summary = await service.summary(itinerary.id as string, ownerId);
 
-      expect(summary.total).toEqual([{ amount: 2000, currency: 'EGP' }]);
+      expect(summary.total).toEqual([{ amount: 2000, currency: 'USD' }]);
       expect(summary.converted).toBeNull();
       expect(summary.conversion).toBeNull();
     });

@@ -29,7 +29,7 @@ describe('toAirlineResponse', () => {
       active: true,
       cancellationTiers: [],
       extraBagPrice: null,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
       maxExtraBags: 0,
       createdAt: '2026-11-05T11:00:00.000Z',
       updatedAt: '2026-11-06T12:30:00.000Z',
@@ -96,7 +96,7 @@ describe('toAirlineResponse', () => {
     });
 
     expect(response.extraBagPrice).toBe(5000);
-    expect(response.extraBagCurrency).toBe('USD');
+    expect(response.extraBagCurrency).toBe('EGP');
     expect(response.maxExtraBags).toBe(2);
     expect(response).not.toHaveProperty('policy');
   });
@@ -129,7 +129,7 @@ describe('toAirlinePolicyFields (FLT-08, FLT-09, FLT-17)', () => {
     expect(toAirlinePolicyFields(undefined)).toEqual({
       cancellationTiers: [],
       extraBagPrice: null,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
       maxExtraBags: 0,
     });
   });
@@ -144,7 +144,7 @@ describe('toAirlinePolicyFields (FLT-08, FLT-09, FLT-17)', () => {
     ).toEqual({
       cancellationTiers: [{ daysBefore: 3, refundPercent: 40 }],
       extraBagPrice: 3000,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
       maxExtraBags: 1,
     });
   });

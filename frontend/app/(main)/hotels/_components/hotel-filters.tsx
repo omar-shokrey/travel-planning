@@ -37,7 +37,7 @@ export function HotelFilters({
             <input key={name} type="hidden" name={name} value={form[name]} />
           ),
       )}
-      <Field label="Min price per night (USD)" optional error={errors.minPrice}>
+      <Field label="Min price per night (EGP)" optional error={errors.minPrice}>
         {(control) => (
           <Input
             {...control}
@@ -50,7 +50,7 @@ export function HotelFilters({
           />
         )}
       </Field>
-      <Field label="Max price per night (USD)" optional error={errors.maxPrice}>
+      <Field label="Max price per night (EGP)" optional error={errors.maxPrice}>
         {(control) => (
           <Input
             {...control}

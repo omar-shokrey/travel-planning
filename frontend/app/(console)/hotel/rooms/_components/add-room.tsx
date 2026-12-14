@@ -80,7 +80,7 @@ export function AddRoom({ hotelId }: { hotelId: string }) {
             </Field>
           </div>
           <Field
-            label="Price per night (USD)"
+            label="Price per night (EGP)"
             error={fieldErrors.pricePerNight}
           >
             {(control) => (

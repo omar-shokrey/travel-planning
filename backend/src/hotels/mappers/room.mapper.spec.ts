@@ -25,7 +25,7 @@ describe('toRoomResponse (HTL-03)', () => {
       beds: 2,
       maxOccupancy: 3,
       pricePerNight: 12500,
-      currency: 'USD',
+      currency: 'EGP',
       active: true,
       availability: [{ from: '2026-12-01', to: '2026-12-08' }],
       createdAt: '2026-11-05T11:00:00.000Z',

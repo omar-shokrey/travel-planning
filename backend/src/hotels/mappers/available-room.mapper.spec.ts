@@ -28,7 +28,7 @@ describe('toAvailableRoomResponse (HTL-15)', () => {
       pricePerNight: 12500,
       nights: 3,
       totalPrice: 37500,
-      currency: 'USD',
+      currency: 'EGP',
     });
   });
 

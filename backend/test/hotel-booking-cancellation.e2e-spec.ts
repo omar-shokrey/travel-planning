@@ -99,7 +99,7 @@ describe('Hotel reservation cancellation (e2e, HTL-21)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   const createActor = async (label: string, role: Role): Promise<Actor> => {
@@ -188,7 +188,7 @@ describe('Hotel reservation cancellation (e2e, HTL-21)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -249,7 +249,7 @@ describe('Hotel reservation cancellation (e2e, HTL-21)', () => {
           id: `re_test_${RUN}_${++counter}`,
           status: 'pending',
           amount: refund.amount,
-          currency: 'usd',
+          currency: 'egp',
           paymentIntentId: refund.paymentIntentId,
         }),
       );
@@ -388,7 +388,7 @@ describe('Hotel reservation cancellation (e2e, HTL-21)', () => {
       refundPercent: 100,
       total: 2 * PRICE,
       refundAmount: 2 * PRICE,
-      currency: 'USD',
+      currency: 'EGP',
     });
     expect((await storedBooking(id)).status).toBe(HotelBookingStatus.Confirmed);
     expect(await bookedNightsOf(id)).toHaveLength(2);
@@ -412,7 +412,7 @@ describe('Hotel reservation cancellation (e2e, HTL-21)', () => {
       refundPercent: 100,
       total: 4 * PRICE,
       refundAmount: 4 * PRICE,
-      refund: { amount: 4 * PRICE, currency: 'USD', refundPercent: 100 },
+      refund: { amount: 4 * PRICE, currency: 'EGP', refundPercent: 100 },
     });
     expect(response.body.cancelledAt).toMatch(/Z$/);
     const stored = await storedBooking(id);

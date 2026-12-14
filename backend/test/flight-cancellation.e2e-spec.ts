@@ -80,7 +80,7 @@ describe('Flight cancellation by the airline (e2e, FLT-06)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   const newFlight = (days = 30) =>
@@ -137,7 +137,7 @@ describe('Flight cancellation by the airline (e2e, FLT-06)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -210,7 +210,7 @@ describe('Flight cancellation by the airline (e2e, FLT-06)', () => {
         id: `re_${fx.run}_${++counter}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );

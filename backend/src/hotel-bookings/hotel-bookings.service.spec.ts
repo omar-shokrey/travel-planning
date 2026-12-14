@@ -142,7 +142,7 @@ describe('HotelBookingsService (HTL-16, HTL-18)', () => {
         nights: 3,
         status: HotelBookingStatus.PendingPayment,
         holdExpiresAt: '2026-11-17T18:10:00.000Z',
-        currency: 'USD',
+        currency: 'EGP',
         // 3 nights x (12500 + 10000)
         total: 67500,
         reference: null,

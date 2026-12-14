@@ -36,7 +36,7 @@ const payable = {
   type: BookingType.Flight,
   bookingId: BOOKING,
   total: 52500,
-  currency: 'USD',
+  currency: 'EGP',
   holdExpiresAt: HOLD_END,
 };
 
@@ -47,7 +47,7 @@ const stored = (fields: Record<string, unknown> = {}) => ({
   userId: new Types.ObjectId(USER),
   stripePaymentIntentId: 'pi_1',
   amount: 52500,
-  currency: 'USD',
+  currency: 'EGP',
   status: PaymentStatus.RequiresPayment,
   holdExpiresAt: HOLD_END,
   createdAt: CREATED,
@@ -141,7 +141,7 @@ describe('PaymentsService.start (PAY-01)', () => {
     expect(gateway.createPaymentIntent).toHaveBeenCalledWith(
       {
         amount: 52500,
-        currency: 'USD',
+        currency: 'EGP',
         bookingType: 'flight',
         bookingId: BOOKING,
       },
@@ -160,7 +160,7 @@ describe('PaymentsService.start (PAY-01)', () => {
       userId: new Types.ObjectId(USER),
       stripePaymentIntentId: 'pi_1',
       amount: 52500,
-      currency: 'USD',
+      currency: 'EGP',
       status: PaymentStatus.RequiresPayment,
       holdExpiresAt: HOLD_END,
     });
@@ -177,7 +177,7 @@ describe('PaymentsService.start (PAY-01)', () => {
       bookingId: BOOKING,
       stripePaymentIntentId: 'pi_1',
       amount: 52500,
-      currency: 'USD',
+      currency: 'EGP',
       status: 'requires_payment',
       holdExpiresAt: '2026-11-20T10:10:00.000Z',
       createdAt: '2026-11-20T10:00:00.000Z',
@@ -421,7 +421,7 @@ describe('PaymentsService for a flight change (FLT-27)', () => {
     findPayable: jest.fn(() =>
       Promise.resolve({
         amount: 4200,
-        currency: 'USD',
+        currency: 'EGP',
         holdExpiresAt: CHANGE_HOLD_END,
         ...payableChange,
       }),
@@ -455,7 +455,7 @@ describe('PaymentsService for a flight change (FLT-27)', () => {
     expect(gateway.createPaymentIntent).toHaveBeenCalledWith(
       {
         amount: 4200,
-        currency: 'USD',
+        currency: 'EGP',
         bookingType: 'flight_change',
         bookingId: CHANGE,
       },
@@ -466,7 +466,7 @@ describe('PaymentsService for a flight change (FLT-27)', () => {
         bookingType: BookingType.FlightChange,
         bookingId: new Types.ObjectId(CHANGE),
         amount: 4200,
-        currency: 'USD',
+        currency: 'EGP',
         holdExpiresAt: CHANGE_HOLD_END,
       }),
     );
@@ -499,7 +499,7 @@ describe('PaymentsService for a flight change (FLT-27)', () => {
   );
 
   it.each([
-    ['a currency other than USD', { currency: 'EUR' }, /must be USD/],
+    ['a currency other than EGP', { currency: 'EUR' }, /must be EGP/],
     [
       'a hold that has ended',
       { holdExpiresAt: new Date('2020-01-01T00:00:00.000Z') },

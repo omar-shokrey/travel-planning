@@ -59,7 +59,7 @@ export class UserResponseDto {
 
   @ApiPropertyOptional({
     description:
-      'The currency the user wants prices shown in (ACC-09). Left out when there is none: prices are then shown in USD, the platform currency.',
+      'The currency the user wants prices shown in (ACC-09). Left out when there is none: prices are then shown in EGP, the platform currency.',
     example: 'EGP',
   })
   preferredCurrency?: string;

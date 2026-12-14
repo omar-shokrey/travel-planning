@@ -195,7 +195,7 @@ describe('Room availability ranges (e2e, HTL-04)', () => {
     expect(response.body).toMatchObject({
       id: managedRoomId,
       hotelId: managedHotelId,
-      currency: 'USD',
+      currency: 'EGP',
       availability: [availability],
     });
     expect(response.body.createdAt).toMatch(/Z$/);
@@ -246,7 +246,7 @@ describe('Room availability ranges (e2e, HTL-04)', () => {
     expect(laterResponse.status).toBe(201);
     expect(earlierResponse.status).toBe(201);
     expect(earlierResponse.body).toMatchObject({
-      currency: 'USD',
+      currency: 'EGP',
       availability: [earlier, later],
     });
     expect(
@@ -364,7 +364,7 @@ describe('Room availability ranges (e2e, HTL-04)', () => {
     const roomSchema = response.body.components.schemas.RoomResponseDto;
     expect(roomSchema.properties.currency).toMatchObject({
       type: 'string',
-      example: 'USD',
+      example: 'EGP',
     });
     expect(roomSchema.properties.availability.items.$ref).toBe(
       '#/components/schemas/RoomAvailabilityResponseDto',

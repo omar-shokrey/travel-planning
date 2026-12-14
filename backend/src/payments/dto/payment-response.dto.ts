@@ -31,7 +31,7 @@ export class PaymentResponseDto {
 
   @ApiProperty({
     description: 'The platform currency (PAY-04)',
-    example: 'USD',
+    example: 'EGP',
   })
   currency: string;
 

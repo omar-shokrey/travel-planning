@@ -31,7 +31,7 @@ describe('toManagedRoomResponse', () => {
       beds: 2,
       maxOccupancy: 3,
       pricePerNight: 12500,
-      currency: 'USD',
+      currency: 'EGP',
       active: true,
       availability: [{ from: '2026-12-01', to: '2026-12-31' }],
       blocked: [

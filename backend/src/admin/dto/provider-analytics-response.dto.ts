@@ -93,7 +93,7 @@ export class ProviderAnalyticsResponseDto {
 
   @ApiProperty({
     description: 'The platform currency of every amount (PAY-04)',
-    example: 'USD',
+    example: 'EGP',
   })
   currency: string;
 

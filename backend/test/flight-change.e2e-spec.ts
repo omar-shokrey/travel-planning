@@ -110,7 +110,7 @@ describe('Flight change (e2e, FLT-27)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /** A flight on the fixture's route (or another), with one economy cabin. */
@@ -149,7 +149,7 @@ describe('Flight change (e2e, FLT-27)', () => {
           object: 'payment_intent',
           amount: intent.amount,
           amount_received: intent.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });
@@ -322,7 +322,7 @@ describe('Flight change (e2e, FLT-27)', () => {
         id: `re_${fx.run}_${++counter}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );
@@ -426,7 +426,7 @@ describe('Flight change (e2e, FLT-27)', () => {
         newSegmentTotal: PRICE + 4200,
         difference: 4200,
         newTotal: PRICE + 4200,
-        currency: 'USD',
+        currency: 'EGP',
         holdExpiresAt: null,
         payment: null,
         refund: null,

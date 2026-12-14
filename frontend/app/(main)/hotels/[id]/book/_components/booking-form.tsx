@@ -13,6 +13,7 @@ import { Notice } from '@/components/ui/notice';
 import { Price } from '@/components/ui/price';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { PLATFORM_CURRENCY } from '@/lib/airline-flights';
 import { ApiError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
@@ -114,7 +115,7 @@ export function BookingForm({
   }
 
   const total = stayTotal(rooms);
-  const currency = rooms[0]?.currency ?? 'USD';
+  const currency = rooms[0]?.currency ?? PLATFORM_CURRENCY;
   const guestCount = guests.reduce(
     (sum, room) => sum + (Number(room.adults) || 0) + room.childAges.length,
     0,

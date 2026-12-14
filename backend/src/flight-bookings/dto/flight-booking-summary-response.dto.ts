@@ -208,7 +208,7 @@ export class FlightBookingSummaryResponseDto {
   })
   returnTrip: SummaryReturnTripDto | null;
 
-  @ApiProperty({ description: 'The platform currency', example: 'USD' })
+  @ApiProperty({ description: 'The platform currency', example: 'EGP' })
   currency: string;
 
   @ApiProperty({

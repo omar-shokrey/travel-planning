@@ -311,7 +311,7 @@ describe('FlightSearchService (FLT-11)', () => {
           code: 'MS',
           logoUrl: '/api/uploads/logo.png',
         },
-        cabins: [{ availableSeats: 2, price: 25000, currency: 'USD' }],
+        cabins: [{ availableSeats: 2, price: 25000, currency: 'EGP' }],
       });
     });
 

@@ -36,14 +36,14 @@ export class LinkedBookingResponseDto {
   })
   amount: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiPropertyOptional({
     type: MoneyResponseDto,
     nullable: true,
     description:
-      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same amount in your preferred currency (USD when you have none), at the rates in `conversion`. `null` when the currency has no rate.',
+      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same amount in your preferred currency (EGP when you have none), at the rates in `conversion`. `null` when the currency has no rate.',
     example: { amount: 52000, currency: 'USD' },
   })
   converted?: MoneyResponseDto | null;

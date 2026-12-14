@@ -311,7 +311,7 @@ describe('Available rooms for the searched dates (e2e, HTL-15, HTL-02)', () => {
           pricePerNight: 9000,
           nights: 3,
           totalPrice: 27000,
-          currency: 'USD',
+          currency: 'EGP',
         },
         {
           id: roomIds['2'],
@@ -322,7 +322,7 @@ describe('Available rooms for the searched dates (e2e, HTL-15, HTL-02)', () => {
           pricePerNight: 25000,
           nights: 3,
           totalPrice: 75000,
-          currency: 'USD',
+          currency: 'EGP',
         },
         {
           id: roomIds['10'],
@@ -333,7 +333,7 @@ describe('Available rooms for the searched dates (e2e, HTL-15, HTL-02)', () => {
           pricePerNight: 12000,
           nights: 3,
           totalPrice: 36000,
-          currency: 'USD',
+          currency: 'EGP',
         },
       ]);
       for (const room of body.items) {

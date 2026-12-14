@@ -298,7 +298,7 @@ describe('Flight cabins (e2e, FLT-04)', () => {
           id: expect.stringMatching(/^[0-9a-f]{24}$/),
           ...body,
           availableSeats: body.totalSeats,
-          currency: 'USD',
+          currency: 'EGP',
         })),
       );
       for (const cabin of flight.cabins) {
@@ -571,7 +571,7 @@ describe('Flight cabins (e2e, FLT-04)', () => {
         totalSeats: 100,
         availableSeats: 100,
         price: 10000,
-        currency: 'USD',
+        currency: 'EGP',
         freeBags: 1,
         maxBagKg: 23,
         [field]: value,

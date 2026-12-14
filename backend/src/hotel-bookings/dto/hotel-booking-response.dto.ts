@@ -77,7 +77,7 @@ export class HotelBookingResponseDto {
   })
   holdExpiresAt: string | null;
 
-  @ApiProperty({ description: 'Platform currency (PAY-04)', example: 'USD' })
+  @ApiProperty({ description: 'Platform currency (PAY-04)', example: 'EGP' })
   currency: string;
 
   @ApiProperty({

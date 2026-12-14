@@ -13,7 +13,7 @@ export interface FlightChangePayable {
    * change: a second request or a retry reuses the PaymentIntent made for it.
    */
   amount: number;
-  /** The platform currency, `USD` (PAY-04). */
+  /** The platform currency, `EGP` (PAY-04). */
   currency: string;
   /** UTC end of the hold of the new flight's seats, after `now`. */
   holdExpiresAt: Date;
