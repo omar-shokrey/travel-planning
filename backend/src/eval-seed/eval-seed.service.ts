@@ -45,6 +45,8 @@ export class EvalSeedService {
   private readonly api: ApiClient;
   private readonly actors = new Map<string, Actor>();
   private zones = new Map<string, string>();
+  /** The city used where the Seed List says Luxor: its name and country. */
+  private luxor = { name: 'Luxor', country: 'EG' };
 
   constructor(
     private readonly config: EvalConfig,
@@ -73,7 +75,7 @@ export class EvalSeedService {
     const missingAirports = codes.filter((code) => !this.zones.has(code));
     const cities = ['cairo', 'dubai', this.config.luxorCity];
     const foundCities = await this.db
-      .collection<{ _id: string }>('cities')
+      .collection<{ _id: string; name: string; countryCode: string }>('cities')
       .find({ _id: { $in: cities } })
       .toArray();
     const missingCities = cities.filter(
@@ -84,6 +86,13 @@ export class EvalSeedService {
         `The reference data has no airport ${missingAirports.join(', ') || '-'} / city ${missingCities.join(', ') || '-'}. ` +
           'Run `npm run seed` on this database first (with the official CSV files). ' +
           'If the official data really has no Luxor, set LUXOR_AIRPORT and LUXOR_CITY in eval-seed/.env.eval to another official airport and city.',
+      );
+    }
+    const luxor = foundCities.find((c) => c._id === this.config.luxorCity)!;
+    this.luxor = { name: luxor.name, country: luxor.countryCode };
+    if (this.substituted()) {
+      log(
+        `  Luxor is replaced by ${luxor.name} (${this.config.luxorAirport}, ${luxor.countryCode}): tell the TA the official data has no Luxor`,
       );
     }
     const admin = this.admin();
@@ -100,6 +109,21 @@ export class EvalSeedService {
     codes.add(EMPTY_SEARCH.from);
     codes.add(EMPTY_SEARCH.to);
     return [...codes];
+  }
+
+  /** True when the official data has no Luxor and another city stands in for it. */
+  private substituted(): boolean {
+    return this.config.luxorAirport !== 'LXR';
+  }
+
+  /** The countries of a Cairo + Luxor trip: Egypt, plus the stand-in's country. */
+  private tripCountries(): string[] {
+    return [...new Set(['EG', this.luxor.country])];
+  }
+
+  /** An activity name for a Luxor day, neutral when another city stands in. */
+  private luxorActivity(real: string, generic: string): string {
+    return this.substituted() ? `${this.luxor.name} ${generic}` : real;
   }
 
   private airport(code: string): string {
@@ -208,11 +232,14 @@ export class EvalSeedService {
     }
     for (const hotel of HOTELS) {
       await this.state.step(hotel.key, async () => {
+        const standIn = hotel.key === 'H4' && this.substituted();
         const body = await this.api.post<Id>(this.admin(), '/hotels', {
-          name: hotel.name,
-          addressLine: hotel.addressLine,
+          name: standIn ? `${this.luxor.name} Creek Hotel` : hotel.name,
+          addressLine: standIn ? 'Creek waterfront' : hotel.addressLine,
           cityId: this.city(hotel.city),
-          description: hotel.description,
+          description: standIn
+            ? `A waterfront hotel in ${this.luxor.name}, used where the Seed List says Luxor.`
+            : hotel.description,
           starClass: hotel.starClass,
           amenities: hotel.amenities,
         });
@@ -294,13 +321,17 @@ export class EvalSeedService {
     const from = this.airport(plan.from);
     const to = this.airport(plan.to);
     const departure = localDateTime(this.d, plan.day, plan.time);
+    const minutes =
+      this.substituted() && (plan.from === 'LXR' || plan.to === 'LXR')
+        ? 210
+        : plan.minutes;
     return {
       departureLocal: departure,
       arrivalLocal: arrivalLocal(
         departure,
         this.zones.get(from)!,
         this.zones.get(to)!,
-        plan.minutes,
+        minutes,
       ),
     };
   }
@@ -898,7 +929,7 @@ export class EvalSeedService {
         `/itineraries/${this.id(itineraryKey)}/transport-costs`,
         {
           dayId: this.id(`${itineraryKey}:day${dayNumber}`),
-          mode: 'Train',
+          mode: this.substituted() ? 'Flight' : 'Train',
           fromCityId: this.city(from),
           toCityId: this.city(to),
           amount: EGP(pounds),
@@ -928,8 +959,8 @@ export class EvalSeedService {
     await this.itinerary(
       'I1',
       'U1',
-      'Cairo and Luxor long weekend',
-      ['EG'],
+      `Cairo and ${this.luxor.name} long weekend`,
+      this.tripCountries(),
       5,
       [
         {
@@ -945,56 +976,69 @@ export class EvalSeedService {
         {
           city: L,
           notes: 'Morning flight, east bank temples.',
-          activity: { name: 'Karnak Temple', time: '09:00' },
+          activity: {
+            name: this.luxorActivity('Karnak Temple', 'old town walk'),
+            time: '09:00',
+          },
         },
         {
           city: L,
           notes: 'West bank.',
-          activity: { name: 'Valley of the Kings', time: '07:30' },
+          activity: {
+            name: this.luxorActivity('Valley of the Kings', 'desert trip'),
+            time: '07:30',
+          },
         },
       ],
     );
 
-    await this.itinerary('I2', 'U1', 'Classic Nile journey', ['EG'], 30, [
-      {
-        city: 'cairo',
-        notes: 'Pyramids day.',
-        activity: {
-          name: 'Giza Pyramids',
-          time: '08:00',
-          cost: EGP(540),
-          currency: 'EGP',
+    await this.itinerary(
+      'I2',
+      'U1',
+      'Classic Nile journey',
+      this.tripCountries(),
+      30,
+      [
+        {
+          city: 'cairo',
+          notes: 'Pyramids day.',
+          activity: {
+            name: 'Giza Pyramids',
+            time: '08:00',
+            cost: EGP(540),
+            currency: 'EGP',
+          },
         },
-      },
-      {
-        city: 'cairo',
-        activity: {
-          name: 'Nile dinner cruise',
-          time: '19:30',
-          cost: EGP(900),
-          currency: 'EGP',
+        {
+          city: 'cairo',
+          activity: {
+            name: 'Nile dinner cruise',
+            time: '19:30',
+            cost: EGP(900),
+            currency: 'EGP',
+          },
         },
-      },
-      {
-        city: L,
-        activity: {
-          name: 'Luxor Temple at night',
-          time: '18:00',
-          cost: EGP(400),
-          currency: 'EGP',
+        {
+          city: L,
+          activity: {
+            name: this.luxorActivity('Luxor Temple at night', 'evening show'),
+            time: '18:00',
+            cost: EGP(400),
+            currency: 'EGP',
+          },
         },
-      },
-      {
-        city: L,
-        activity: {
-          name: 'Hot-air balloon',
-          time: '05:30',
-          cost: EGP(3500),
-          currency: 'EGP',
+        {
+          city: L,
+          activity: {
+            name: this.luxorActivity('Hot-air balloon', 'waterfront cruise'),
+            time: '05:30',
+            cost: EGP(3500),
+            currency: 'EGP',
+          },
         },
-      },
-      { city: 'cairo', activity: { name: 'Coptic Cairo', time: '10:00' } },
-    ]);
+        { city: 'cairo', activity: { name: 'Coptic Cairo', time: '10:00' } },
+      ],
+    );
     await this.state.step('I2:images', async () => {
       await this.api.upload(
         this.traveller('U1'),
@@ -1019,8 +1063,10 @@ export class EvalSeedService {
     await this.itinerary(
       'I3',
       'U1',
-      'Sixty days across Egypt',
-      ['EG'],
+      this.substituted()
+        ? `Sixty days in Cairo and ${this.luxor.name}`
+        : 'Sixty days across Egypt',
+      this.tripCountries(),
       40,
       sixty,
     );
@@ -1034,18 +1080,25 @@ export class EvalSeedService {
     });
 
     // I4: exactly 4,500 EGP and nothing else.
-    await this.itinerary('I4', 'U1', 'Budget check trip', ['EG'], 15, [
-      {
-        city: 'cairo',
-        activity: {
-          name: 'Egyptian Museum ticket',
-          time: '10:00',
-          cost: EGP(700),
-          currency: 'EGP',
+    await this.itinerary(
+      'I4',
+      'U1',
+      'Budget check trip',
+      this.tripCountries(),
+      15,
+      [
+        {
+          city: 'cairo',
+          activity: {
+            name: 'Egyptian Museum ticket',
+            time: '10:00',
+            cost: EGP(700),
+            currency: 'EGP',
+          },
         },
-      },
-      { city: L },
-    ]);
+        { city: L },
+      ],
+    );
     await this.budget('I4:food', 'U1', 'I4', 1, 'food', 500);
     await this.budget('I4:hotel', 'U1', 'I4', 1, 'accommodation', 2000);
     await this.budget('I4:local', 'U1', 'I4', 1, 'local_transport', 300);
