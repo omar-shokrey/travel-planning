@@ -155,7 +155,7 @@ describe('Budget summary in the user currency (e2e, ITN-18)', () => {
     await fixture.cleanup();
   });
 
-  it('fetches the rates once a day, stores them and converts to USD when no currency is chosen', async () => {
+  it('fetches the rates once a day, stores them and converts to EGP, the platform currency, when no currency is chosen', async () => {
     const { itineraryId } = await trip();
 
     const summary = await summaryOf(itineraryId);
@@ -167,21 +167,21 @@ describe('Budget summary in the user currency (e2e, ITN-18)', () => {
     const stored = await exchangeRates.findById(RATE_DATE).lean();
     expect(stored).toMatchObject({ base: 'USD', rates: RATES });
 
-    // USD 10.00 + EGP 250.00 (USD 5.00) = USD 15.00.
+    // USD 10.00 (EGP 500.00) + EGP 250.00 = EGP 750.00.
     expect(summary.total).toEqual([
       { amount: 25000, currency: 'EGP' },
       { amount: 1000, currency: 'USD' },
     ]);
-    expect(summary.converted).toEqual({ amount: 1500, currency: 'USD' });
+    expect(summary.converted).toEqual({ amount: 75000, currency: 'EGP' });
     expect(summary.conversion).toEqual({
-      currency: 'USD',
+      currency: 'EGP',
       rateDate: RATE_DATE,
       fetchedAt: expect.stringMatching(/Z$/),
       missingCurrencies: [],
     });
     expect(summary.byDay.map((day) => day.converted)).toEqual([
-      { amount: 1000, currency: 'USD' },
-      { amount: 500, currency: 'USD' },
+      { amount: 50000, currency: 'EGP' },
+      { amount: 25000, currency: 'EGP' },
     ]);
 
     await summaryOf(itineraryId);
@@ -216,7 +216,7 @@ describe('Budget summary in the user currency (e2e, ITN-18)', () => {
     expect(summary.conversion?.missingCurrencies).toEqual(['GBP']);
     expect(summary.converted).toBeNull();
     expect(summary.byDay.map((day) => day.converted)).toEqual([
-      { amount: 1000, currency: 'USD' },
+      { amount: 50000, currency: 'EGP' },
       null,
     ]);
     expect(summary.total).toContainEqual({ amount: 999, currency: 'GBP' });
@@ -247,7 +247,7 @@ describe('Budget summary in the user currency (e2e, ITN-18)', () => {
 
     expect(apiCalls).toHaveLength(2);
     expect(summary.conversion?.rateDate).toBe(RATE_DATE);
-    expect(summary.converted).toEqual({ amount: 1500, currency: 'USD' });
+    expect(summary.converted).toEqual({ amount: 75000, currency: 'EGP' });
     const stored = await exchangeRates.findById(RATE_DATE).lean();
     expect(stored?.rates).toEqual(RATES);
   });

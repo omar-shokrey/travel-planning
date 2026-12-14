@@ -87,14 +87,14 @@ describe('flight details mapper (FLT-17)', () => {
           id: '6740f1c2a4b5c6d7e8f90789',
           cabin: 'economy',
           price: 25000,
-          currency: 'USD',
+          currency: 'EGP',
           seatsRemaining: 58,
           freeBags: 1,
           maxBagKg: 23,
         },
       ],
       extraBagPrice: 4500,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
       maxExtraBags: 2,
       cancellationTiers: [
         { daysBefore: 7, refundPercent: 80 },
@@ -181,7 +181,7 @@ describe('flight details mapper (FLT-17)', () => {
     expect(details).toMatchObject({
       cabins: [],
       extraBagPrice: null,
-      extraBagCurrency: 'USD',
+      extraBagCurrency: 'EGP',
       maxExtraBags: 0,
       cancellationTiers: [],
     });

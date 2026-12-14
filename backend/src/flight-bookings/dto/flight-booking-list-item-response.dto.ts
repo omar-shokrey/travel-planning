@@ -107,7 +107,7 @@ export class FlightBookingListItemResponseDto {
   @ApiProperty({ example: 52500, description: 'Minor units (cents)' })
   total: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({ example: '2026-11-19T10:00:00.000Z' })

@@ -62,7 +62,7 @@ export class UpdateProfileDto {
     nullable: true,
     type: String,
     description:
-      'A currency code of the countries list (GEN-12), used only to show prices. Prices and payments stay in USD (PAY-04). Letter case is ignored. `null` removes it.',
+      'A currency code of the countries list (GEN-12), used only to show prices. Prices and payments stay in EGP (PAY-04). Letter case is ignored. `null` removes it.',
   })
   @IsOptional()
   @Transform(trimAndUppercase)

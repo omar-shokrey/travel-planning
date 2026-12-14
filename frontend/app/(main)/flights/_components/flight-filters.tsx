@@ -49,7 +49,7 @@ export function FlightFilters({
           </Select>
         )}
       </Field>
-      <Field label="Min price (USD)" optional error={errors.minPrice}>
+      <Field label="Min price (EGP)" optional error={errors.minPrice}>
         {(control) => (
           <Input
             {...control}
@@ -62,7 +62,7 @@ export function FlightFilters({
           />
         )}
       </Field>
-      <Field label="Max price (USD)" optional error={errors.maxPrice}>
+      <Field label="Max price (EGP)" optional error={errors.maxPrice}>
         {(control) => (
           <Input
             {...control}

@@ -19,6 +19,6 @@ export class HotelSearchResultResponseDto extends HotelResponseDto {
   })
   lowestPricePerNight: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 }

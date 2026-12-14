@@ -109,7 +109,7 @@ describe('Booking policies (e2e, PAY-02)', () => {
       nights: 3,
       status: HotelBookingStatus.PendingPayment,
       holdExpiresAt: new Date(Date.now() + 10 * MINUTE_MS),
-      currency: 'USD',
+      currency: 'EGP',
       total: 37500,
       rooms: [
         {
@@ -205,7 +205,7 @@ describe('Booking policies (e2e, PAY-02)', () => {
             maxBagKg: 32,
             extraBagPrice: 4500,
             maxExtraBags: 2,
-            currency: 'USD',
+            currency: 'EGP',
           },
         },
       ]);

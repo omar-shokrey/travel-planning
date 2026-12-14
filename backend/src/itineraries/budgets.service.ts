@@ -187,7 +187,7 @@ export class BudgetsService {
   }
 
   /**
-   * ITN-18: the user's preferred currency (ACC-09), USD (PAY-04) when there
+   * ITN-18: the user's preferred currency (ACC-09), EGP (PAY-04) when there
    * is none, and the rates. The rates never fail a request: without them
    * every converted amount is null. Also used by the PDF export (ITN-28), so
    * the PDF converts exactly as the budget summary does.

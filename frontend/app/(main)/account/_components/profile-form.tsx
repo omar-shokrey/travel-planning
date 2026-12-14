@@ -9,12 +9,13 @@ import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/context/auth-provider';
 import { api } from '@/lib/api/client';
+import { PLATFORM_CURRENCY } from '@/lib/airline-flights';
 import { CURRENCIES } from '@/lib/api/mocks/currencies';
 import type { Schemas, User } from '@/lib/api/types';
 import { textOf, useApiForm } from '@/lib/use-api-form';
 
 /** The platform currency (PAY-04): what "no preferred currency" shows. */
-const DEFAULT_CURRENCY = 'USD';
+const DEFAULT_CURRENCY = PLATFORM_CURRENCY;
 
 /** ACC-09: the API saves the three fields only if all of them are valid. */
 export function ProfileForm({ user }: { user: User }) {
@@ -75,7 +76,7 @@ export function ProfileForm({ user }: { user: User }) {
       <Field
         label="Preferred currency"
         optional
-        hint="Only changes how prices are shown. You always pay in USD."
+        hint="Only changes how prices are shown. You always pay in EGP."
         error={fieldErrors.preferredCurrency}
       >
         {(control) => (
@@ -88,7 +89,7 @@ export function ProfileForm({ user }: { user: User }) {
                 : (user.preferredCurrency ?? '')
             }
           >
-            <option value="">USD (default)</option>
+            <option value="">EGP (default)</option>
             {CURRENCIES.filter((code) => code !== DEFAULT_CURRENCY).map(
               (code) => (
                 <option key={code} value={code}>

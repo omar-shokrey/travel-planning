@@ -27,7 +27,7 @@ export class RoomResponseDto {
   })
   pricePerNight: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({ example: true })

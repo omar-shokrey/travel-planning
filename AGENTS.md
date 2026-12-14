@@ -35,7 +35,7 @@
 - Flight and hotel booking must be concurrency-safe. Inventory holds expire and release capacity.
 - Reference data (countries, cities, airports, attractions) is seeded from the official datasets, keeping their identifiers.
 - Exchange rates come from FXRatesAPI.
-- The platform currency is USD (PAY-04). All prices, payments and refunds use it. A user's preferred currency (ACC-09) only changes how prices are shown. Define `USD` once, as a constant in `backend/src/common/constants/`, when the first payment code needs it.
+- The platform currency is EGP (PAY-04, required by the final evaluation sheet). All prices, payments and refunds use it. A user's preferred currency (ACC-09) only changes how prices are shown. It is defined once, as a constant in `backend/src/common/constants/`.
 - Every requirement has an ID (ACC-, FLT-, HTL-, PAY-, ITN-, BLG-, GEN-). Business rules and limits come from the workbook.
 
 ## Quality and security

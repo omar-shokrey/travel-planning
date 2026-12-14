@@ -34,7 +34,7 @@ export class RefundResponseDto {
   })
   amount: number;
 
-  @ApiProperty({ description: 'The payment currency', example: 'USD' })
+  @ApiProperty({ description: 'The payment currency', example: 'EGP' })
   currency: string;
 
   @ApiProperty({
@@ -90,7 +90,7 @@ export class RefundSummaryDto {
   @ApiProperty({ description: 'Minor units of `currency`', example: 12550 })
   amount: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({ example: 50 })

@@ -173,7 +173,7 @@ describe('Booking summary (e2e, FLT-21)', () => {
         extraBagPrice: 4500,
         maxExtraBags: 2,
       },
-      currency: 'USD',
+      currency: 'EGP',
       // 3 seats at 10005 cents and the infant at round(1000.5) = 1001 cents.
       fareTotal: 3 * PRICE + 1001,
       // 2 extra bags × 4500 cents.

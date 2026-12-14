@@ -36,8 +36,8 @@ export class ActivityResponseDto {
     type: MoneyResponseDto,
     nullable: true,
     description:
-      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same cost in your preferred currency (USD when you have none), at the rates in `conversion`. Only on an activity with a cost; `null` when its currency has no rate.',
-    example: { amount: 4500, currency: 'USD' },
+      'ITN-18. Only when you open your itinerary (GET /api/itineraries/:id): the same cost in your preferred currency (EGP when you have none), at the rates in `conversion`. Only on an activity with a cost; `null` when its currency has no rate.',
+    example: { amount: 4500, currency: 'EGP' },
   })
   converted?: MoneyResponseDto | null;
 }

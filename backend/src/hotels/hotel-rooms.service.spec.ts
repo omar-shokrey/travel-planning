@@ -139,7 +139,7 @@ describe('HotelRoomsService', () => {
         beds: 3,
         maxOccupancy: 4,
         pricePerNight: 15000,
-        currency: 'USD',
+        currency: 'EGP',
         blocked: [],
       });
     });

@@ -39,7 +39,7 @@ export class UsersController {
   @ApiOperation({
     summary: 'Edit my profile (ACC-09)',
     description:
-      'Any logged-in user. Changes the name, the phone number and the preferred currency. Send only the fields to change; `null` removes the phone or the currency. Nothing is saved unless every field is valid. The email, the role, the status and the password cannot be changed here. The preferred currency only changes how prices are shown: prices and payments stay in USD (PAY-04).',
+      'Any logged-in user. Changes the name, the phone number and the preferred currency. Send only the fields to change; `null` removes the phone or the currency. Nothing is saved unless every field is valid. The email, the role, the status and the password cannot be changed here. The preferred currency only changes how prices are shown: prices and payments stay in EGP (PAY-04).',
   })
   @ApiOkResponse({ description: 'The saved profile', type: UserResponseDto })
   @ApiBadRequestResponse({

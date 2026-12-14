@@ -89,7 +89,7 @@ describe('Bookings and passenger list of a flight (e2e, FLT-29)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   const hold = async (cabin: CabinClass, passengers: Passenger[]) => {
@@ -131,7 +131,7 @@ describe('Bookings and passenger list of a flight (e2e, FLT-29)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });

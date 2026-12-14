@@ -81,7 +81,7 @@ export class HotelReservationListItemDto {
   })
   total: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({
@@ -156,7 +156,7 @@ export class HotelReservationDetailsDto {
   @ApiProperty({ description: 'Minor units of `currency`', example: 52500 })
   total: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({

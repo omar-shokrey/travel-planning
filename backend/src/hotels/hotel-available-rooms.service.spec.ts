@@ -174,7 +174,7 @@ describe('HotelAvailableRoomsService (HTL-15)', () => {
           pricePerNight: 12550,
           nights: 3,
           totalPrice: 37650,
-          currency: 'USD',
+          currency: 'EGP',
         },
       ]);
     });

@@ -725,7 +725,7 @@ describe('Admin list of all bookings (e2e, ACC-17)', () => {
           end: '2030-04-01T10:45:00.000Z',
         },
         amount: 22500,
-        currency: 'USD',
+        currency: 'EGP',
         createdAt: '2001-03-10T23:59:59.999Z',
       });
     });
@@ -768,7 +768,7 @@ describe('Admin list of all bookings (e2e, ACC-17)', () => {
         providers: [{ type: 'hotel', id: hotelId.toString(), name: hotelName }],
         dates: { start: '2030-05-01', end: '2030-05-03' },
         amount: 30000,
-        currency: 'USD',
+        currency: 'EGP',
         createdAt: '2001-03-12T15:00:00.000Z',
       });
     });

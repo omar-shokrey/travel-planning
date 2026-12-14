@@ -230,7 +230,7 @@ describe('Edit a room (e2e, HTL-05)', () => {
         beds: 3,
         maxOccupancy: 4,
         pricePerNight: 15000,
-        currency: 'USD',
+        currency: 'EGP',
         availability: [DECEMBER],
       });
       const stored = await rooms.findById(roomId);

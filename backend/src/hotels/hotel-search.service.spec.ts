@@ -126,7 +126,7 @@ describe('HotelSearchService (HTL-11)', () => {
       name: 'Garden',
       freeRooms: 2,
       lowestPricePerNight: 9000,
-      currency: 'USD',
+      currency: 'EGP',
     });
   });
 

@@ -439,7 +439,7 @@ describe('AirlinesService', () => {
         active: true,
         cancellationTiers: [],
         extraBagPrice: null,
-        extraBagCurrency: 'USD',
+        extraBagCurrency: 'EGP',
         maxExtraBags: 0,
         createdAt: '2026-11-05T11:00:00.000Z',
         updatedAt: '2026-11-06T12:00:00.000Z',

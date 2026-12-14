@@ -87,7 +87,7 @@ describe('My flight bookings (e2e, FLT-25)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   const heldBooking = async (
@@ -146,7 +146,7 @@ describe('My flight bookings (e2e, FLT-25)', () => {
           object: 'payment_intent',
           amount: payment.amount,
           amount_received: payment.amount,
-          currency: 'usd',
+          currency: 'egp',
         },
       },
     });

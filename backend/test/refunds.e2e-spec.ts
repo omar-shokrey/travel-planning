@@ -103,7 +103,7 @@ describe('Refunds (e2e, PAY-03)', () => {
       userId: new Types.ObjectId(fx.user.id),
       stripePaymentIntentId: intentId,
       amount: 25100,
-      currency: 'USD',
+      currency: 'EGP',
       status: PaymentStatus.Succeeded,
       holdExpiresAt: new Date(Date.now() - MINUTE_MS),
       ...fields,
@@ -197,7 +197,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         id: `re_${next()}`,
         status: 'pending',
         amount: refund.amount,
-        currency: 'usd',
+        currency: 'egp',
         paymentIntentId: refund.paymentIntentId,
       }),
     );
@@ -289,7 +289,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         bookingId,
         paymentId,
         amount: 12550,
-        currency: 'USD',
+        currency: 'EGP',
         refundPercent: 50,
         reason: 'user_cancellation',
         status: 'pending',
@@ -410,7 +410,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         object: 'refund',
         status: 'succeeded',
         amount: 25100,
-        currency: 'usd',
+        currency: 'egp',
         payment_intent: payment.intentId,
       };
       const notifiedBefore = await refundNotificationsOf(fx.user.id);
@@ -444,7 +444,7 @@ describe('Refunds (e2e, PAY-03)', () => {
           object: 'payment_intent',
           amount: 25100,
           amount_received: 25100,
-          currency: 'usd',
+          currency: 'egp',
         };
 
         const first = await sendEvent('payment_intent.succeeded', intent);
@@ -461,7 +461,7 @@ describe('Refunds (e2e, PAY-03)', () => {
         amount: 25100,
         refundPercent: 100,
         reason: RefundReason.LatePayment,
-        currency: 'USD',
+        currency: 'EGP',
       });
       if (stored) refundIds.add(stored._id.toString());
       expect(

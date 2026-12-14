@@ -73,7 +73,7 @@ describe('Payments (e2e, PAY-01)', () => {
     status: 'requires_payment_method',
     clientSecret: `${id}_secret_e2e`,
     amount,
-    currency: 'usd',
+    currency: 'egp',
   });
 
   /**
@@ -156,7 +156,7 @@ describe('Payments (e2e, PAY-01)', () => {
           object: 'payment_intent',
           amount: intent.amount,
           amount_received: intent.amountReceived ?? 0,
-          currency: intent.currency ?? 'usd',
+          currency: intent.currency ?? 'egp',
         },
       },
     });
@@ -245,7 +245,7 @@ describe('Payments (e2e, PAY-01)', () => {
   });
 
   describe('POST /api/payments: starting a payment', () => {
-    it('creates a PaymentIntent for the booking total, in USD, and stores only the allowed fields', async () => {
+    it('creates a PaymentIntent for the booking total, in EGP, and stores only the allowed fields', async () => {
       const booking = await bookingToPay();
 
       const response = await pay(
@@ -260,7 +260,7 @@ describe('Payments (e2e, PAY-01)', () => {
         bookingType: 'flight',
         bookingId: booking.id,
         amount: booking.total,
-        currency: 'USD',
+        currency: 'EGP',
         status: 'requires_payment',
       });
       expect(body.stripePaymentIntentId).toMatch(/^pi_/);
@@ -272,7 +272,7 @@ describe('Payments (e2e, PAY-01)', () => {
       expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
         {
           amount: booking.total,
-          currency: 'USD',
+          currency: 'EGP',
           bookingType: 'flight',
           bookingId: booking.id,
         },
@@ -444,7 +444,7 @@ describe('Payments (e2e, PAY-01)', () => {
         id: payment.id,
         status: 'requires_payment',
         amount: payment.amount,
-        currency: 'USD',
+        currency: 'EGP',
       });
       expect(response.body).not.toHaveProperty('clientSecret');
       expect(response.body).not.toHaveProperty('userId');
@@ -486,7 +486,7 @@ describe('Payments (e2e, PAY-01)', () => {
             id: payment.stripePaymentIntentId,
             amount: payment.amount,
             amount_received: payment.amount,
-            currency: 'usd',
+            currency: 'egp',
           },
         },
       });
@@ -511,7 +511,7 @@ describe('Payments (e2e, PAY-01)', () => {
         .post('/api/payments/webhook')
         .set('Content-Type', 'application/json')
         .set('Stripe-Signature', signed)
-        .send(payload.replace('"usd"', '"eur"'));
+        .send(payload.replace('"egp"', '"eur"'));
       expect(changed.status).toBe(400);
 
       expect((await storedPayment(payment.id)).status).toBe(
@@ -702,7 +702,7 @@ describe('Payments (e2e, PAY-01)', () => {
         userId: new Types.ObjectId(fx.user.id),
         stripePaymentIntentId: `pi_${fx.run}_ended`,
         amount: 25000,
-        currency: 'USD',
+        currency: 'EGP',
         status: PaymentStatus.RequiresPayment,
         holdExpiresAt: new Date(Date.now() - MINUTE_MS),
       });
@@ -712,7 +712,7 @@ describe('Payments (e2e, PAY-01)', () => {
         userId: new Types.ObjectId(fx.user.id),
         stripePaymentIntentId: `pi_${fx.run}_live`,
         amount: 25000,
-        currency: 'USD',
+        currency: 'EGP',
         status: PaymentStatus.RequiresPayment,
         holdExpiresAt: new Date(Date.now() + 5 * MINUTE_MS),
       });
@@ -722,7 +722,7 @@ describe('Payments (e2e, PAY-01)', () => {
         userId: new Types.ObjectId(fx.user.id),
         stripePaymentIntentId: `pi_${fx.run}_paid`,
         amount: 25000,
-        currency: 'USD',
+        currency: 'EGP',
         status: PaymentStatus.Succeeded,
         holdExpiresAt: new Date(Date.now() - MINUTE_MS),
       });
