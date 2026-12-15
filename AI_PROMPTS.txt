@@ -2320,3 +2320,17 @@ Claude added the page /payments/[type]/[id] (server page with the summary, the p
 Accepted, changed, or rejected:
 Accepted: the design. Changed after the browser run: the checkbox shows ticked at once instead of after the API answers; the demo card hint shows before the card form; a PaymentIntent that Stripe already paid (reload between the card and the webhook) goes to the waiting state instead of showing the card form again. Not done: GET /payments/{id} is not used (the booking itself is polled); the API does not name the failed payment when POST /payments answers 409, so the payment id is kept in sessionStorage for the retry after a reload (a backend change could return it). Rejected: nothing.
 ================================================
+
+================================================
+Date: 2026-12-15
+Student: Omar Hossam
+Tool: Claude Code (Claude Sonnet 5.5), with Playwright
+Branch / Issue: claude/wizardly-mayer-37janh / no open issue
+Related Requirement: ACC-09, ACC-12, ACC-08
+Prompt:
+Change the frontend account (profile) page so that the user is loaded in a useEffect. Claude asked first, because the page was a Server Component that loaded the user on the server; the answer was a Client Component with useEffect. Test it, create the pull request and merge it.
+How the output was used:
+Claude moved the page body to app/(main)/account/_components/account-content.tsx (Client Component: GET /users/me in a useEffect with cancellation, skeleton while loading, ErrorState with "Try again", redirect to /change-password when mustChangePassword). page.tsx keeps the metadata and renders it. The skeleton is shared with loading.tsx (account-skeleton.tsx). Checked in Chromium with Playwright against a small local fake API (no database): 14 checks passed (skeleton, prefilled fields, save and reload, 500 with retry, 401 to login, no cookie to login, 390 px dark, no console errors). Frontend lint, typecheck, build and npm test passed. Backend lint, typecheck, npm test (5064) and test:e2e (2313, on a throwaway local MongoDB in Docker, database travel-planning-test) passed on Node 24.
+Accepted, changed, or rejected:
+Accepted: the design. Not done: the proxy still redirects a visitor without a login cookie; the server-side requireUser check is gone from this page, the API still checks every request.
+================================================
